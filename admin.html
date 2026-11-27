@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة المنظمين - أبطال إيفوتبول</title>
+<title>لوحة المنظمين - eFootball Champions</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,11 +29,16 @@
   .hidden{display:none}
   #msg{position:fixed;bottom:10px;left:10px;right:10px;text-align:center;pointer-events:none}
   #msg span{background:#031636;border:1px solid var(--g);padding:8px 14px;border-radius:999px;display:inline-block}
+  .pre{white-space:pre-wrap;background:var(--n);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:.85rem}
+  a.btnl{display:inline-block;background:var(--g);color:var(--n);font-weight:800;border-radius:999px;padding:6px 14px;text-decoration:none;font-size:.85rem}
+  .note{font-size:13px;opacity:.8;margin:6px 0}
+  summary{cursor:pointer;color:var(--g)}
+  label{font-size:.9rem}
 </style>
-</head>
 <body>
 <div class="box">
-<h1>لوحة المنظمين</h1><p><a href="./" style="color:#b9cdee">← رجوع للموقع</a></p>
+<h1>لوحة المنظمين</h1>
+<p><a href="./" style="color:#b9cdee">← رجوع للموقع</a></p>
 
 <div id="login" class="card">
   <h2>تسجيل الدخول</h2>
@@ -48,6 +53,55 @@
   <div class="card row">
     <span id="who"></span>
     <button class="gray" id="logoutBtn">خروج</button>
+    <button class="gray" id="backupBtn">نسخة احتياطية (تنزيل)</button>
+  </div>
+
+  <div class="card" id="subCard">
+    <h2 id="subTitle">نتايج اللاعبين المقدمة</h2>
+    <p class="note">أي نتيجة بيبعتها لاعب بتفضل هنا لحد ما تضغط قبول. مبتتحسبش قبل كده.</p>
+    <div id="subList"></div>
+  </div>
+
+  <div class="card">
+    <h2>البطولة</h2>
+    <div class="row">
+      <select id="tourSel"></select>
+      <button class="red" id="delTour">حذف البطولة</button>
+    </div>
+    <p id="tourInfo" class="note"></p>
+    <div id="koBox" class="hidden">
+      <button id="makeKO">إنشاء الأدوار الإقصائية من ترتيب المجموعات</button>
+      <p class="note">بياخد المتأهلين من كل مجموعة حسب الترتيب الحالي ويعمل جدول خروج المغلوب.</p>
+    </div>
+  </div>
+
+  <details class="card" id="newTour">
+    <summary><b>+ بطولة جديدة</b></summary>
+    <p class="note">البطولة الجديدة بتتضاف جنب القديمة ومش بتغير ولا بتمسح أي حاجة موجودة.</p>
+    <div class="row"><input id="ntName" placeholder="اسم البطولة" style="flex:1"></div>
+    <div class="row" style="margin-top:8px">
+      <label>النظام:</label>
+      <select id="ntSys">
+        <option value="groups">دوري بمجموعات</option>
+        <option value="knockout">خروج مغلوب</option>
+        <option value="groups_ko">مجموعات ثم خروج مغلوب</option>
+      </select>
+    </div>
+    <div class="row" id="ntGroupOpts" style="margin-top:8px">
+      <label>عدد المجموعات:</label><input id="ntG" type="number" min="1" value="4" style="width:70px">
+      <label>الأدوار:</label>
+      <select id="ntLegs"><option value="1">دور واحد</option><option value="2">دورين (ذهاب وإياب)</option></select>
+      <label>المتأهلين من كل مجموعة:</label><input id="ntQ" type="number" min="0" value="2" style="width:70px">
+    </div>
+    <p>اللاعبين (اسم في كل سطر). لو عايز قوالب حسب المستوى اكتب بعد الاسم فاصلة ورقم القالب، مثلا: <span dir="ltr">Ali,1</span>. القالب 1 هو الأقوى.</p>
+    <textarea id="ntPlayers" rows="8" style="width:100%" placeholder="Ali,1&#10;Omar,1&#10;Sara,2"></textarea>
+    <div class="row"><button id="ntDraw">قرعة</button></div>
+    <div id="ntPreview"></div>
+    <div class="row hidden" id="ntConfirm"><button id="ntSave">تأكيد وحفظ</button><button class="gray" id="ntRedraw">إعادة القرعة</button></div>
+  </details>
+
+  <div class="card row">
+    <label>المجموعة / الدور:</label>
     <select id="leagueSel"></select>
     <button class="gray" id="reload">تحديث</button>
   </div>
@@ -61,33 +115,44 @@
     <div id="matches"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="standCard">
     <h2>الترتيب</h2>
     <table id="standings"></table>
   </div>
 
-  <div class="card" id="importCard">
-    <h2>استيراد البيانات الحالية</h2>
-    <p style="margin:0 0 8px">زرار مرة واحدة: بيضيف الدوريات الست واللاعبين والمباريات بالنتايج الحالية. لو ضغطته تاني مش بيكرر حاجة.</p>
+  <details class="card" id="msgCard">
+    <summary><b>تجهيز رسائل الجولة (واتساب)</b></summary>
+    <p class="note">بيجهز لكل لاعب رسالة فيها ماتشه والمركز والنقاط. الإرسال بيتم بالضغط على "واتساب" (فتح محادثة جاهزة)، مفيش إرسال أوتوماتيك. أرقام اللاعبين بتتخزن للمنظمين بس ومش بتظهر في الموقع.</p>
+    <div class="row">
+      <label>الجولة:</label><select id="msgRound"></select>
+      <input id="msgDate" placeholder="الموعد (اختياري) مثال: 2 ديسمبر 7 م" style="flex:1;min-width:160px">
+    </div>
+    <div class="row" style="margin-top:8px"><button id="msgGen">تجهيز الرسائل</button><button class="gray" id="msgCopy">نسخ الكل</button></div>
+    <div id="msgList"></div>
+  </details>
+
+  <div class="card hidden" id="importCard">
+    <h2>استيراد بيانات الموسم الحالي</h2>
+    <p style="margin:0 0 8px">البطولة دي لسه فاضية. الزرار بيضيف الدوريات الست واللاعبين والمباريات بالنتايج الحالية (مرة واحدة). لو فيه بيانات مش هيعمل حاجة.</p>
     <button id="importBtn">استيراد البيانات</button>
   </div>
 
-  <div class="card">
-    <h2>إعداد الدوري</h2>
+  <details class="card">
+    <summary><b>إعداد يدوي</b></summary>
     <div class="row">
-      <input id="newLeague" placeholder="اسم دوري جديد">
-      <button id="addLeague">إضافة دوري</button>
+      <input id="newLeague" placeholder="اسم مجموعة جديدة">
+      <button id="addLeague">إضافة</button>
     </div>
-    <p>أضف اللاعبين (اسم في كل سطر) للدوري المختار:</p>
+    <p>أضف اللاعبين (اسم في كل سطر) للمجموعة المختارة:</p>
     <textarea id="bulkPlayers" rows="6" style="width:100%" placeholder="لاعب 1&#10;لاعب 2"></textarea>
     <div class="row">
       <button id="addPlayers">إضافة اللاعبين</button>
       <button id="genFix">إنشاء المباريات (دور واحد)</button>
-      <button class="red" id="delLeague">حذف الدوري المختار</button>
+      <button class="red" id="delLeague">حذف المجموعة المختارة</button>
     </div>
-    <p style="font-size:13px;opacity:.8">إنشاء المباريات يمسح مباريات الدوري الحالية ويعمل جدول جديد. لا تضغطه بعد ما تبدأ النتائج.</p>
+    <p class="note">إنشاء المباريات بيمسح مباريات المجموعة الحالية. الزرار ده والحذف بيحملوا نسخة احتياطية لوحدهم قبل ما ينفذوا.</p>
     <div id="playersList"></div>
-  </div>
+  </details>
 </div>
 </div>
 <div id="msg"></div>
@@ -97,17 +162,104 @@ const SUPABASE_URL = "https://vivlrocmcjbjakbdoubs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND"; // public key, safe in browser
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let leagues = [], players = [], matches = [];
+let tours = [], leagues = [], players = [], matches = [], pending = null;
 
-function say(t){ const m=$("msg"); m.innerHTML=""; const s=document.createElement("span"); s.textContent=t; m.appendChild(s); setTimeout(()=>{m.innerHTML=""},3500); }
+function say(t){ const m=$("msg"); m.innerHTML=""; const s=document.createElement("span"); s.textContent=t; m.appendChild(s); setTimeout(()=>{m.innerHTML=""},4500); }
 function el(tag, props, ...kids){ const e=document.createElement(tag); Object.assign(e, props||{}); kids.forEach(k=>e.append(k)); return e; }
+const curT = () => tours.find(t=>String(t.id)===$("tourSel").value);
+const curL = () => leagues.find(l=>String(l.id)===$("leagueSel").value);
+const isKO = () => { const l=curL(); return !!l && l.kind==="knockout"; };
 
+/* ---------- pure helpers (draw, fixtures, bracket) ---------- */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function parseLines(t){
+  return t.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{
+    const m=s.match(/^(.*?)\s*[,\u060C|]\s*(\d+)$/);
+    return m && m[1] ? {name:m[1].trim(), pot:+m[2]} : {name:s, pot:null};
+  });
+}
+function orderByPots(list){
+  if(!list.some(x=>x.pot!=null)) return shuffle(list);
+  const pots=[...new Set(list.map(x=>x.pot==null?999:x.pot))].sort((a,b)=>a-b);
+  return pots.flatMap(p=>shuffle(list.filter(x=>(x.pot==null?999:x.pot)===p)));
+}
+function dealGroups(list, G){
+  const groups=Array.from({length:G},()=>[]);
+  orderByPots(list).forEach((x,k)=>{ const row=Math.floor(k/G), c=k%G; groups[row%2?G-1-c:c].push(x); });
+  return groups;
+}
+function roundRobin(ids, legs){
+  let arr=ids.slice(); if(arr.length%2) arr.push(null);
+  const n=arr.length, rounds=n-1, out=[];
+  for(let r=0;r<rounds;r++){
+    for(let i=0;i<n/2;i++){
+      const a=arr[i], b=arr[n-1-i];
+      if(a!=null && b!=null) out.push(r%2 ? {round:r+1,h:b,a:a} : {round:r+1,h:a,a:b});
+    }
+    arr=[arr[0],arr[n-1],...arr.slice(1,n-1)];
+  }
+  if(legs===2){ out.slice().forEach(m=>out.push({round:m.round+rounds,h:m.a,a:m.h})); }
+  return out;
+}
+function seedOrder(B){ let s=[1]; while(s.length<B){ const n=s.length*2; s=s.flatMap(x=>[x,n+1-x]); } return s; }
+function buildBracket(seeds){ // seeds: ids, best seed first
+  const n=seeds.length; let B=1; while(B<n) B*=2;
+  const ord=seedOrder(B), rounds=Math.round(Math.log2(B)), R=[];
+  for(let r=0;r<rounds;r++) R.push(Array.from({length:B/Math.pow(2,r+1)},(_,s)=>({round:r+1,slot:s,h:null,a:null})));
+  for(let s=0;s<B/2;s++){ R[0][s].h=seeds[ord[2*s]-1] ?? null; R[0][s].a=seeds[ord[2*s+1]-1] ?? null; }
+  R[0].forEach(m=>{
+    if((m.h==null)!==(m.a==null)){
+      const w=m.h ?? m.a;
+      if(rounds>1){ const nx=R[1][m.slot>>1]; if(m.slot%2===0) nx.h=w; else nx.a=w; }
+      m.bye=true;
+    }
+  });
+  return R.flatMap(r=>r.filter(m=>!m.bye));
+}
+function roundName(r, total){
+  const f=total-r+1;
+  return f===1?"النهائي":f===2?"نصف النهائي":f===3?"ربع النهائي":f===4?"دور الـ16":"دور الـ"+Math.pow(2,f);
+}
+function stand(pls, ms){
+  const s={}; pls.forEach(p=>s[p.id]={id:p.id,name:p.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  ms.forEach(m=>{
+    if(m.home_goals==null||m.away_goals==null) return;
+    const H=s[m.home_id], A=s[m.away_id]; if(!H||!A) return;
+    H.p++;A.p++;H.gf+=m.home_goals;H.ga+=m.away_goals;A.gf+=m.away_goals;A.ga+=m.home_goals;
+    if(m.home_goals>m.away_goals){H.w++;A.l++;H.pts+=3}
+    else if(m.home_goals<m.away_goals){A.w++;H.l++;A.pts+=3}
+    else{H.d++;A.d++;H.pts++;A.pts++}
+  });
+  return Object.values(s).sort((x,y)=> y.pts-x.pts || (y.gf-y.ga)-(x.gf-x.ga) || y.gf-x.gf || x.name.localeCompare(y.name));
+}
+
+/* ---------- backup ---------- */
+async function backup(silent){
+  const out={exported_at:new Date().toISOString()};
+  for(const t of ["tournaments","leagues","players","matches"]){
+    const r=await sb.from(t).select("*").limit(10000);
+    if(r.error){ say("فشل النسخ الاحتياطي: "+r.error.message); return false; }
+    out[t]=r.data;
+  }
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="backup-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  if(!silent) say("تم تنزيل النسخة الاحتياطية");
+  return true;
+}
+$("backupBtn").onclick = () => backup(false);
+async function safeConfirm(msg){
+  if(!confirm(msg)) return false;
+  return await backup(true);
+}
+
+/* ---------- auth ---------- */
 async function checkSession(){
   const { data:{ session } } = await sb.auth.getSession();
-  const on = !!session;
-  $("login").classList.toggle("hidden", on);
-  $("app").classList.toggle("hidden", !on);
-  if(on){ $("who").textContent = session.user.email; await loadLeagues(); }
+  $("login").classList.toggle("hidden", !!session);
+  $("app").classList.toggle("hidden", !session);
+  if(session){ $("who").textContent = session.user.email; await loadTours(); }
 }
 $("loginBtn").onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
@@ -117,14 +269,34 @@ $("loginBtn").onclick = async () => {
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); checkSession(); };
 $("reload").onclick = () => loadLeague();
 
-async function loadLeagues(){
-  const { data, error } = await sb.from("leagues").select("*").order("sort").order("id");
+/* ---------- loading ---------- */
+async function loadTours(keepId){
+  const { data, error } = await sb.from("tournaments").select("*").order("created_at",{ascending:false}).order("id",{ascending:false});
+  if(error) return say("البطولات: "+error.message+" (اتأكد إنك شغلت ملف التحديث SQL)");
+  tours = data;
+  const cur = keepId ?? $("tourSel").value;
+  $("tourSel").innerHTML = "";
+  tours.forEach(t => $("tourSel").appendChild(el("option",{value:t.id,textContent:t.name})));
+  if(cur && tours.some(t=>String(t.id)===String(cur))) $("tourSel").value = cur;
+  await loadLeagues();
+  loadSubs();
+}
+$("tourSel").onchange = () => loadLeagues();
+const SYSN={groups:"دوري بمجموعات",knockout:"خروج مغلوب",groups_ko:"مجموعات ثم خروج مغلوب"};
+async function loadLeagues(keepLeague){
+  const t=curT();
+  if(!t){ leagues=[]; $("leagueSel").innerHTML=""; $("tourInfo").textContent="مفيش بطولات"; return loadLeague(); }
+  const { data, error } = await sb.from("leagues").select("*").eq("tournament_id",t.id).order("sort").order("id");
   if(error) return say(error.message);
   leagues = data;
-  const cur = $("leagueSel").value;
+  const cur = keepLeague ?? $("leagueSel").value;
   $("leagueSel").innerHTML = "";
   leagues.forEach(l => $("leagueSel").appendChild(el("option",{value:l.id,textContent:l.name})));
-  if(cur && leagues.some(l=>String(l.id)===cur)) $("leagueSel").value = cur;
+  if(cur && leagues.some(l=>String(l.id)===String(cur))) $("leagueSel").value = cur;
+  $("tourInfo").textContent = "النظام: "+(SYSN[t.system]||t.system)+" · "+leagues.length+" مجموعة/دور";
+  const hasKO = leagues.some(l=>l.kind==="knockout");
+  $("koBox").classList.toggle("hidden", !(t.system==="groups_ko" && !hasKO && leagues.length>0));
+  $("importCard").classList.toggle("hidden", leagues.length>0);
   await loadLeague();
 }
 $("leagueSel").onchange = () => loadLeague();
@@ -135,60 +307,104 @@ async function loadLeague(){
   if(!lid){ players=[]; matches=[]; render(); return; }
   const [p, m] = await Promise.all([
     sb.from("players").select("*").eq("league_id", lid).order("name"),
-    sb.from("matches").select("*").eq("league_id", lid).order("round").order("id")
+    sb.from("matches").select("*").eq("league_id", lid).order("round").order("slot",{nullsFirst:true}).order("id")
   ]);
   if(p.error||m.error) return say((p.error||m.error).message);
   players = p.data; matches = m.data;
+  await loadContacts();
   render();
 }
-function pname(id){ const p=players.find(x=>x.id===id); return p?p.name:"?"; }
+function pname(id){ if(id==null) return "؟"; const p=players.find(x=>x.id===id); return p?p.name:"؟"; }
 
 function render(){
+  const ko=isKO();
+  $("standCard").classList.toggle("hidden", ko);
   const rounds = [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b);
+  const total = rounds.length ? Math.max(...rounds) : 0;
   const cur = $("roundSel").value;
   $("roundSel").innerHTML = "";
-  rounds.forEach(r => $("roundSel").appendChild(el("option",{value:r,textContent:"الجولة "+r})));
+  rounds.forEach(r => $("roundSel").appendChild(el("option",{value:r,textContent: ko? roundName(r,total) : "الجولة "+r})));
   if(cur && rounds.includes(+cur)) $("roundSel").value = cur;
-  renderMatches(); renderStandings(); renderPlayers();
+  const mr=$("msgRound"), mcur=mr.value; mr.innerHTML="";
+  rounds.forEach(r => mr.appendChild(el("option",{value:r,textContent: ko? roundName(r,total) : "الجولة "+r})));
+  const nextR = rounds.find(r=>matches.some(m=>m.round===r && m.home_goals==null));
+  mr.value = (mcur && rounds.includes(+mcur)) ? mcur : (nextR ?? rounds[0] ?? "");
+  $("msgList").innerHTML="";
+  renderMatches(); if(!ko) renderStandings(); renderPlayers();
 }
 
+/* ---------- results ---------- */
+async function saveKO(m, hg, ag, hp, ap){
+  if(m.home_id==null||m.away_id==null) return say("المباراة لسه مش كاملة");
+  let w=null;
+  if(hg>ag) w=m.home_id; else if(hg<ag) w=m.away_id;
+  else if(hp!=null && ap!=null && hp!==ap) w = hp>ap ? m.home_id : m.away_id;
+  if(w==null) return say("تعادل: اكتب ركلات الترجيح (ر.ت) للفايز");
+  const nx = matches.find(x=>x.round===m.round+1 && x.slot===(m.slot>>1));
+  if(nx && nx.home_goals!=null) return say("امسح نتيجة الدور اللي بعده الأول");
+  const u = await sb.from("matches").update({home_goals:hg,away_goals:ag,home_pen:hp,away_pen:ap,updated_at:new Date().toISOString()}).eq("id",m.id);
+  if(u.error) return say(u.error.message);
+  Object.assign(m,{home_goals:hg,away_goals:ag,home_pen:hp,away_pen:ap});
+  if(nx){
+    const col = m.slot%2===0 ? "home_id" : "away_id";
+    const u2 = await sb.from("matches").update({[col]:w}).eq("id",nx.id);
+    if(u2.error) return say(u2.error.message);
+    nx[col]=w;
+  }
+  say("اتحفظت"); renderMatches();
+}
+async function clearKO(m){
+  const nx = matches.find(x=>x.round===m.round+1 && x.slot===(m.slot>>1));
+  if(nx && nx.home_goals!=null) return say("امسح نتيجة الدور اللي بعده الأول");
+  const u = await sb.from("matches").update({home_goals:null,away_goals:null,home_pen:null,away_pen:null,updated_at:new Date().toISOString()}).eq("id",m.id);
+  if(u.error) return say(u.error.message);
+  Object.assign(m,{home_goals:null,away_goals:null,home_pen:null,away_pen:null});
+  if(nx){
+    const col = m.slot%2===0 ? "home_id" : "away_id";
+    const u2 = await sb.from("matches").update({[col]:null}).eq("id",nx.id);
+    if(u2.error) return say(u2.error.message);
+    nx[col]=null;
+  }
+  say("اتمسحت"); renderMatches();
+}
 function renderMatches(){
   const box = $("matches"); box.innerHTML = "";
-  const r = +$("roundSel").value;
+  const r = +$("roundSel").value, ko = isKO();
   matches.filter(m=>m.round===r).forEach(m => {
     const h = el("input",{type:"number",min:0,value:m.home_goals ?? ""});
     const a = el("input",{type:"number",min:0,value:m.away_goals ?? ""});
     const save = el("button",{textContent:"حفظ"});
     const clr = el("button",{textContent:"مسح",className:"gray"});
-    save.onclick = async () => {
-      if(h.value===""||a.value==="") return say("اكتب النتيجتين");
-      const { error } = await sb.from("matches").update({home_goals:+h.value,away_goals:+a.value,updated_at:new Date().toISOString()}).eq("id",m.id);
-      if(error) return say(error.message);
-      m.home_goals=+h.value; m.away_goals=+a.value; renderStandings(); say("اتحفظت");
-    };
-    clr.onclick = async () => {
-      const { error } = await sb.from("matches").update({home_goals:null,away_goals:null,updated_at:new Date().toISOString()}).eq("id",m.id);
-      if(error) return say(error.message);
-      m.home_goals=null; m.away_goals=null; h.value=""; a.value=""; renderStandings(); say("اتمسحت");
-    };
-    box.appendChild(el("div",{className:"m"},
-      el("span",{className:"t",textContent:pname(m.home_id)}), h, el("span",{textContent:"-"}), a,
-      el("span",{className:"t",textContent:pname(m.away_id)}), save, clr));
+    const kids = [el("span",{className:"t",textContent:pname(m.home_id)}), h, el("span",{textContent:"-"}), a, el("span",{className:"t",textContent:pname(m.away_id)})];
+    if(ko){
+      const hp = el("input",{type:"number",min:0,value:m.home_pen ?? "",placeholder:"ر.ت"});
+      const ap = el("input",{type:"number",min:0,value:m.away_pen ?? "",placeholder:"ر.ت"});
+      kids.push(hp, ap);
+      save.onclick = () => {
+        if(h.value===""||a.value==="") return say("اكتب النتيجتين");
+        saveKO(m, +h.value, +a.value, hp.value===""?null:+hp.value, ap.value===""?null:+ap.value);
+      };
+      clr.onclick = () => clearKO(m);
+    } else {
+      save.onclick = async () => {
+        if(h.value===""||a.value==="") return say("اكتب النتيجتين");
+        const { error } = await sb.from("matches").update({home_goals:+h.value,away_goals:+a.value,updated_at:new Date().toISOString()}).eq("id",m.id);
+        if(error) return say(error.message);
+        m.home_goals=+h.value; m.away_goals=+a.value; renderStandings(); say("اتحفظت");
+      };
+      clr.onclick = async () => {
+        const { error } = await sb.from("matches").update({home_goals:null,away_goals:null,updated_at:new Date().toISOString()}).eq("id",m.id);
+        if(error) return say(error.message);
+        m.home_goals=null; m.away_goals=null; h.value=""; a.value=""; renderStandings(); say("اتمسحت");
+      };
+    }
+    kids.push(save, clr);
+    box.appendChild(el("div",{className:"m"}, ...kids));
   });
 }
 
 function renderStandings(){
-  const s = {};
-  players.forEach(p => s[p.id] = {name:p.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
-  matches.forEach(m => {
-    if(m.home_goals==null||m.away_goals==null) return;
-    const H=s[m.home_id], A=s[m.away_id]; if(!H||!A) return;
-    H.p++;A.p++;H.gf+=m.home_goals;H.ga+=m.away_goals;A.gf+=m.away_goals;A.ga+=m.home_goals;
-    if(m.home_goals>m.away_goals){H.w++;A.l++;H.pts+=3}
-    else if(m.home_goals<m.away_goals){A.w++;H.l++;A.pts+=3}
-    else{H.d++;A.d++;H.pts++;A.pts++}
-  });
-  const rows = Object.values(s).sort((x,y)=> y.pts-x.pts || (y.gf-y.ga)-(x.gf-x.ga) || y.gf-x.gf || x.name.localeCompare(y.name));
+  const rows = stand(players, matches);
   const t = $("standings"); t.innerHTML = "";
   const head = el("tr",{}); ["#","اللاعب","لعب","فاز","تعادل","خسر","له","عليه","فرق","نقاط"].forEach(h=>head.appendChild(el("th",{textContent:h})));
   t.appendChild(head);
@@ -202,37 +418,45 @@ function renderStandings(){
 function renderPlayers(){
   const b = $("playersList"); b.innerHTML = "";
   players.forEach(p => {
-    const d = el("button",{textContent:"حذف",className:"red"});
-    d.onclick = async () => {
-      if(!confirm("حذف "+p.name+" ومبارياته؟")) return;
-      const { error } = await sb.from("players").delete().eq("id",p.id);
-      if(error) return say(error.message); loadLeague();
-    };
     const ren = el("button",{textContent:"تعديل الاسم",className:"gray"});
     ren.onclick = async () => {
       const n = prompt("الاسم الجديد", p.name); if(!n||!n.trim()) return;
       const { error } = await sb.from("players").update({name:n.trim()}).eq("id",p.id);
       if(error) return say(error.message); loadLeague();
     };
-    b.appendChild(el("div",{className:"m"}, el("span",{className:"t",textContent:p.name}), ren, d));
+    const ph = el("button",{textContent:contacts[p.id]?"📞 "+contacts[p.id]:"📞 رقم",className:"gray"});
+    ph.onclick = async () => {
+      const v = prompt("رقم واتساب "+p.name+" (للمنظمين بس، سيبه فاضي للمسح)", contacts[p.id]||""); if(v===null) return;
+      const clean=v.trim();
+      const r = clean ? await sb.from("player_contacts").upsert({player_id:p.id,phone:clean}) : await sb.from("player_contacts").delete().eq("player_id",p.id);
+      if(r.error) return say(r.error.message+" (شغّل ملف SQL رقم 4)");
+      if(clean) contacts[p.id]=clean; else delete contacts[p.id]; renderPlayers();
+    };
+    const d = el("button",{textContent:"حذف",className:"red"});
+    d.onclick = async () => {
+      if(!await safeConfirm("حذف "+p.name+" ومبارياته؟ هتتنزل نسخة احتياطية الأول.")) return;
+      const { error } = await sb.from("players").delete().eq("id",p.id);
+      if(error) return say(error.message); loadLeague();
+    };
+    b.appendChild(el("div",{className:"m"}, el("span",{className:"t",textContent:p.name}), ph, ren, d));
   });
 }
 
+/* ---------- manual setup ---------- */
 $("addLeague").onclick = async () => {
-  const n = $("newLeague").value.trim(); if(!n) return;
-  const { error } = await sb.from("leagues").insert({name:n, sort:leagues.length+1});
+  const n = $("newLeague").value.trim(), t=curT(); if(!n||!t) return;
+  const { data, error } = await sb.from("leagues").insert({name:n, sort:leagues.length+1, tournament_id:t.id, kind:"group"}).select().single();
   if(error) return say(error.message);
-  $("newLeague").value=""; await loadLeagues();
-  const l = leagues.find(x=>x.name===n); if(l){ $("leagueSel").value=l.id; loadLeague(); }
+  $("newLeague").value=""; await loadLeagues(data.id);
 };
 $("delLeague").onclick = async () => {
   const lid = $("leagueSel").value; if(!lid) return;
-  if(!confirm("حذف الدوري كله بلاعبيه ومبارياته؟")) return;
+  if(!await safeConfirm("حذف المجموعة كلها بلاعبيها ومبارياتها؟ هتتنزل نسخة احتياطية الأول.")) return;
   const { error } = await sb.from("leagues").delete().eq("id",lid);
   if(error) return say(error.message); loadLeagues();
 };
 $("addPlayers").onclick = async () => {
-  const lid = +$("leagueSel").value; if(!lid) return say("اختار دوري");
+  const lid = +$("leagueSel").value; if(!lid) return say("اختار مجموعة");
   const names = [...new Set($("bulkPlayers").value.split("\n").map(x=>x.trim()).filter(Boolean))];
   if(!names.length) return;
   const { error } = await sb.from("players").upsert(names.map(name=>({league_id:lid,name})),{onConflict:"league_id,name",ignoreDuplicates:true});
@@ -240,49 +464,275 @@ $("addPlayers").onclick = async () => {
   $("bulkPlayers").value=""; say("اتضافوا"); loadLeague();
 };
 $("genFix").onclick = async () => {
-  const lid = +$("leagueSel").value; if(!lid) return;
+  const lid = +$("leagueSel").value; if(!lid || isKO()) return;
   if(players.length<2) return say("محتاج لاعبين");
-  if(!confirm("هيتمسح جدول المباريات الحالي وتتعمل مباريات جديدة. متأكد؟")) return;
-  let ids = players.map(p=>p.id); if(ids.length%2) ids.push(null);
-  const n = ids.length, rounds = n-1, rows = [];
-  for(let r=0;r<rounds;r++){
-    for(let i=0;i<n/2;i++){
-      const a=ids[i], b=ids[n-1-i];
-      if(a!==null && b!==null) rows.push(r%2? {league_id:lid,round:r+1,home_id:b,away_id:a} : {league_id:lid,round:r+1,home_id:a,away_id:b});
-    }
-    ids = [ids[0], ids[n-1], ...ids.slice(1,n-1)];
-  }
+  if(!await safeConfirm("هيتمسح جدول المباريات الحالي للمجموعة وتتعمل مباريات جديدة. متأكد؟ هتتنزل نسخة احتياطية الأول.")) return;
+  const rows = roundRobin(players.map(p=>p.id),1).map(m=>({league_id:lid,round:m.round,home_id:m.h,away_id:m.a}));
   const del = await sb.from("matches").delete().eq("league_id",lid);
   if(del.error) return say(del.error.message);
   const ins = await sb.from("matches").insert(rows);
   if(ins.error) return say(ins.error.message);
   say("اتعملت "+rows.length+" مباراة"); loadLeague();
 };
+$("delTour").onclick = async () => {
+  const t=curT(); if(!t) return;
+  if(!await safeConfirm("حذف بطولة "+t.name+" بكل بياناتها؟ هتتنزل نسخة احتياطية الأول.")) return;
+  const typed = prompt("اكتب اسم البطولة للتأكيد: "+t.name);
+  if(typed!==t.name) return say("الاسم مش مطابق، اتلغى");
+  const { error } = await sb.from("tournaments").delete().eq("id",t.id);
+  if(error) return say(error.message); loadTours();
+};
 
+/* ---------- new tournament ---------- */
+$("ntSys").onchange = () => { $("ntGroupOpts").classList.toggle("hidden", $("ntSys").value==="knockout"); };
+function makeDraw(){
+  const name=$("ntName").value.trim(), sys=$("ntSys").value;
+  if(!name) return say("اكتب اسم البطولة");
+  const list=parseLines($("ntPlayers").value);
+  const names=list.map(x=>x.name);
+  if(new Set(names).size!==names.length) return say("فيه أسماء مكررة");
+  if(list.length<2) return say("محتاج لاعبين اتنين على الأقل");
+  const cfg={legs:+$("ntLegs").value, qual:+$("ntQ").value||0};
+  if(sys==="knockout"){
+    pending={name,sys,cfg:{},seeds:orderByPots(list)};
+  } else {
+    const G=Math.max(1,+$("ntG").value||1);
+    if(list.length<G*2) return say("عدد اللاعبين قليل على "+G+" مجموعات");
+    const groups=dealGroups(list,G);
+    pending={name,sys,cfg,groups:groups.map((pl,i)=>({name:G===1?"الدوري":"المجموعة "+String.fromCharCode(65+i),players:pl}))};
+  }
+  const pv=$("ntPreview"); pv.innerHTML="";
+  if(pending.seeds){
+    pv.appendChild(el("p",{textContent:"ترتيب القرعة (الأول يقابل الأخير في أول دور):"}));
+    pending.seeds.forEach((x,i)=>pv.appendChild(el("div",{className:"t",textContent:(i+1)+". "+x.name+(x.pot!=null?"  (قالب "+x.pot+")":"")})));
+  } else {
+    pending.groups.forEach(g=>{
+      pv.appendChild(el("h2",{textContent:g.name+" ("+g.players.length+")"}));
+      g.players.forEach(x=>pv.appendChild(el("div",{className:"t",textContent:x.name+(x.pot!=null?"  (قالب "+x.pot+")":"")})));
+    });
+  }
+  $("ntConfirm").classList.remove("hidden");
+}
+$("ntDraw").onclick = makeDraw;
+$("ntRedraw").onclick = makeDraw;
+async function insertPlayers(lid, names){
+  const r=await sb.from("players").insert(names.map(x=>({league_id:lid,name:x.name,pot:x.pot}))).select();
+  if(r.error) throw r.error;
+  const m={}; r.data.forEach(p=>m[p.name]=p.id); return m;
+}
+$("ntSave").onclick = async () => {
+  if(!pending) return;
+  const b=$("ntSave"); b.disabled=true;
+  try{
+    const t=await sb.from("tournaments").insert({name:pending.name,system:pending.sys,config:{...pending.cfg,draw_at:new Date().toISOString()}}).select().single();
+    if(t.error) throw t.error;
+    if(pending.seeds){
+      const l=await sb.from("leagues").insert({name:"خروج المغلوب",sort:1,tournament_id:t.data.id,kind:"knockout"}).select().single();
+      if(l.error) throw l.error;
+      const ids=await insertPlayers(l.data.id, pending.seeds);
+      const rows=buildBracket(pending.seeds.map(x=>ids[x.name])).map(m=>({league_id:l.data.id,round:m.round,slot:m.slot,home_id:m.h,away_id:m.a}));
+      const r=await sb.from("matches").insert(rows); if(r.error) throw r.error;
+    } else {
+      for(let i=0;i<pending.groups.length;i++){
+        const g=pending.groups[i];
+        const l=await sb.from("leagues").insert({name:g.name,sort:i+1,tournament_id:t.data.id,kind:"group"}).select().single();
+        if(l.error) throw l.error;
+        const ids=await insertPlayers(l.data.id, g.players);
+        const rows=roundRobin(g.players.map(x=>ids[x.name]),pending.cfg.legs).map(m=>({league_id:l.data.id,round:m.round,home_id:m.h,away_id:m.a}));
+        if(rows.length){ const r=await sb.from("matches").insert(rows); if(r.error) throw r.error; }
+      }
+    }
+    pending=null; $("ntPreview").innerHTML=""; $("ntConfirm").classList.add("hidden");
+    $("ntPlayers").value=""; $("ntName").value=""; $("newTour").open=false;
+    say("اتعملت البطولة"); await loadTours(t.data.id);
+  }catch(e){ say("خطأ: "+(e.message||e)); }
+  b.disabled=false;
+};
+
+/* ---------- knockout from groups ---------- */
+$("makeKO").onclick = async () => {
+  const t=curT(); if(!t) return;
+  const q=(t.config&&t.config.qual)||2;
+  if(!confirm("إنشاء الأدوار الإقصائية بأفضل "+q+" من كل مجموعة حسب الترتيب الحالي؟")) return;
+  try{
+    const gl=leagues.filter(l=>l.kind==="group");
+    const ids=gl.map(l=>l.id);
+    const [ps,ms]=await Promise.all([
+      sb.from("players").select("*").in("league_id",ids).limit(5000),
+      sb.from("matches").select("*").in("league_id",ids).limit(10000)]);
+    if(ps.error||ms.error) throw (ps.error||ms.error);
+    let qual=[];
+    gl.forEach(l=>{
+      stand(ps.data.filter(p=>p.league_id===l.id), ms.data.filter(m=>m.league_id===l.id)).slice(0,q).forEach((s,i)=>qual.push({name:s.name,pos:i,pts:s.pts,gd:s.gf-s.ga,gf:s.gf}));
+    });
+    qual.sort((x,y)=>x.pos-y.pos||y.pts-x.pts||y.gd-x.gd||y.gf-x.gf);
+    if(qual.length<2) return say("مفيش متأهلين كفاية");
+    const l=await sb.from("leagues").insert({name:"خروج المغلوب",sort:99,tournament_id:t.id,kind:"knockout"}).select().single();
+    if(l.error) throw l.error;
+    const pid=await insertPlayers(l.data.id, qual.map(x=>({name:x.name,pot:null})));
+    const rows=buildBracket(qual.map(x=>pid[x.name])).map(m=>({league_id:l.data.id,round:m.round,slot:m.slot,home_id:m.h,away_id:m.a}));
+    const r=await sb.from("matches").insert(rows); if(r.error) throw r.error;
+    say("اتعمل جدول خروج المغلوب"); await loadLeagues(l.data.id);
+  }catch(e){ say("خطأ: "+(e.message||e)); }
+};
+
+
+/* ---------- player contacts + round messages ---------- */
+let contacts = {};
+async function loadContacts(){
+  contacts = {};
+  if(!players.length) return;
+  const r = await sb.from("player_contacts").select("*").in("player_id", players.map(p=>p.id));
+  if(!r.error) r.data.forEach(c=>contacts[c.player_id]=c.phone);
+}
+function waLink(phone, txt){
+  let d = phone.replace(/\D/g,"");
+  if(d.startsWith("00")) d = d.slice(2); else if(d.length===11 && d.startsWith("0")) d = "2"+d;
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(txt);
+}
+let msgs = [];
+function buildMsgs(){
+  const t=curT(), l=curL(), R=+$("msgRound").value, date=$("msgDate").value.trim(), ko=isKO();
+  if(!l||!R) return [];
+  const total = matches.length ? Math.max(...matches.map(m=>m.round)) : 0;
+  const st = ko ? [] : stand(players, matches);
+  const out = [];
+  players.forEach(p=>{
+    const m = matches.find(x=>x.round===R && (x.home_id===p.id || x.away_id===p.id));
+    if(ko && !m) return;
+    let txt = "أهلاً "+p.name+" 👋\n";
+    if(m){
+      const opp = m.home_id===p.id ? m.away_id : m.home_id;
+      txt += "ماتشك في "+(t?t.name+" · ":"")+l.name+" · "+(ko?roundName(R,total):"الجولة "+R)+(date?" ("+date+")":"")+":\n"+p.name+" ضد "+(opp==null?"خصم لسه هيتحدد":pname(opp))+"\n";
+    } else txt += "مفيش ماتش ليك في الجولة "+R+".\n";
+    if(!ko){
+      const i = st.findIndex(s=>s.id===p.id), s = st[i];
+      if(s) txt += "ترتيبك دلوقتي: المركز "+(i+1)+" من "+st.length+" · "+s.pts+" نقطة ("+s.p+" لعب)\n";
+    }
+    txt += "بالتوفيق 🔥";
+    out.push({p, txt});
+  });
+  return out;
+}
+$("msgGen").onclick = () => {
+  msgs = buildMsgs();
+  const box=$("msgList"); box.innerHTML="";
+  if(!msgs.length) return say("مفيش رسائل للجولة دي");
+  msgs.forEach(x=>{
+    const row = el("div",{className:"card"}, el("b",{textContent:x.p.name}), el("div",{className:"pre",textContent:x.txt}));
+    const ph = contacts[x.p.id];
+    const acts = el("div",{className:"row"});
+    if(ph) acts.appendChild(el("a",{className:"btnl",href:waLink(ph,x.txt),target:"_blank",rel:"noopener",textContent:"واتساب"}));
+    else acts.appendChild(el("span",{className:"note",textContent:"مفيش رقم محفوظ (ضيفه من قايمة اللاعبين تحت)"}));
+    const cp = el("button",{className:"gray",textContent:"نسخ"});
+    cp.onclick = async () => { try{ await navigator.clipboard.writeText(x.txt); say("اتنسخت"); }catch(e){ say("النسخ مش متاح"); } };
+    acts.appendChild(cp); row.appendChild(acts); box.appendChild(row);
+  });
+};
+$("msgCopy").onclick = async () => {
+  if(!msgs.length) msgs = buildMsgs();
+  if(!msgs.length) return say("مفيش رسائل");
+  try{ await navigator.clipboard.writeText(msgs.map(x=>x.txt).join("\n\n----------\n\n")); say("اتنسخ الكل"); }catch(e){ say("النسخ مش متاح"); }
+};
+
+/* ---------- player-submitted results (review) ---------- */
+async function loadSubs(){
+  const box=$("subList"); box.innerHTML="";
+  const r = await sb.from("result_submissions").select("*").eq("status","pending").order("created_at");
+  if(r.error){ $("subTitle").textContent="نتايج اللاعبين المقدمة"; box.appendChild(el("p",{className:"note",textContent:"لسه مفيش جدول الطلبات: شغّل ملفات SQL رقم 3 و 4."})); return; }
+  const subs = r.data;
+  $("subTitle").textContent = "نتايج اللاعبين المقدمة ("+subs.length+")";
+  if(!subs.length){ box.appendChild(el("p",{className:"note",textContent:"مفيش نتايج جديدة."})); return; }
+  const ms = (await sb.from("matches").select("*").in("id",[...new Set(subs.map(s=>s.match_id))])).data || [];
+  const pids = [...new Set(ms.flatMap(m=>[m.home_id,m.away_id]).filter(Boolean))];
+  const lids = [...new Set(ms.map(m=>m.league_id))];
+  const ps = (await sb.from("players").select("id,name").in("id",pids)).data || [];
+  const ls = (await sb.from("leagues").select("id,name,kind,tournament_id").in("id",lids)).data || [];
+  const ts = (await sb.from("tournaments").select("id,name").in("id",[...new Set(ls.map(l=>l.tournament_id).filter(Boolean))])).data || [];
+  const pn = id => (ps.find(p=>p.id===id)||{}).name || "؟";
+  for(const s of subs){
+    const m = ms.find(x=>x.id===s.match_id); if(!m) continue;
+    const l = ls.find(x=>x.id===m.league_id) || {}, t = ts.find(x=>x.id===l.tournament_id) || {};
+    const card = el("div",{className:"card"});
+    card.appendChild(el("div",{style:"color:var(--g);font-weight:800",textContent:"البطولة: "+(t.name||"؟")+" · الدوري: "+(l.name||"؟")}));
+    card.appendChild(el("div",{textContent:"الجولة: "+m.round}));
+    card.appendChild(el("div",{style:"font-weight:800;margin:4px 0",textContent:"المواجهة: "+pn(m.home_id)+" ضد "+pn(m.away_id)}));
+    card.appendChild(el("div",{className:"note",textContent:"من: "+s.submitter+" · "+new Date(s.created_at).toLocaleString("ar-EG")+(s.note?" · ملاحظة: "+s.note:"")}));
+    const h = el("input",{type:"number",min:0,value:s.home_goals,style:"width:60px;text-align:center"});
+    const g = el("input",{type:"number",min:0,value:s.away_goals,style:"width:60px;text-align:center"});
+    card.appendChild(el("div",{className:"m"}, el("span",{className:"t",textContent:pn(m.home_id)}), h, el("span",{textContent:"-"}), g, el("span",{className:"t",textContent:pn(m.away_id)})));
+    const acts = el("div",{className:"row"});
+    if(s.shot_path){
+      const u = await sb.storage.from("result-shots").createSignedUrl(s.shot_path, 3600);
+      if(u.data) acts.appendChild(el("a",{className:"btnl",href:u.data.signedUrl,target:"_blank",rel:"noopener",textContent:"عرض الصورة"}));
+    }
+    if(m.home_goals!=null){
+      acts.appendChild(el("span",{className:"note",textContent:"للمباراة دي نتيجة بالفعل ("+m.home_goals+"-"+m.away_goals+")"}));
+    } else {
+      const ok = el("button",{textContent:"قبول وتسجيل"});
+      ok.onclick = () => approveSub(s, m, l, +h.value, +g.value);
+      acts.appendChild(ok);
+    }
+    const no = el("button",{className:"red",textContent:"رفض"});
+    no.onclick = async () => {
+      const u = await sb.from("result_submissions").update({status:"rejected"}).eq("id",s.id);
+      if(u.error) return say(u.error.message); say("اترفضت"); loadSubs();
+    };
+    acts.appendChild(no); card.appendChild(acts); $("subList").appendChild(card);
+  }
+}
+async function approveSub(s, m, l, hg, ag){
+  try{
+    if(!(hg>=0 && ag>=0)) return say("نتيجة مش صحيحة");
+    const fresh = (await sb.from("matches").select("*").eq("id",m.id).single()).data;
+    if(fresh.home_goals!=null) return say("المباراة ليها نتيجة بالفعل");
+    const now = new Date().toISOString();
+    if(l.kind==="knockout"){
+      if(hg===ag) return say("تعادل في الإقصائيات: سجّلها يدوي من النتايج مع ركلات الترجيح");
+      const w = hg>ag ? fresh.home_id : fresh.away_id;
+      const nx = (await sb.from("matches").select("*").eq("league_id",fresh.league_id).eq("round",fresh.round+1).eq("slot",fresh.slot>>1)).data[0];
+      if(nx && nx.home_goals!=null) return say("امسح نتيجة الدور اللي بعده الأول");
+      let u = await sb.from("matches").update({home_goals:hg,away_goals:ag,updated_at:now}).eq("id",m.id);
+      if(u.error) throw u.error;
+      if(nx){
+        u = await sb.from("matches").update({[fresh.slot%2===0?"home_id":"away_id"]:w}).eq("id",nx.id);
+        if(u.error) throw u.error;
+      }
+    } else {
+      const u = await sb.from("matches").update({home_goals:hg,away_goals:ag,updated_at:now}).eq("id",m.id);
+      if(u.error) throw u.error;
+    }
+    let u = await sb.from("result_submissions").update({status:"approved"}).eq("id",s.id);
+    if(u.error) throw u.error;
+    await sb.from("result_submissions").update({status:"rejected"}).eq("match_id",m.id).eq("status","pending");
+    say("اتسجلت النتيجة"); loadSubs(); loadLeague();
+  }catch(e){ say("خطأ: "+(e.message||e)); }
+}
+
+/* ---------- import current season ---------- */
 const SEED=[{"n":"الدوري الإنجليزي","p":["manga_scrept","يوسف محمد سعد","مانشستر سيتي","MALEK_OG","Lege cy","Samer elkhayat","ايشا","3llam","محمد سعيد","مونستر"],"m":[[1,0,1,4,1],[1,9,2,1,4],[1,8,3,7,0],[1,7,4,3,3],[1,6,5,4,1],[2,0,2,null,null],[2,1,3,6,1],[2,9,4,null,null],[2,8,5,6,0],[2,7,6,null,null],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]},{"n":"الدوري الإسباني","p":["ابو مكه","M0HAsd","ضد الاسكريبت","Ahmed_Amer74","محمد فرج","سهله مش مستهله","Rida-04","ABDE_SA_MA_D","HS__hassan","C.G"],"m":[[1,0,1,5,1],[1,9,2,2,1],[1,8,3,2,0],[1,7,4,3,0],[1,6,5,4,3],[2,0,2,null,null],[2,1,3,null,null],[2,9,4,null,null],[2,8,5,null,null],[2,7,6,0,3],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]},{"n":"الدوري الإيطالي","p":["زيزو المايسترو","معاذ عبدالله","الفيرماخت","برشلونه","Mo helal","سبورتنج لشبونه","اسلام زكيبه","AURA","Ramzi_ELarbi","Alghazali2"],"m":[[1,0,1,3,0],[1,9,2,0,3],[1,8,3,5,4],[1,7,4,4,2],[1,6,5,1,2],[2,0,2,null,null],[2,1,3,null,null],[2,9,4,null,null],[2,8,5,null,null],[2,7,6,6,3],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]},{"n":"الدوري البرتغالي","p":["Yousef Ahmed","Yousefelbasioni","MostafaAtwa2003","ALAHLY SC","Joe_Xxx","abdoahlawygamd","زيكو","Adham","المصري البورسعيدي","abdoabdi14"],"m":[[1,0,1,9,1],[1,9,2,5,2],[1,8,3,6,3],[1,7,4,0,5],[1,6,5,7,3],[2,0,2,null,null],[2,1,3,null,null],[2,9,4,4,5],[2,8,5,2,2],[2,7,6,0,3],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]},{"n":"الدوري الفرنسي","p":["ARSENAL","احمد اشرف","Abu Ismail","Asem_AA10","marwanar18","Platinum El 3ak","مش فارقه","اسلام عصام","RIP-K","DR_KADER"],"m":[[1,0,1,0,3],[1,9,2,4,2],[1,8,3,0,3],[1,7,4,3,0],[1,6,5,0,3],[2,0,2,null,null],[2,1,3,2,5],[2,9,4,null,null],[2,8,5,5,3],[2,7,6,null,null],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]},{"n":"الدوري الألماني","p":["74ELAHLY74","Fairy FC","جسومي البرشلوني","فارس اشرف","مولودية البيض","حماده جمعه","Hadary","Youssef jo yahia","yousefMKhattab","eslam cr7"],"m":[[1,0,1,7,5],[1,9,2,7,3],[1,8,3,3,0],[1,7,4,0,6],[1,6,5,3,0],[2,0,2,null,null],[2,1,3,3,0],[2,9,4,3,0],[2,8,5,null,null],[2,7,6,null,null],[3,0,3,null,null],[3,2,4,null,null],[3,1,5,null,null],[3,9,6,null,null],[3,8,7,null,null],[4,0,4,null,null],[4,3,5,null,null],[4,2,6,null,null],[4,1,7,null,null],[4,9,8,null,null],[5,0,5,null,null],[5,4,6,null,null],[5,3,7,null,null],[5,2,8,null,null],[5,1,9,null,null],[6,0,6,null,null],[6,5,7,null,null],[6,4,8,null,null],[6,3,9,null,null],[6,2,1,null,null],[7,0,7,null,null],[7,6,8,null,null],[7,5,9,null,null],[7,4,1,null,null],[7,3,2,null,null],[8,0,8,null,null],[8,7,9,null,null],[8,6,1,null,null],[8,5,2,null,null],[8,4,3,null,null],[9,0,9,null,null],[9,8,1,null,null],[9,7,2,null,null],[9,6,3,null,null],[9,5,4,null,null]]}];
 $("importBtn").onclick = async () => {
-  if(!confirm("استيراد كل الدوريات واللاعبين والمباريات؟")) return;
+  const t=curT(); if(!t) return;
+  if(leagues.length) return say("فيه بيانات بالفعل");
+  if(!confirm("استيراد كل الدوريات واللاعبين والمباريات في البطولة دي؟")) return;
   const b=$("importBtn"); b.disabled=true; b.textContent="جاري الاستيراد...";
   try{
-    let r=await sb.from("leagues").upsert(SEED.map((l,i)=>({name:l.n,sort:i+1})),{onConflict:"name",ignoreDuplicates:true});
+    let r=await sb.from("leagues").insert(SEED.map((l,i)=>({name:l.n,sort:i+1,tournament_id:t.id,kind:"group"}))).select();
     if(r.error) throw r.error;
-    const ls=(await sb.from("leagues").select("id,name")).data;
-    const lid={}; ls.forEach(l=>lid[l.name]=l.id);
+    const lid={}; r.data.forEach(l=>lid[l.name]=l.id);
     for(const l of SEED){
-      r=await sb.from("players").upsert(l.p.map(name=>({league_id:lid[l.n],name})),{onConflict:"league_id,name",ignoreDuplicates:true});
+      r=await sb.from("players").insert(l.p.map(name=>({league_id:lid[l.n],name}))).select();
       if(r.error) throw r.error;
-    }
-    const ps=(await sb.from("players").select("id,name,league_id")).data;
-    for(const l of SEED){
-      const pid={}; ps.filter(p=>p.league_id===lid[l.n]).forEach(p=>pid[p.name]=p.id);
+      const pid={}; r.data.forEach(p=>pid[p.name]=p.id);
       const rows=l.m.map(x=>({league_id:lid[l.n],round:x[0],home_id:pid[l.p[x[1]]],away_id:pid[l.p[x[2]]],home_goals:x[3],away_goals:x[4]}));
-      r=await sb.from("matches").upsert(rows,{onConflict:"league_id,home_id,away_id",ignoreDuplicates:true});
+      r=await sb.from("matches").insert(rows);
       if(r.error) throw r.error;
     }
     say("تم الاستيراد"); await loadLeagues();
   }catch(e){ say("خطأ: "+(e.message||e)); }
   b.disabled=false; b.textContent="استيراد البيانات";
 };
+
 checkSession();
 </script>
 </body>
