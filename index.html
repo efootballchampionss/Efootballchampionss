@@ -198,11 +198,11 @@ let lg=0,rd=1;
 const pl=r=>L.reduce((c,l)=>c+((l.f[r]||[]).filter(x=>x.g).length),0);
 const tabs=(a,f)=>`<div class="tabs">${a.map((x,i)=>`<button class="${i===f.v?"on":""}" onclick="${f.c}(${i})">${x}</button>`).join("")}</div>`;
 function H(){return `<div class="hero"><img src="${esc((cur&&cur.config&&cur.config.logo)||LOGO)}" alt="شعار eFootball Champions"><h1>eFootball Champions</h1><p class="sub">${esc((cur&&cur.config&&cur.config.season)||"الموسم 47")}${cur&&cur.config&&cur.config.sub?" · "+esc(cur.config.sub):""} · eFootball موبايل</p></div>
-<div class="chips"><b>60 لاعب</b><b>6 دوريات</b><b>9 جولات</b><b>270 ماتش</b></div>
+<div class="chips"><b>60 لاعب</b><b>6 دوريات</b>${PL?"<b>9 جولات</b><b>270 ماتش</b>":""}</div>
 <div class="card"><h2>التسجيل</h2>التسجيل مقفول: اكتمل العدد 60/60 يوم 25 نوفمبر 2026.</div>
 <div class="card"><h2>نظام الدوري</h2>كل دوري فيه 10 لاعبين، وكل لاعب يلعب ضد كل لاعب مرة واحدة (45 ماتش لكل دوري).<br>فوز = 3 نقاط · تعادل = نقطة · خسارة = 0<br>عند التساوي: فارق الأهداف ثم الأهداف المسجلة.</div>
-<div class="card"><h2>مواعيد الجولات</h2><p class="lg" style="margin:0 0 6px">كل الماتشات الساعة 7 مساءً بتوقيت القاهرة</p>${D.map((d,i)=>{const c=pl(i);return `<div class="rd"><span>الجولة ${i+1} · ${d}</span><span class="ok">${c==30?"اتلعبت":c?c+"/30 اتلعبت":""}</span></div>`}).join("")}</div>
-<div class="card"><h2>بعد الدوري</h2><b>كأس النخبة:</b> أول وتاني كل دوري (12) + أفضل 4 ثوالث = 16 لاعب، خروج مغلوب من دور الـ16.<br><b>كأس السوبر:</b> أبطال الدوريات الستة + أفضل وصيفين = 8 لاعبين.<p><a class="btn" href="#cups">المتأهلين حاليًا</a></p></div>
+${PL?`<div class="card"><h2>مواعيد الجولات</h2><p class="lg" style="margin:0 0 6px">كل الماتشات الساعة 7 مساءً بتوقيت القاهرة</p>${D.map((d,i)=>{const c=pl(i);return `<div class="rd"><span>الجولة ${i+1} · ${d}</span><span class="ok">${c==30?"اتلعبت":c?c+"/30 اتلعبت":""}</span></div>`}).join("")}</div>`:""}
+<div class="card"><h2>بعد الدوري</h2><b>كأس النخبة:</b> أول وتاني كل دوري (12) + أفضل 4 ثوالث = 16 لاعب، خروج مغلوب من دور الـ16.<br><b>كأس السوبر:</b> أبطال الدوريات الستة + أفضل وصيفين = 8 لاعبين.${PL?`<p><a class="btn" href="#cups">المتأهلين حاليًا</a></p>`:""}</div>
 <div class="card"><h2>تابعنا</h2><a class="btn" target="_blank" rel="noopener" href="https://www.facebook.com/share/1E4aH8kpGY/">صفحتنا على فيسبوك</a></div>`}
 function gdc(v){return v>0?"gdp":v<0?"gdn":"gd0"}
 function LG(){return gen?(cur.config&&cur.config.qual?"الخط الذهبي: متأهل للأدوار الإقصائية · ":"")+"ف فوز، ت تعادل، خ خسارة":"الخط الذهبي: متأهل لكأس النخبة · الخط الأزرق: المركز الثالث (يتنافس على أفضل 4 ثوالث) · ف فوز، ت تعادل، خ خسارة"}
