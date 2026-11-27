@@ -793,27 +793,44 @@ async function loadSubs(){
   const ls = (await sb.from("leagues").select("id,name,kind,tournament_id").in("id",lids)).data || [];
   const ts = (await sb.from("tournaments").select("id,name").in("id",[...new Set(ls.map(l=>l.tournament_id).filter(Boolean))])).data || [];
   const pn = id => (ps.find(p=>p.id===id)||{}).name || "؟";
+  const ph = {}; const wr=(await sb.from("player_wa").select("player_id,phone").in("player_id",pids)).data||[]; wr.forEach(x=>ph[x.player_id]=x.phone);
+  const cr=(await sb.from("player_contacts").select("player_id,phone").in("player_id",pids)).data||[]; cr.forEach(x=>{ if(!ph[x.player_id]) ph[x.player_id]=x.phone; });
+  const hs=[...new Set(subs.map(s=>s.shot_hash).filter(Boolean))];
+  const dups = hs.length ? ((await sb.from("result_submissions").select("id,match_id,shot_hash").in("shot_hash",hs)).data||[]) : [];
   for(const s of subs){
     const m = ms.find(x=>x.id===s.match_id); if(!m) continue;
     const l = ls.find(x=>x.id===m.league_id) || {}, t = ts.find(x=>x.id===l.tournament_id) || {};
     const card = el("div",{className:"card"});
     card.appendChild(el("div",{style:"color:var(--g);font-weight:800",textContent:"البطولة: "+(t.name||"؟")+" · الدوري: "+(l.name||"؟")}));
     card.appendChild(el("div",{textContent:"الجولة: "+m.round}));
-    card.appendChild(el("div",{style:"font-weight:800;margin:4px 0",textContent:"المواجهة: "+pn(m.home_id)+" ضد "+pn(m.away_id)}));
+    card.appendChild(el("div",{style:"font-weight:800;margin:6px 0;font-size:1.35rem;text-align:center",textContent:pn(m.home_id)+" ضد "+pn(m.away_id)}));
     card.appendChild(el("div",{className:"note",textContent:"من: "+s.submitter+" · "+new Date(s.created_at).toLocaleString("ar-EG")+(s.note?" · ملاحظة: "+s.note:"")}));
     const h = el("input",{type:"number",min:0,value:s.home_goals,style:"width:60px;text-align:center"});
     const g = el("input",{type:"number",min:0,value:s.away_goals,style:"width:60px;text-align:center"});
-    card.appendChild(el("div",{className:"m"}, el("span",{className:"t",textContent:pn(m.home_id)}), h, el("span",{textContent:"-"}), g, el("span",{className:"t",textContent:pn(m.away_id)})));
+    const dp = s.shot_hash && dups.some(d=>d.shot_hash===s.shot_hash && d.match_id!==s.match_id);
+    if(dp) card.appendChild(el("div",{style:"background:#c0392b;color:#fff;border-radius:10px;padding:6px 10px;margin:6px 0;font-weight:800",textContent:"⚠️ نفس الصورة اتبعتت قبل كده لمباراة تانية"}));
+    if(s.shot_path){
+      const su = await sb.storage.from("result-shots").createSignedUrl(s.shot_path, 3600);
+      if(su.data) card.appendChild(el("a",{href:su.data.signedUrl,target:"_blank",rel:"noopener"},el("img",{src:su.data.signedUrl,style:"width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#031636;margin:6px 0"})));
+    } else card.appendChild(el("div",{className:"note",textContent:"مفيش صورة مرفقة"}));
+    card.appendChild(el("div",{className:"m",style:"font-size:1.2rem;font-weight:800"}, el("span",{className:"t",textContent:pn(m.home_id)}), h, el("span",{textContent:"-"}), g, el("span",{className:"t",textContent:pn(m.away_id)})));
     const acts = el("div",{className:"row"});
     if(s.shot_path){
       const u = await sb.storage.from("result-shots").createSignedUrl(s.shot_path, 3600);
       if(u.data) acts.appendChild(el("a",{className:"btnl",href:u.data.signedUrl,target:"_blank",rel:"noopener",textContent:"عرض الصورة"}));
     }
-    if(m.home_goals!=null){
-      acts.appendChild(el("span",{className:"note",textContent:"للمباراة دي نتيجة بالفعل ("+m.home_goals+"-"+m.away_goals+")"}));
+    [m.home_id,m.away_id].forEach(pid=>{
+      if(!ph[pid]) return;
+      const txt="السلام عليكم يا "+pn(pid)+"، وصلنا نتيجة مباراتك: "+pn(m.home_id)+" "+s.home_goals+" - "+s.away_goals+" "+pn(m.away_id)+". هل النتيجة دي صح؟";
+      acts.appendChild(el("a",{className:"btnl",style:"background:#1fa855;color:#fff",href:waLink(ph[pid],txt),target:"_blank",rel:"noopener",textContent:"واتساب "+pn(pid)}));
+    });
+    if(m.home_goals!=null && l.kind==="knockout"){
+      acts.appendChild(el("span",{className:"note",textContent:"للمباراة دي نتيجة بالفعل ("+m.home_goals+"-"+m.away_goals+")، عدّلها يدوي من النتايج"}));
     } else {
+      if(m.home_goals!=null) acts.appendChild(el("span",{className:"note",textContent:"فيها نتيجة حالية ("+m.home_goals+"-"+m.away_goals+"). القبول هيعدلها."}));
       const ok = el("button",{textContent:"قبول وتسجيل"});
       ok.onclick = () => approveSub(s, m, l, +h.value, +g.value);
+      ok.textContent = m.home_goals!=null ? "قبول وتعديل النتيجة" : "قبول وتسجيل";
       acts.appendChild(ok);
     }
     const no = el("button",{className:"red",textContent:"رفض"});
@@ -828,7 +845,7 @@ async function approveSub(s, m, l, hg, ag){
   try{
     if(!(hg>=0 && ag>=0)) return say("نتيجة مش صحيحة");
     const fresh = (await sb.from("matches").select("*").eq("id",m.id).single()).data;
-    if(fresh.home_goals!=null) return say("المباراة ليها نتيجة بالفعل");
+    if(fresh.home_goals!=null){ if(l.kind==="knockout") return say("المباراة ليها نتيجة بالفعل"); if(!confirm("المباراة ليها نتيجة ("+fresh.home_goals+"-"+fresh.away_goals+"). تعدلها؟")) return; }
     const now = new Date().toISOString();
     if(l.kind==="knockout"){
       if(hg===ag) return say("تعادل في الإقصائيات: سجّلها يدوي من النتايج مع ركلات الترجيح");
