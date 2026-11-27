@@ -34,6 +34,23 @@
   .note{font-size:13px;opacity:.8;margin:6px 0}
   summary{cursor:pointer;color:var(--g)}
   label{font-size:.9rem}
+
+  body{padding-bottom:84px}
+  #app[data-cur="res"]>[data-sec]:not([data-sec~="res"]){display:none}
+  #app[data-cur="stand"]>[data-sec]:not([data-sec~="stand"]){display:none}
+  #app[data-cur="tour"]>[data-sec]:not([data-sec~="tour"]){display:none}
+  #app[data-cur="reg"]>[data-sec]:not([data-sec~="reg"]){display:none}
+  #app[data-cur="cmp"]>[data-sec]:not([data-sec~="cmp"]){display:none}
+  #app[data-cur="tools"]>[data-sec]:not([data-sec~="tools"]){display:none}
+  #app>[data-sec]{animation:secin .25s both}
+  @keyframes secin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #anav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#031636f2;backdrop-filter:blur(8px);border-top:1px solid #ffffff22;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  #anav button{flex:1;background:transparent;color:#9fb6de;border-radius:12px;padding:6px 2px;font-size:.68rem;font-weight:600;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.3}
+  #anav button b{font-size:1.15rem;font-weight:400}
+  #anav button.on{color:var(--g);background:#ffffff14}
+  #anav button i{position:absolute;top:0;left:50%;margin-left:8px;background:#c0392b;color:#fff;font-style:normal;font-size:.62rem;min-width:16px;height:16px;border-radius:8px;line-height:16px;padding:0 4px;display:none}
+  #anav button i.on{display:block}
+  @media(prefers-reduced-motion:reduce){#app>[data-sec]{animation:none}}
 </style>
 <body>
 <div class="box">
@@ -50,32 +67,45 @@
 </div>
 
 <div id="app" class="hidden">
-  <div class="card row">
+  <div class="card row" data-sec="tools">
     <span id="who"></span>
     <button class="gray" id="logoutBtn">خروج</button>
     <button class="gray" id="backupBtn">نسخة احتياطية (تنزيل)</button>
   </div>
 
-  <div class="card" id="subCard">
+  <div class="card" id="subCard" data-sec="res">
     <h2 id="subTitle">نتايج اللاعبين المقدمة</h2>
     <p class="note">أي نتيجة بيبعتها لاعب بتفضل هنا لحد ما تضغط قبول. مبتتحسبش قبل كده.</p>
     <div id="subList"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="regCard" data-sec="reg">
+    <h2 id="regTitle">طلبات التسجيل</h2>
+    <p class="note">لاعبين سجّلوا من الموقع. أضفهم كلاعب جديد في الدوري المختار فوق، أو اربط رقمهم بلاعب موجود. رقمهم بيظهر لخصمهم بزرار واتساب بس لو وافقوا.</p>
+    <div id="regList"></div>
+  </div>
+
+  <div class="card" id="cmpCard" data-sec="cmp">
+    <h2 id="cmpTitle">الشكاوى</h2>
+    <p class="note">شكاوى اللاعبين مع الملفات المرفقة. اضغط تم الحل بعد ما تراجع.</p>
+    <div id="cmpList"></div>
+  </div>
+
+  <div class="card" data-sec="tour">
     <h2>البطولة</h2>
     <div class="row">
       <select id="tourSel"></select>
       <button class="red" id="delTour">حذف البطولة</button>
     </div>
     <p id="tourInfo" class="note"></p>
+    <button id="regTog" class="gray">التسجيل: ...</button>
     <div id="koBox" class="hidden">
       <button id="makeKO">إنشاء الأدوار الإقصائية من ترتيب المجموعات</button>
       <p class="note">بياخد المتأهلين من كل مجموعة حسب الترتيب الحالي ويعمل جدول خروج المغلوب.</p>
     </div>
   </div>
 
-  <details class="card" id="newTour">
+  <details class="card" id="newTour" data-sec="tour">
     <summary><b>+ بطولة جديدة</b></summary>
     <p class="note">البطولة الجديدة بتتضاف جنب القديمة ومش بتغير ولا بتمسح أي حاجة موجودة.</p>
     <div class="row"><input id="ntName" placeholder="اسم البطولة" style="flex:1"></div>
@@ -100,13 +130,13 @@
     <div class="row hidden" id="ntConfirm"><button id="ntSave">تأكيد وحفظ</button><button class="gray" id="ntRedraw">إعادة القرعة</button></div>
   </details>
 
-  <div class="card row">
+  <div class="card row" data-sec="res stand tour tools">
     <label>المجموعة / الدور:</label>
     <select id="leagueSel"></select>
     <button class="gray" id="reload">تحديث</button>
   </div>
 
-  <div class="card">
+  <div class="card" data-sec="res">
     <h2>النتائج</h2>
     <div class="row">
       <label>الجولة:</label>
@@ -115,12 +145,12 @@
     <div id="matches"></div>
   </div>
 
-  <div class="card" id="standCard">
+  <div class="card" id="standCard" data-sec="stand">
     <h2>الترتيب</h2>
     <table id="standings"></table>
   </div>
 
-  <details class="card" id="msgCard">
+  <details class="card" id="msgCard" data-sec="tools">
     <summary><b>تجهيز رسائل الجولة (واتساب)</b></summary>
     <p class="note">بيجهز لكل لاعب رسالة فيها ماتشه والمركز والنقاط. الإرسال بيتم بالضغط على "واتساب" (فتح محادثة جاهزة)، مفيش إرسال أوتوماتيك. أرقام اللاعبين بتتخزن للمنظمين بس ومش بتظهر في الموقع.</p>
     <div class="row">
@@ -131,13 +161,13 @@
     <div id="msgList"></div>
   </details>
 
-  <div class="card hidden" id="importCard">
+  <div class="card hidden" id="importCard" data-sec="tour">
     <h2>استيراد بيانات الموسم الحالي</h2>
     <p style="margin:0 0 8px">البطولة دي لسه فاضية. الزرار بيضيف الدوريات الست واللاعبين والمباريات بالنتايج الحالية (مرة واحدة). لو فيه بيانات مش هيعمل حاجة.</p>
     <button id="importBtn">استيراد البيانات</button>
   </div>
 
-  <details class="card">
+  <details class="card" data-sec="tour">
     <summary><b>إعداد يدوي</b></summary>
     <div class="row">
       <input id="newLeague" placeholder="اسم مجموعة جديدة">
@@ -153,6 +183,14 @@
     <p class="note">إنشاء المباريات بيمسح مباريات المجموعة الحالية. الزرار ده والحذف بيحملوا نسخة احتياطية لوحدهم قبل ما ينفذوا.</p>
     <div id="playersList"></div>
   </details>
+  <nav id="anav" aria-label="أقسام لوحة المنظمين">
+    <button data-go="res"><b>⚽</b>النتائج<i id="bg_res"></i></button>
+    <button data-go="stand"><b>📊</b>الترتيب</button>
+    <button data-go="tour"><b>🏆</b>البطولات</button>
+    <button data-go="reg"><b>📝</b>التسجيل<i id="bg_reg"></i></button>
+    <button data-go="cmp"><b>⚠️</b>الشكاوى<i id="bg_cmp"></i></button>
+    <button data-go="tools"><b>🛠</b>أدوات</button>
+  </nav>
 </div>
 </div>
 <div id="msg"></div>
@@ -280,6 +318,8 @@ async function loadTours(keepId){
   if(cur && tours.some(t=>String(t.id)===String(cur))) $("tourSel").value = cur;
   await loadLeagues();
   loadSubs();
+  loadRegs();
+  loadCmp();
 }
 $("tourSel").onchange = () => loadLeagues();
 const SYSN={groups:"دوري بمجموعات",knockout:"خروج مغلوب",groups_ko:"مجموعات ثم خروج مغلوب"};
@@ -294,11 +334,14 @@ async function loadLeagues(keepLeague){
   leagues.forEach(l => $("leagueSel").appendChild(el("option",{value:l.id,textContent:l.name})));
   if(cur && leagues.some(l=>String(l.id)===String(cur))) $("leagueSel").value = cur;
   $("tourInfo").textContent = "النظام: "+(SYSN[t.system]||t.system)+" · "+leagues.length+" مجموعة/دور";
+  regBtn();
   const hasKO = leagues.some(l=>l.kind==="knockout");
   $("koBox").classList.toggle("hidden", !(t.system==="groups_ko" && !hasKO && leagues.length>0));
   $("importCard").classList.toggle("hidden", leagues.length>0);
   await loadLeague();
 }
+function regBtn(){ const t=curT(); const b=$("regTog"); if(!t){ b.style.display="none"; return; } b.style.display=""; const on=!!(t.config&&t.config.reg_open); b.textContent=on?"التسجيل مفتوح لهذه البطولة (اضغط للقفل)":"التسجيل مقفول (اضغط للفتح)"; b.className=on?"":"gray"; }
+$("regTog").onclick = async () => { const t=curT(); if(!t) return; const cfg={...(t.config||{}),reg_open:!(t.config&&t.config.reg_open)}; const u=await sb.from("tournaments").update({config:cfg}).eq("id",t.id).select().single(); if(u.error) return say(u.error.message); t.config=u.data.config; regBtn(); say(cfg.reg_open?"التسجيل اتفتح":"التسجيل اتقفل"); };
 $("leagueSel").onchange = () => loadLeague();
 $("roundSel").onchange = () => renderMatches();
 
@@ -635,6 +678,74 @@ $("msgCopy").onclick = async () => {
   try{ await navigator.clipboard.writeText(msgs.map(x=>x.txt).join("\n\n----------\n\n")); say("اتنسخ الكل"); }catch(e){ say("النسخ مش متاح"); }
 };
 
+
+
+/* ---------- complaints ---------- */
+async function loadCmp(){
+  const box=$("cmpList"); box.innerHTML="";
+  const r = await sb.from("complaints").select("*").eq("status","new").order("created_at");
+  if(r.error){ $("cmpTitle").textContent="الشكاوى"; box.appendChild(el("p",{className:"note",textContent:"لسه مفيش جدول الشكاوى: شغّل ملف SQL رقم 7."})); return; }
+  $("cmpTitle").textContent = "الشكاوى ("+r.data.length+")";
+  if(!r.data.length){ box.appendChild(el("p",{className:"note",textContent:"مفيش شكاوى جديدة."})); return; }
+  for(const c of r.data){
+    const card = el("div",{className:"card"});
+    card.appendChild(el("div",{style:"font-weight:800;color:var(--g)",textContent:"ضد "+(c.accused_kind==="organizer"?"منظم: ":"لاعب: ")+c.accused}));
+    card.appendChild(el("div",{className:"note",textContent:"من: "+c.complainant+" · "+new Date(c.created_at).toLocaleString("ar-EG")}));
+    card.appendChild(el("div",{style:"margin:6px 0;white-space:pre-wrap",textContent:c.reason}));
+    for(let i=0;i<(c.files||[]).length;i++){
+      const s = await sb.storage.from("complaint-files").createSignedUrl(c.files[i],3600);
+      if(s.error||!s.data) continue;
+      const isV = !/\.jpg$/i.test(c.files[i]);
+      if(!isV){ const im=el("img",{src:s.data.signedUrl,style:"max-width:100%;border-radius:8px;margin:4px 0;display:block"}); card.appendChild(im); }
+      else card.appendChild(el("a",{href:s.data.signedUrl,target:"_blank",rel:"noopener",textContent:"🎥 فيديو "+(i+1),style:"display:block;margin:4px 0;color:var(--g)"}));
+    }
+    const ok = el("button",{textContent:"تم الحل"});
+    ok.onclick = async () => { const u=await sb.from("complaints").update({status:"resolved"}).eq("id",c.id); if(u.error) return say(u.error.message); loadCmp(); };
+    const del = el("button",{textContent:"حذف",className:"red"});
+    del.onclick = async () => { if(!confirm("حذف الشكوى؟")) return; const d=await sb.from("complaints").delete().eq("id",c.id); if(d.error) return say(d.error.message); loadCmp(); };
+    card.appendChild(el("div",{style:"margin-top:8px"},ok,del));
+    box.appendChild(card);
+  }
+}
+/* ---------- registration requests ---------- */
+async function loadRegs(){
+  const box=$("regList"); box.innerHTML="";
+  const r = await sb.from("registrations").select("*").eq("status","new").order("created_at");
+  if(r.error){ $("regTitle").textContent="طلبات التسجيل"; box.appendChild(el("p",{className:"note",textContent:"لسه مفيش جدول التسجيل: شغّل ملف SQL رقم 5."})); return; }
+  $("regTitle").textContent = "طلبات التسجيل ("+r.data.length+")";
+  if(!r.data.length){ box.appendChild(el("p",{className:"note",textContent:"مفيش طلبات جديدة."})); return; }
+  for(const g of r.data){
+    const card = el("div",{className:"card"});
+    card.appendChild(el("div",{style:"font-weight:800;color:var(--g)",textContent:g.name}));
+    card.appendChild(el("div",{className:"note",textContent:"📞 "+g.phone+(g.team?" · فريق: ("+g.team+")":"")+(g.shot_path?" · تشكيلة مرفقة":"")+" · "+(g.share_phone?"موافق يظهر لخصمه":"مش موافق يظهر لخصمه")+" · "+new Date(g.created_at).toLocaleString("ar-EG")}));
+    const lid = $("leagueSel").value;
+    const add = el("button",{textContent:"➕ أضفه كلاعب جديد في: "+(curL()?curL().name:"؟")});
+    add.disabled = !lid;
+    add.onclick = async () => {
+      add.disabled = true;
+      const p = await sb.from("players").insert({league_id:+lid,name:g.name}).select().single();
+      if(p.error){ add.disabled=false; return say(p.error.message); }
+      await link(g,p.data.id); await sb.from("registrations").update({status:"added"}).eq("id",g.id);
+      say("اتضاف "+g.name); await loadLeague(); loadRegs();
+    };
+    const sel = el("select",{}); players.forEach(p=>sel.appendChild(el("option",{value:p.id,textContent:p.name})));
+    const lk = el("button",{textContent:"🔗 اربط الرقم بلاعب موجود",className:"gray"});
+    lk.disabled = !players.length;
+    lk.onclick = async () => {
+      lk.disabled = true; await link(g,+sel.value);
+      await sb.from("registrations").update({status:"added"}).eq("id",g.id);
+      say("اتربط الرقم"); loadLeague(); loadRegs();
+    };
+    const del = el("button",{textContent:"حذف",className:"red"});
+    del.onclick = async () => { if(!confirm("حذف الطلب؟")) return; const d=await sb.from("registrations").delete().eq("id",g.id); if(d.error) return say(d.error.message); loadRegs(); };
+    card.appendChild(add); card.appendChild(el("div",{style:"margin-top:8px"},sel,lk)); card.appendChild(el("div",{style:"margin-top:8px"},del));
+    box.appendChild(card);
+  }
+}
+async function link(g,pid){
+  await sb.from("player_contacts").upsert({player_id:pid,phone:g.phone});
+  if(g.share_phone) await sb.from("player_wa").upsert({player_id:pid,phone:g.phone,team:g.team||null,shot_path:g.shot_path||null}); else await sb.from("player_wa").delete().eq("player_id",pid);
+}
 /* ---------- player-submitted results (review) ---------- */
 async function loadSubs(){
   const box=$("subList"); box.innerHTML="";
@@ -734,6 +845,16 @@ $("importBtn").onclick = async () => {
 };
 
 checkSession();
+
+/* ---------- section nav ---------- */
+function go(s){ $("app").dataset.cur=s; try{sessionStorage.setItem("asec",s)}catch(e){} document.querySelectorAll("#anav button").forEach(b=>b.classList.toggle("on",b.dataset.go===s)); scrollTo({top:0}); }
+document.querySelectorAll("#anav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
+(function(){ let s="res"; try{s=sessionStorage.getItem("asec")||"res"}catch(e){} go(s);
+  [["subTitle","bg_res"],["regTitle","bg_reg"],["cmpTitle","bg_cmp"]].forEach(([t,b])=>{
+    const upd=()=>{ const m=($(t).textContent||"").match(/\((\d+)\)/), n=m?+m[1]:0, e=$(b); e.textContent=n; e.classList.toggle("on",n>0); };
+    new MutationObserver(upd).observe($(t),{childList:true,characterData:true,subtree:true}); upd();
+  });
+})();
 </script>
 </body>
 </html>
