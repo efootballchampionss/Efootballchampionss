@@ -60,7 +60,7 @@
 <div id="login" class="card">
   <h2>تسجيل الدخول</h2>
   <div class="row">
-    <input id="email" type="email" placeholder="الإيميل" autocomplete="username">
+    <input id="email" type="text" placeholder="اليوزر نيم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr">
     <input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password">
     <button id="loginBtn">دخول</button>
   </div>
@@ -148,6 +148,14 @@
   <div class="card" id="standCard" data-sec="stand">
     <h2>الترتيب</h2>
     <table id="standings"></table>
+  </div>
+
+  <div class="card" id="orgCard" data-sec="tools">
+    <h2>المنظمين</h2>
+    <p class="note">لكل منظم يوزر نيم (إنجليزي صغير وأرقام). الباسورد واحد للكل ومتعمل من Supabase. حذف يوزر من هنا بيشيل صلاحياته فورا حتى لو لسه عارف الباسورد.</p>
+    <div id="orgList"></div>
+    <div class="row" style="margin-top:8px"><input id="orgNew" placeholder="يوزر نيم جديد" dir="ltr" autocapitalize="none" style="flex:1"><button id="orgAdd">إضافة منظم</button></div>
+    <p class="note" id="orgHint"></p>
   </div>
 
   <details class="card" id="msgCard" data-sec="tools">
@@ -293,14 +301,18 @@ async function safeConfirm(msg){
 }
 
 /* ---------- auth ---------- */
+let myEmail="";
+const ORG_DOM="@organizers.example.com";
+function toEmail(u){ u=u.trim().toLowerCase(); return u.includes("@")?u:u+ORG_DOM; }
+function toName(e){ return e.endsWith(ORG_DOM)?e.slice(0,-ORG_DOM.length):e; }
 async function checkSession(){
   const { data:{ session } } = await sb.auth.getSession();
   $("login").classList.toggle("hidden", !!session);
   $("app").classList.toggle("hidden", !session);
-  if(session){ $("who").textContent = session.user.email; await loadTours(); }
+  if(session){ $("who").textContent = toName(session.user.email||""); myEmail=(session.user.email||"").toLowerCase(); await loadTours(); loadOrgs(); }
 }
 $("loginBtn").onclick = async () => {
-  const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
+  const { error } = await sb.auth.signInWithPassword({ email:toEmail($("email").value), password:$("pass").value });
   if(error) return say("خطأ في الدخول: "+error.message);
   $("pass").value=""; checkSession();
 };
@@ -707,6 +719,26 @@ async function loadCmp(){
     box.appendChild(card);
   }
 }
+
+/* ---------- organizers ---------- */
+async function loadOrgs(){
+  const box=$("orgList"); box.innerHTML="";
+  const r=await sb.from("organizers").select("email").order("email");
+  if(r.error){ box.appendChild(el("p",{className:"note",textContent:"شغّل ملف SQL رقم 9 عشان تدير المنظمين من هنا."})); return; }
+  r.data.forEach(o=>{
+    const row=el("div",{className:"m"}); row.appendChild(el("span",{className:"t",textContent:toName(o.email)}));
+    if(o.email.toLowerCase()===myEmail) row.appendChild(el("span",{className:"note",textContent:"(انت)"}));
+    else { const d=el("button",{textContent:"حذف",className:"red"}); d.onclick=async()=>{ if(!confirm("شيل صلاحيات "+toName(o.email)+"؟")) return; const x=await sb.from("organizers").delete().eq("email",o.email); if(x.error) return say(x.error.message); loadOrgs(); }; row.appendChild(d); }
+    box.appendChild(row);
+  });
+}
+$("orgAdd").onclick=async()=>{
+  const u=$("orgNew").value.trim().toLowerCase();
+  if(!/^[a-z0-9._-]{3,30}$/.test(u)) return say("اليوزر نيم: حروف إنجليزي صغيرة وأرقام فقط، من 3 لـ 30");
+  const x=await sb.from("organizers").insert({email:u+ORG_DOM});
+  if(x.error) return say(x.error.message);
+  $("orgNew").value=""; $("orgHint").textContent="اتضاف "+u+". كمل: في Supabase (Authentication ثم Users ثم Add user) اعمل مستخدم إيميله "+u+ORG_DOM+" بالباسورد الموحد وعلّم Auto Confirm."; loadOrgs();
+};
 /* ---------- registration requests ---------- */
 async function loadRegs(){
   const box=$("regList"); box.innerHTML="";
