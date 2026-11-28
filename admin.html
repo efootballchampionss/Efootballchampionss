@@ -42,6 +42,7 @@
   #app[data-cur="reg"]>[data-sec]:not([data-sec~="reg"]){display:none}
   #app[data-cur="cmp"]>[data-sec]:not([data-sec~="cmp"]){display:none}
   #app[data-cur="tools"]>[data-sec]:not([data-sec~="tools"]){display:none}
+  #app[data-cur="inbox"]>[data-sec]:not([data-sec~="inbox"]){display:none}
   #app>[data-sec]{animation:secin .25s both}
   @keyframes secin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   #anav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#031636f2;backdrop-filter:blur(8px);border-top:1px solid #ffffff22;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -122,10 +123,10 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <p class="note">اختار اللاعب المنسحب من الدوري المختار فوق، والزرار بيحط مكانه أول واحد في قائمة الانتظار.</p>
     <div class="row"><select id="wdSel" style="flex:1"></select><button class="red" id="wdGo">استبدله بأول في الانتظار</button></div>
   </div>
-  <div class="card" id="chCard"><h2>📝 طلبات التغيير</h2><div id="chList"></div></div>
-  <div class="card" id="clCard"><h2>🙋 طلبات "ده أنا"</h2><div id="clList"></div></div>
-  <div class="card" id="cmCard"><h2>💬 آخر التعليقات</h2><div id="cmList"></div></div>
-  <div class="card" id="newsCard">
+  <div class="card" id="chCard" data-sec="inbox"><h2>📝 طلبات التغيير</h2><div id="chList"></div></div>
+  <div class="card" id="clCard" data-sec="inbox"><h2>🙋 طلبات "ده أنا"</h2><div id="clList"></div></div>
+  <div class="card" id="cmCard" data-sec="inbox"><h2>💬 آخر التعليقات</h2><div id="cmList"></div></div>
+  <div class="card" id="newsCard" data-sec="inbox">
     <h2>📰 الأخبار والإشعارات</h2>
     <input id="nwT" placeholder="عنوان الخبر"><textarea id="nwB" placeholder="نص الخبر" rows="3" style="width:100%"></textarea>
     <div class="row"><label><input type="checkbox" id="nwP"> تثبيت</label><button id="nwAdd">نشر الخبر</button></div>
@@ -327,6 +328,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <button data-go="tour"><b>🏆</b>البطولات</button>
     <button data-go="reg"><b>📝</b>التسجيل<i id="bg_reg"></i></button>
     <button data-go="cmp"><b>⚠️</b>الشكاوى<i id="bg_cmp"></i></button>
+    <button data-go="inbox"><b>📥</b>الوارد<i id="bg_inbox"></i></button>
     <button data-go="tools"><b>🛠</b>أدوات</button>
   </nav>
 </div>
@@ -1328,6 +1330,7 @@ $("bgRen").onclick=async()=>{const n=$("bgN").value.trim();if(n.length<2)return;
 async function loadBL(){const r=await sb.from("badge_log").select("*").order("id",{ascending:false}).limit(20),b=$("bgLog");b.innerHTML="";(r.data||[]).forEach(l=>{const pn=(P.find(p=>p.id==l.player_id)||{}).name||"";const d=document.createElement("div");d.textContent=new Date(l.created_at).toLocaleString("ar-EG")+" | "+l.action+" | "+(l.badge_key||"")+(pn?" | "+pn:"")+(l.detail?" | "+l.detail:"")+" | "+l.organizer_email;b.appendChild(d)})}
 window.loadBL=loadBL;loadBL();
 }catch(e){}})();
+(function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 </body>
-</html>
+  </html>
