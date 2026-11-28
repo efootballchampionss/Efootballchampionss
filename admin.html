@@ -116,6 +116,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <p class="note">اختار اللاعب المنسحب من الدوري المختار فوق، والزرار بيحط مكانه أول واحد في قائمة الانتظار.</p>
     <div class="row"><select id="wdSel" style="flex:1"></select><button class="red" id="wdGo">استبدله بأول في الانتظار</button></div>
   </div>
+  <div class="card" id="cmCard"><h2>💬 آخر التعليقات</h2><div id="cmList"></div></div>
   <div class="card" id="newsCard">
     <h2>📰 الأخبار والإشعارات</h2>
     <input id="nwT" placeholder="عنوان الخبر"><textarea id="nwB" placeholder="نص الخبر" rows="3" style="width:100%"></textarea>
@@ -1273,6 +1274,9 @@ $("nwAdd").onclick=async()=>{const t=$("nwT").value.trim();if(!t)return say("ا�
 async function loadNfTo(){const r=await sb.from("registrations").select("name,user_id").not("user_id","is",null);if(r.error)return;const seen={};r.data.forEach(g=>{if(seen[g.user_id])return;seen[g.user_id]=1;$("nfTo").appendChild(el("option",{value:g.user_id,textContent:g.name}))})}
 $("nfSend").onclick=async()=>{const t=$("nfT").value.trim();if(!t)return say("اكتب العنوان");const r=await sb.from("notifications").insert({user_id:$("nfTo").value||null,title:t,body:$("nfB").value.trim()});if(r.error)return say(r.error.message);$("nfT").value="";$("nfB").value="";say("اتبعت")};
 setTimeout(()=>{loadNews();loadNfTo()},1500);
+
+async function loadCm(){const b=$("cmList");b.innerHTML="";const r=await sb.from("comments").select("*").order("created_at",{ascending:false}).limit(30);if(r.error||!r.data.length){b.appendChild(el("p",{className:"note",textContent:"مفيش تعليقات."}));return}r.data.forEach(c=>{const d=el("div",{className:"note"});d.append(c.author_name+": "+c.body+" ");const x=el("button",{className:"red",textContent:"حذف"});x.onclick=async()=>{if(!confirm("حذف التعليق؟"))return;await sb.from("comments").delete().eq("id",c.id);loadCm()};d.append(x);b.appendChild(d)})}
+setTimeout(loadCm,1800);
 </script>
 </body>
 </html>
