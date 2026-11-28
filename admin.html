@@ -270,6 +270,16 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <div class="row"><select id="vaSel" style="flex:1"></select><button id="vaGo">دخول كلاعب</button></div>
   </div>
 
+  <div class="card" id="bgCard" data-sec="tools">
+    <h2>الشارات</h2>
+    <p class="note">منح أو سحب شارة للاعب في موسم معين، أو تغيير اسم شارة. كل حاجة بتتسجل، واللاعب بيوصله إشعار لما يتمنح شارة.</p>
+    <div class="row"><select id="bgS" style="flex:1"></select><select id="bgP" style="flex:2"></select></div>
+    <div class="row" style="margin-top:8px"><select id="bgB" style="flex:1"></select></div>
+    <div class="row" style="margin-top:8px"><button id="bgGive">منح</button><button class="red" id="bgTake">سحب</button></div>
+    <div class="row" style="margin-top:12px"><select id="bgR" style="flex:1"></select><input id="bgN" placeholder="الاسم الجديد" style="flex:1"><button class="gray" id="bgRen">تغيير الاسم</button></div>
+    <details style="margin-top:10px"><summary>سجل الشارات</summary><div id="bgLog" class="note"></div></details>
+  </div>
+
   <div class="card" id="orgCard" data-sec="tools">
     <h2>المنظمين</h2>
     <p class="note">لكل منظم يوزر نيم (إنجليزي صغير وأرقام). الباسورد واحد للكل ومتعمل من Supabase. حذف يوزر من هنا بيشيل صلاحياته فورا حتى لو لسه عارف الباسورد.</p>
@@ -1303,6 +1313,21 @@ setTimeout(loadCh,2200);
 
 
 (async function(){try{const r=await sb.from("players").select("id,name").order("name");const s=document.getElementById("vaSel");if(!s)return;(r.data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;s.appendChild(o)});document.getElementById("vaGo").onclick=()=>{if(!s.value)return;window.open("./index.html?as="+encodeURIComponent(s.value)+"#account","_blank")}}catch(e){}})();
+(async function(){try{
+const $=id=>document.getElementById(id),mk=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
+const [ts,ls,ps,df,nm]=await Promise.all([sb.from("tournaments").select("id,name").order("id",{ascending:false}),sb.from("leagues").select("id,tournament_id,kind"),sb.from("players").select("id,name,league_id").order("name"),sb.from("badge_defs").select("*").order("sort"),sb.from("badge_names").select("*")]);
+const T=ts.data||[],L=ls.data||[],P=ps.data||[],D=df.data||[],N={};(nm.data||[]).forEach(n=>N[n.key]=n.name);
+T.forEach(t=>$("bgS").appendChild(mk(t.id,t.name)));
+const fillP=()=>{const lid=new Set(L.filter(l=>l.tournament_id==$("bgS").value&&l.kind!=="knockout").map(l=>l.id));$("bgP").innerHTML="";P.filter(p=>lid.has(p.league_id)).forEach(p=>$("bgP").appendChild(mk(p.id,p.name)))};
+$("bgS").onchange=fillP;fillP();
+D.forEach(d=>{$("bgB").appendChild(mk(d.key,N[d.key]||d.name));$("bgR").appendChild(mk(d.key,N[d.key]||d.name))});
+[["ball","القناص (شارة الهداف)"],["crown","ملك الصدارة"],["flame","سلسلة الانتصارات"],["wall","حائط الصد"],["bolt","الفوز الكاسح"],["star","الصامد"],["flag","المتأهل"],["swords","المحارب"],["medal","قائد الانتصارات"],["burst","الانفجار التهديفي"],["target","الحاسم"],["chain","الاستمرارية"],["rocket","المهاجم الفعال"],["calendar","الحضور الدائم"],["hand","الدفاع الصلب"]].forEach(x=>$("bgR").appendChild(mk(x[0],x[1]+" (تلقائية)")));
+const go=async(fn)=>{if(!$("bgP").value)return;const nmP=$("bgP").selectedOptions[0].textContent,nmB=$("bgB").selectedOptions[0].textContent;if(!confirm((fn==="award_badge"?"منح ":"سحب ")+nmB+" - "+nmP+"؟"))return;const x=await sb.rpc(fn,{p_player:+$("bgP").value,p_tournament:+$("bgS").value,p_key:$("bgB").value});say(x.error?x.error.message:({ok:"تم",exists:"اللاعب معاه الشارة دي",none:"مفيش شارة بالشكل ده",forbidden:"مش مسموح"}[x.data]||x.data));loadBL()};
+$("bgGive").onclick=()=>go("award_badge");$("bgTake").onclick=()=>go("revoke_badge");
+$("bgRen").onclick=async()=>{const n=$("bgN").value.trim();if(n.length<2)return;if(!confirm("تغيير الاسم لـ "+n+"؟"))return;const x=await sb.rpc("rename_badge",{p_key:$("bgR").value,p_name:n});say(x.error?x.error.message:(x.data==="ok"?"تم":x.data));$("bgN").value="";loadBL()};
+async function loadBL(){const r=await sb.from("badge_log").select("*").order("id",{ascending:false}).limit(20),b=$("bgLog");b.innerHTML="";(r.data||[]).forEach(l=>{const pn=(P.find(p=>p.id==l.player_id)||{}).name||"";const d=document.createElement("div");d.textContent=new Date(l.created_at).toLocaleString("ar-EG")+" | "+l.action+" | "+(l.badge_key||"")+(pn?" | "+pn:"")+(l.detail?" | "+l.detail:"")+" | "+l.organizer_email;b.appendChild(d)})}
+window.loadBL=loadBL;loadBL();
+}catch(e){}})();
 </script>
 </body>
 </html>
