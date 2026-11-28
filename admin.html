@@ -60,6 +60,12 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
   details.ns{border:1px solid #ffffff1f;border-radius:14px;padding:6px 12px;margin-top:8px;background:#ffffff08}details.ns[open]{background:#ffffff0f;border-color:#e8b73055}details.ns>summary{font-weight:800;padding:8px 0}
   .nf{margin:8px 0}.nf>label{display:block;font-size:.85rem;margin-bottom:4px}.nf input,.nf select,.nf textarea{width:100%;box-sizing:border-box}.nf .row input{width:auto}
   .bd{font-size:.68rem;border-radius:999px;padding:1px 8px;margin-inline-start:4px;white-space:nowrap}.bd.ok{background:#1f7a4a55;color:#7fe0a8}.bd.dis{background:#e8b73033;color:#e8b730}.bd.inf{background:#3b82f633;color:#8ab4ff}
+  .mx{border-top:1px solid #ffffff18;padding:10px 0}
+  .mx .ml{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:10px;padding:8px 10px}
+  .mx .ml .t{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .mx input{width:60px;text-align:center}
+  .mx .mvs{text-align:center;font-size:.8rem;font-weight:800;opacity:.7;padding:3px 0;letter-spacing:2px}
+  .mx .mb{display:flex;gap:8px;justify-content:center;margin-top:8px}
 </style>
 <body>
 <div class="box">
@@ -541,11 +547,11 @@ function renderMatches(){
     const a = el("input",{type:"number",min:0,value:m.away_goals ?? ""});
     const save = el("button",{textContent:"حفظ"});
     const clr = el("button",{textContent:"مسح",className:"gray"});
-    const kids = [el("span",{className:"t",textContent:pname(m.home_id)}), h, el("span",{textContent:"-"}), a, el("span",{className:"t",textContent:pname(m.away_id)})];
+    const kids = [];
+    let hp=null, ap=null;
     if(ko){
-      const hp = el("input",{type:"number",min:0,value:m.home_pen ?? "",placeholder:"ر.ت"});
-      const ap = el("input",{type:"number",min:0,value:m.away_pen ?? "",placeholder:"ر.ت"});
-      kids.push(hp, ap);
+      hp = el("input",{type:"number",min:0,value:m.home_pen ?? "",placeholder:"ر.ت"});
+      ap = el("input",{type:"number",min:0,value:m.away_pen ?? "",placeholder:"ر.ت"});
       save.onclick = () => {
         if(h.value===""||a.value==="") return say("اكتب النتيجتين");
         saveKO(m, +h.value, +a.value, hp.value===""?null:+hp.value, ap.value===""?null:+ap.value);
@@ -564,8 +570,12 @@ function renderMatches(){
         m.home_goals=null; m.away_goals=null; h.value=""; a.value=""; renderStandings(); say("اتمسحت");
       };
     }
-    kids.push(save, clr);
-    box.appendChild(el("div",{className:"m"}, ...kids));
+    const line=(id,box1,pen)=>el("div",{className:"ml"},el("span",{className:"t",textContent:pname(id)}),box1,...(pen?[pen]:[]));
+    box.appendChild(el("div",{className:"mx"},
+      line(m.home_id,h,hp),
+      el("div",{className:"mvs",textContent:"VS"}),
+      line(m.away_id,a,ap),
+      el("div",{className:"mb"},save,clr)));
   });
 }
 
@@ -1287,4 +1297,4 @@ setTimeout(loadCh,2200);
 
 </script>
 </body>
-</html>
+  </html>
