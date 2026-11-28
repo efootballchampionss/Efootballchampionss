@@ -116,6 +116,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <p class="note">اختار اللاعب المنسحب من الدوري المختار فوق، والزرار بيحط مكانه أول واحد في قائمة الانتظار.</p>
     <div class="row"><select id="wdSel" style="flex:1"></select><button class="red" id="wdGo">استبدله بأول في الانتظار</button></div>
   </div>
+  <div class="card" id="chCard"><h2>📝 طلبات التغيير</h2><div id="chList"></div></div>
   <div class="card" id="clCard"><h2>🙋 طلبات "ده أنا"</h2><div id="clList"></div></div>
   <div class="card" id="cmCard"><h2>💬 آخر التعليقات</h2><div id="cmList"></div></div>
   <div class="card" id="newsCard">
@@ -1280,6 +1281,9 @@ async function loadCm(){const b=$("cmList");b.innerHTML="";const r=await sb.from
 setTimeout(loadCm,1800);
 async function loadCl(){const b=$("clList");b.innerHTML="";const r=await sb.rpc("list_claims");if(r.error||!r.data||!r.data.length){b.appendChild(el("p",{className:"note",textContent:"مفيش طلبات ربط."}));return}r.data.forEach(c=>{const d=el("div",{className:"note"});d.append((c.account_name||"حساب")+" ("+(c.phone_tail||"")+") عايز يبقى: "+c.player_name+" ");const ok=el("button",{textContent:"قبول"}),no=el("button",{className:"red",textContent:"رفض"});const go=async v=>{if(!confirm((v?"قبول":"رفض")+" الطلب؟"))return;const x=await sb.rpc("resolve_claim",{p_id:c.id,p_accept:v});say(x.error?x.error.message:(x.data||"تم"));loadCl()};ok.onclick=()=>go(true);no.onclick=()=>go(false);d.append(ok,no);b.appendChild(d)})}
 setTimeout(loadCl,2000);
+async function loadCh(){const b=$("chList");b.innerHTML="";const r=await sb.rpc("list_changes");if(r.error||!r.data||!r.data.length){b.appendChild(el("p",{className:"note",textContent:"مفيش طلبات تغيير."}));return}r.data.forEach(c=>{const d=el("div",{className:"note"});const a=el("a",{href:SUPABASE_URL+"/storage/v1/object/public/formations/"+c.shot_path,target:"_blank",textContent:"الصورة"});d.append((c.kind==="lineup"?"تغيير تشكيلة: ":"تغيير يوزر: ")+c.player_name+(c.new_value?" ← "+c.new_value:"")+" | السبب: "+c.reason+" | ",a,el("br"));const ok=el("button",{textContent:"قبول"}),no=el("button",{className:"red",textContent:"رفض"});const go=async v=>{if(!confirm((v?"قبول":"رفض")+" الطلب؟"))return;const x=await sb.rpc("resolve_change",{p_id:c.id,p_accept:v});say(x.error?x.error.message:(x.data||"تم"));loadCh()};ok.onclick=()=>go(true);no.onclick=()=>go(false);d.append(ok,no);b.appendChild(d)})}
+setTimeout(loadCh,2200);
+
 
 </script>
 </body>
