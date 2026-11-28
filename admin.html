@@ -264,6 +264,12 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <p class="note">أول مركزين متلونين بالدهبي. ف-ت-خ = فوز، تعادل، خسارة. الترتيب بيتحدث لوحده لما تحفظ نتيجة.</p>
   </div>
 
+  <div class="card" id="vaCard" data-sec="tools">
+    <h2>الدخول كلاعب</h2>
+    <p class="note">اختار لاعب وادخل الموقع زي ما بيشوفه، وتقدر ترفع التشكيلة أو تبعت طلب تغيير بالنيابة عنه. كل حاجة بتتسجل باسمك.</p>
+    <div class="row"><select id="vaSel" style="flex:1"></select><button id="vaGo">دخول كلاعب</button></div>
+  </div>
+
   <div class="card" id="orgCard" data-sec="tools">
     <h2>المنظمين</h2>
     <p class="note">لكل منظم يوزر نيم (إنجليزي صغير وأرقام). الباسورد واحد للكل ومتعمل من Supabase. حذف يوزر من هنا بيشيل صلاحياته فورا حتى لو لسه عارف الباسورد.</p>
@@ -1295,6 +1301,8 @@ async function loadCh(){const b=$("chList");b.innerHTML="";const r=await sb.rpc(
 setTimeout(loadCh,2200);
 
 
+
+(async function(){try{const r=await sb.from("players").select("id,name").order("name");const s=document.getElementById("vaSel");if(!s)return;(r.data||[]).forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;s.appendChild(o)});document.getElementById("vaGo").onclick=()=>{if(!s.value)return;window.open("./index.html?as="+encodeURIComponent(s.value)+"#account","_blank")}}catch(e){}})();
 </script>
 </body>
-  </html>
+</html>
