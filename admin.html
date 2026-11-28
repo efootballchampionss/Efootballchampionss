@@ -450,7 +450,7 @@ async function loadLeagues(keepLeague){
   const hasKO = leagues.some(l=>l.kind==="knockout");
   $("koBox").classList.toggle("hidden", !(t.system==="groups_ko" && !hasKO && leagues.length>0));
   $("importCard").classList.toggle("hidden", leagues.length>0);
-  await loadLeague();
+  await loadLeague(); loadRegs();
 }
 function regBtn(){ try{regGUpd()}catch(e){} try{exRefresh()}catch(e){} const t=curT(); const b=$("regTog"); if(!t){ b.style.display="none"; return; } b.style.display=""; const on=regIsOpen(t); b.textContent=on?"التسجيل مفتوح لهذه البطولة (اضغط للقفل)":"التسجيل مقفول (اضغط للفتح)"; b.className=on?"":"gray"; }
 $("regTog").onclick = async () => { const t=curT(); if(!t) return; const was=regIsOpen(t); const cfg={...(t.config||{}),reg_open:!was}; if(!was){ if(cfg.reg_to&&Date.parse(cfg.reg_to)<=Date.now()) delete cfg.reg_to; } else delete cfg.reg_from; const u=await sb.from("tournaments").update({config:cfg}).eq("id",t.id).select().single(); if(u.error) return say(u.error.message); t.config=u.data.config; regBtn(); say(cfg.reg_open?"التسجيل اتفتح":"التسجيل اتقفل"); };
@@ -893,9 +893,10 @@ async function loadRegs(){
     card.appendChild(el("div",{style:"font-weight:800;color:var(--g)",textContent:g.name}));
     card.appendChild(el("div",{className:"note",textContent:(g.user_id?"👤 بحساب · ":"")+"📞 "+g.phone+(g.team?" · فريق: ("+g.team+")":"")+(g.shot_path?" · تشكيلة مرفقة":"")+" · "+(g.share_phone?"موافق يظهر لخصمه":"مش موافق يظهر لخصمه")+" · "+new Date(g.created_at).toLocaleString("ar-EG")}));
     const lid = $("leagueSel").value;
-    const add = el("button",{textContent:"➕ أضفه كلاعب جديد في: "+(curL()?curL().name:"؟")});
-    add.disabled = !lid;
+    const add = el("button",{textContent:curL()?"➕ أضفه كلاعب جديد في: "+curL().name:"➕ أضفه كلاعب جديد"});
     add.onclick = async () => {
+      const lid = $("leagueSel").value;
+      if(!lid || !curL()) return say("البطولة المختارة لسه مفيهاش مجموعات (مرحلة التسجيل). سيب الطلب، هيدخل تلقائي في \"قرعة من المسجلين\" لما تعملها.");
       add.disabled = true;
       const p = await sb.from("players").insert({league_id:+lid,name:g.name}).select().single();
       if(p.error){ add.disabled=false; return say(p.error.message); }
