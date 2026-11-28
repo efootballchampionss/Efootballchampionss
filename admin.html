@@ -891,7 +891,7 @@ async function loadRegs(){
   for(const g of r.data){
     const card = el("div",{className:"card"});
     card.appendChild(el("div",{style:"font-weight:800;color:var(--g)",textContent:g.name}));
-    card.appendChild(el("div",{className:"note",textContent:"📞 "+g.phone+(g.team?" · فريق: ("+g.team+")":"")+(g.shot_path?" · تشكيلة مرفقة":"")+" · "+(g.share_phone?"موافق يظهر لخصمه":"مش موافق يظهر لخصمه")+" · "+new Date(g.created_at).toLocaleString("ar-EG")}));
+    card.appendChild(el("div",{className:"note",textContent:(g.user_id?"👤 بحساب · ":"")+"📞 "+g.phone+(g.team?" · فريق: ("+g.team+")":"")+(g.shot_path?" · تشكيلة مرفقة":"")+" · "+(g.share_phone?"موافق يظهر لخصمه":"مش موافق يظهر لخصمه")+" · "+new Date(g.created_at).toLocaleString("ar-EG")}));
     const lid = $("leagueSel").value;
     const add = el("button",{textContent:"➕ أضفه كلاعب جديد في: "+(curL()?curL().name:"؟")});
     add.disabled = !lid;
@@ -899,19 +899,19 @@ async function loadRegs(){
       add.disabled = true;
       const p = await sb.from("players").insert({league_id:+lid,name:g.name}).select().single();
       if(p.error){ add.disabled=false; return say(p.error.message); }
-      await link(g,p.data.id); await sb.from("registrations").update({status:"added"}).eq("id",g.id);
+      await link(g,p.data.id); if(!await attach(g,p.data.id)){add.disabled=false;return} await sb.from("registrations").update({status:"added"}).eq("id",g.id);
       say("اتضاف "+g.name); await loadLeague(); loadRegs();
     };
     const sel = el("select",{}); players.forEach(p=>sel.appendChild(el("option",{value:p.id,textContent:p.name})));
     const lk = el("button",{textContent:"🔗 اربط الرقم بلاعب موجود",className:"gray"});
     lk.disabled = !players.length;
     lk.onclick = async () => {
-      lk.disabled = true; await link(g,+sel.value);
+      lk.disabled = true; await link(g,+sel.value); if(!await attach(g,+sel.value)){lk.disabled=false;return}
       await sb.from("registrations").update({status:"added"}).eq("id",g.id);
       say("اتربط الرقم"); loadLeague(); loadRegs();
     };
-    const del = el("button",{textContent:"حذف",className:"red"});
-    del.onclick = async () => { if(!confirm("حذف الطلب؟")) return; const d=await sb.from("registrations").delete().eq("id",g.id); if(d.error) return say(d.error.message); loadRegs(); };
+    const del = el("button",{textContent:"❌ رفض",className:"red"});
+    del.onclick = async () => { if(!confirm("رفض الطلب؟ اللاعب هيشوف إنه اترفض.")) return; const d=g.user_id?await sb.from("registrations").update({status:"rejected"}).eq("id",g.id):await sb.from("registrations").delete().eq("id",g.id); if(d.error) return say(d.error.message); say("تم رفض الطلب"); loadRegs(); };
     card.appendChild(add); card.appendChild(el("div",{style:"margin-top:8px"},sel,lk)); card.appendChild(el("div",{style:"margin-top:8px"},del));
     box.appendChild(card);
   }
@@ -1004,6 +1004,7 @@ $("gdSave").onclick=async()=>{
   b.disabled=false;
 };
 gdKindUI();
+async function attach(g,pid){ if(!g.user_id) return true; const r=await sb.from("player_accounts").insert({user_id:g.user_id,player_id:pid}); if(r.error){ say("الحساب ماتربطش: "+r.error.message); return false } return true; }
 async function link(g,pid){
   await sb.from("player_contacts").upsert({player_id:pid,phone:g.phone});
   if(g.share_phone) await sb.from("player_wa").upsert({player_id:pid,phone:g.phone,team:g.team||null,shot_path:g.shot_path||null}); else await sb.from("player_wa").delete().eq("player_id",pid);
