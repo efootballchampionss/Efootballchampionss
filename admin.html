@@ -641,14 +641,17 @@ $("genFix").onclick = async () => {
   if(ins.error) return say(ins.error.message);
   say("اتعملت "+rows.length+" مباراة"); loadLeague();
 };
-$("delTour").onclick = async () => {
-  const t=curT(); if(!t) return;
-  if(!await safeConfirm("حذف بطولة "+t.name+" بكل بياناتها؟ هتتنزل نسخة احتياطية الأول.")) return;
-  const typed = prompt("اكتب اسم البطولة للتأكيد: "+t.name);
-  if(typed!==t.name) return say("الاسم مش مطابق، اتلغى");
-  const { error } = await sb.from("tournaments").delete().eq("id",t.id);
-  if(error) return say(error.message); loadTours();
-};
+function dtm(t,db){db=db||sb;const old=document.getElementById("dtm");if(old)old.remove();const leg=!!(t.config&&t.config.legacy);const d=document.createElement("div");d.id="dtm";d.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(0,10,30,.8);display:flex;align-items:center;justify-content:center;padding:16px";
+d.innerHTML='<div class="card" style="max-width:380px;width:100%;margin:0"><h2 style="margin:0 0 8px">حذف البطولة</h2><p class="note">هتتحذف "'+t.name.replace(/</g,"")+'" بكل لاعبينها ومبارياتها. مفيش رجوع (نسخة احتياطية بتتنزل الأول).</p>'+(leg?'<p class="note" style="color:#ff9a9a;font-weight:800">دي بطولة قديمة محمية (موسم 47). لازم تكتب الاسم وكلمة "تأكيد".</p>':'')+'<label>اكتب اسم البطولة بالظبط<input id="dtn" autocomplete="off"></label>'+(leg?'<label>اكتب: تأكيد<input id="dtw" autocomplete="off"></label>':'')+'<div class="row" style="margin-top:10px"><button class="red" id="dto" disabled>احذف نهائي</button><button class="gray" id="dtc">إلغاء</button></div><p class="note" id="dtmsg"></p></div>';
+document.body.appendChild(d);const n=d.querySelector("#dtn"),w=d.querySelector("#dtw"),ok=d.querySelector("#dto"),msg=d.querySelector("#dtmsg");
+const chk=()=>{ok.disabled=!(n.value.trim()===t.name&&(!leg||(w&&w.value.trim()==="تأكيد")))};n.oninput=chk;if(w)w.oninput=chk;
+d.querySelector("#dtc").onclick=()=>d.remove();
+ok.onclick=async()=>{ok.disabled=true;msg.textContent="جاري النسخ الاحتياطي...";try{if(!await backup(true)){msg.textContent="فشل النسخ الاحتياطي، اتلغى الحذف";ok.disabled=false;return}}catch(e){msg.textContent="فشل النسخ الاحتياطي، اتلغى الحذف";ok.disabled=false;return}
+msg.textContent="جاري الحذف...";const r=await db.from("tournaments").delete().eq("id",t.id).select();
+if(r.error){msg.textContent="الحذف فشل: "+r.error.message;ok.disabled=false;return}
+if(!r.data||!r.data.length){msg.textContent="الحذف مارجعش نتيجة: غالبا مفيش صلاحية. البطولة لسه موجودة.";ok.disabled=false;return}
+d.remove();say("✅ اتحذفت البطولة: "+t.name);loadTours()}}
+$("delTour").onclick = () => { const t=curT(); if(!t) return say("مفيش بطولة مختارة"); dtm(t); };
 
 /* ---------- new tournament ---------- */
 const TPL={groups:{sys:"groups_ko",g:4,legs:1,q:2},ko:{sys:"knockout",g:1,legs:1,q:0},one:{sys:"groups",g:1,legs:2,q:0}};
