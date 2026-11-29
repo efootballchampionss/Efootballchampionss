@@ -121,7 +121,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <div id="waitList"></div>
     <h2 style="margin-top:14px">انسحاب واستبدال</h2>
     <p class="note">اختار اللاعب المنسحب من الدوري المختار فوق، والزرار بيحط مكانه أول واحد في قائمة الانتظار.</p>
-    <div class="row"><select id="wdSel" style="flex:1"></select><button class="red" id="wdGo">استبدله بأول في الانتظار</button></div>
+    <div class="row"><select id="wdSel" style="flex:1"></select></div><p class="note">اختار اللاعب البديل (أي حساب جديد، أو أول واحد في الانتظار):</p><div class="row"><select id="wdNew" style="flex:1"><option value="">أول واحد في الانتظار</option></select><button class="red" id="wdGo">استبدله</button></div>
   </div>
   <div class="card" id="chCard" data-sec="inbox"><h2>📝 طلبات التغيير</h2><div id="chList"></div></div>
   <div class="card" id="clCard" data-sec="inbox"><h2>🙋 طلبات "ده أنا"</h2><div id="clList"></div></div>
@@ -991,15 +991,18 @@ async function loadWait(){
     c.appendChild(el("div",{style:"margin-top:8px"},mv,wl,dl)); box.appendChild(c);
   });
 }
-function fillWD(){const s=$("wdSel"); if(!s) return; s.innerHTML=""; players.forEach(p=>s.appendChild(el("option",{value:p.id,textContent:p.name})));}
+function fillWD(){const s=$("wdSel"); if(!s) return; s.innerHTML=""; players.forEach(p=>s.appendChild(el("option",{value:p.id,textContent:p.name}))); fillWDNew();}
+async function fillWDNew(){const n=$("wdNew"); if(!n) return; n.innerHTML=""; n.appendChild(el("option",{value:"",textContent:"أول واحد في الانتظار"})); try{const a=await sb.rpc("new_accounts_admin"); if(!a.error&&a.data) a.data.filter(x=>!x.player_id).forEach(x=>n.appendChild(el("option",{value:"a:"+x.user_id,textContent:"👤 "+(x.name||x.phone)+" (حساب جديد)"})))}catch(e){}}
 $("leagueSel").addEventListener("change",()=>setTimeout(fillWD,600));
 $("wdGo").onclick = async () => {
   const lid=+$("leagueSel").value, pid=+$("wdSel").value; if(!lid||!pid) return say("اختار الدوري واللاعب");
   const old=players.find(p=>p.id===pid); if(!old) return say("اللاعب مش موجود");
-  const w=await sb.from("registrations").select("*").eq("status","waiting").order("created_at").limit(1);
+  const pick=$("wdNew")?$("wdNew").value:""; let g;
+  if(pick.startsWith("a:")){const uid=pick.slice(2); const na=await sb.rpc("new_accounts_admin"); const x=(na.data||[]).find(z=>z.user_id===uid); if(!x) return say("الحساب مش موجود"); if(x.player_id) return say("الحساب ده مربوط بلاعب بالفعل"); g={name:x.name||x.phone,phone:x.phone,user_id:uid,share_phone:false,team:null,id:null};}
+  else {const w=await sb.from("registrations").select("*").eq("status","waiting").order("created_at").limit(1);
   if(w.error) return say(w.error.message);
   if(!w.data.length) return say("قائمة الانتظار فاضية");
-  const g=w.data[0];
+  g=w.data[0];}
   const mr=await sb.from("matches").select("id,home_id,away_id,home_goals").eq("league_id",lid).or("home_id.eq."+pid+",away_id.eq."+pid);
   if(mr.error) return say(mr.error.message);
   const played=mr.data.filter(m=>m.home_goals!=null), rest=mr.data.filter(m=>m.home_goals==null);
@@ -1008,11 +1011,12 @@ $("wdGo").onclick = async () => {
   const np=await sb.from("players").insert({league_id:lid,name:g.name}).select().single();
   if(np.error) return say(np.error.message);
   await link(g,np.data.id);
+  if(g.user_id){ if(!await attach(g,np.data.id)) return; }
   for(const m of rest){
     const u=await sb.from("matches").update(m.home_id===pid?{home_id:np.data.id}:{away_id:np.data.id}).eq("id",m.id).is("home_goals",null);
     if(u.error) return say("وقف عند ماتش: "+u.error.message);
   }
-  await sb.from("registrations").update({status:"added"}).eq("id",g.id);
+  if(g.id) await sb.from("registrations").update({status:"added"}).eq("id",g.id);
   say("اتبدّل: "+g.name+" مكان "+old.name+" ("+rest.length+" ماتش)"); await loadLeague(); loadWait(); loadRegs(); fillWD();
 };
 let gdEdit=null;
@@ -1318,7 +1322,7 @@ $("exSave").onclick = async () => {
 
 async function loadNews(){const b=$("nwList");b.innerHTML="";const r=await sb.from("news").select("*").order("created_at",{ascending:false}).limit(30);if(r.error)return;r.data.forEach(n=>{const d=el("div",{className:"note"});d.append((n.pinned?"📌 ":"")+n.title+(n.published?"":" (مخفي)")+" ");const p=el("button",{textContent:n.pinned?"فك التثبيت":"تثبيت"});p.onclick=async()=>{await sb.from("news").update({pinned:!n.pinned}).eq("id",n.id);loadNews()};const x=el("button",{className:"red",textContent:"حذف"});x.onclick=async()=>{if(!confirm("حذف الخبر؟"))return;await sb.from("news").delete().eq("id",n.id);loadNews()};d.append(p,x);b.appendChild(d)})}
 $("nwAdd").onclick=async()=>{const t=$("nwT").value.trim();if(!t)return say("اكتب العنوان");const r=await sb.from("news").insert({title:t,body:$("nwB").value.trim(),pinned:$("nwP").checked});if(r.error)return say(r.error.message);$("nwT").value="";$("nwB").value="";say("اتنشر");loadNews()};
-async function loadNfTo(){const r=await sb.from("registrations").select("name,user_id").not("user_id","is",null);if(r.error)return;const seen={};r.data.forEach(g=>{if(seen[g.user_id])return;seen[g.user_id]=1;$("nfTo").appendChild(el("option",{value:g.user_id,textContent:g.name}))})}
+async function loadNfTo(){const seen={};const add=(id,n)=>{if(!id||seen[id])return;seen[id]=1;$("nfTo").appendChild(el("option",{value:id,textContent:n}))};try{const a=await sb.rpc("new_accounts_admin");if(!a.error&&a.data)a.data.forEach(g=>add(g.user_id,(g.player_name||g.name||g.phone||"حساب")+(g.team?" · "+g.team:"")))}catch(e){}try{const pa=await sb.from("player_accounts").select("user_id,player_id");if(!pa.error&&pa.data&&pa.data.length){const pl=await sb.from("players").select("id,name");const nm={};(pl.data||[]).forEach(p=>nm[p.id]=p.name);pa.data.forEach(g=>add(g.user_id,nm[g.player_id]||"لاعب"))}}catch(e){}try{const r=await sb.from("registrations").select("name,user_id").not("user_id","is",null);if(!r.error)r.data.forEach(g=>add(g.user_id,g.name))}catch(e){}}
 $("nfSend").onclick=async()=>{const t=$("nfT").value.trim();if(!t)return say("اكتب العنوان");const r=await sb.from("notifications").insert({user_id:$("nfTo").value||null,title:t,body:$("nfB").value.trim()});if(r.error)return say(r.error.message);$("nfT").value="";$("nfB").value="";say("اتبعت")};
 setTimeout(()=>{loadNews();loadNfTo()},1500);
 
@@ -1350,4 +1354,4 @@ window.loadBL=loadBL;loadBL();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 <script src="picker.js?v=2" charset="utf-8" defer></script><script src="orgnew.js?v=2" defer></script></body>
-                                                  </html>
+                                                                  </html>
