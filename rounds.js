@@ -7,7 +7,7 @@
   window.RND={get:function(n){for(var i=0;i<RS.length;i++)if(RS[i].round==n)return Object.assign({},RS[i],{state:st(RS[i])});return null}};
   function load(){var t0=Date.now();return fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){if(!Array.isArray(j)||!j.length)return;RS=j;off=Date.parse(j[0].server_now)-t0;paint()}).catch(function(){})}
   function paint(){
-    document.querySelectorAll(".rd").forEach(function(row){
+    tabsFix();document.querySelectorAll(".rd").forEach(function(row){
       var sp=row.querySelectorAll("span");if(sp.length<2)return;var m=/الجولة\s+(\d+)/.exec(sp[0].textContent);if(!m)return;
       var r=null;for(var i=0;i<RS.length;i++)if(RS[i].round==+m[1])r=RS[i];if(!r)return;
       if(!sp[1].dataset.o)sp[1].dataset.o=sp[1].textContent;var s=st(r),c=/(\d+\/\d+)/.exec(sp[1].dataset.o),cnt=c?" · "+c[1]:"";
@@ -15,6 +15,16 @@
       if(sp[1].textContent!==txt){sp[1].textContent=txt;sp[1].style.opacity=s==="upcoming"?".75":"1"}
     });
   }
+  function openIdx(){for(var i=0;i<RS.length;i++)if(st(RS[i])==="open")return RS[i].round-1;return -1}
+  function locked(i){var r=null;for(var k=0;k<RS.length;k++)if(RS[k].round==i+1)r=RS[k];return !r||st(r)==="upcoming"}
+  function tabsFix(){
+    try{
+      if(RS.length&&typeof rd!=="undefined"&&!window.__rdSet){window.__rdSet=1;var o=openIdx();if(rd===1&&o>=0&&o!==1&&typeof r==="function"){rd=o;r()}}
+    }catch(e){}
+    document.querySelectorAll('button[onclick^="sr("]').forEach(function(b){var m=/^sr\((\d+)\)/.exec(b.getAttribute("onclick")||"");if(!m)return;var i=+m[1];if(locked(i)){b.removeAttribute("onclick");b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";if(b.textContent.indexOf("🔒")<0)b.textContent="🔒 "+b.textContent}});
+  }
+  var _sr=window.sr;if(typeof _sr==="function")window.sr=function(d){if(locked(d))return;return _sr.apply(this,arguments)};
+  var _X=window.X;if(typeof _X==="function")window.X=function(){try{if(RS.length&&typeof L!=="undefined"&&L[lg]&&!L[lg].f[rd]){var o=openIdx();rd=(o>=0&&L[lg].f[o])?o:L[lg].f.length-1}}catch(e){}return _X.apply(this,arguments)};
   var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(paint,120)}).observe(document.body,{childList:true,subtree:true});
   setInterval(load,60000);load();
   /* friendly message when the server refuses a result for a locked round */
