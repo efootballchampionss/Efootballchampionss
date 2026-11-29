@@ -464,7 +464,7 @@ $("loginBtn").onclick = async () => {
   if(error) return say("خطأ في الدخول: "+error.message);
   $("pass").value=""; checkSession();
 };
-document.getElementById("backLink").onclick = async (ev) => { ev.preventDefault(); try{ const { data:{ session } } = await sb.auth.getSession(); if(session&&/@organizers\.example\.com$/i.test(session.user.email||"")){ localStorage.setItem("as",JSON.stringify({a:session.access_token,r:session.refresh_token,e:(session.expires_at||0)*1000})); await sb.auth.signOut({scope:"local"}); } }catch(x){} location.href="./"; };
+document.getElementById("backLink").onclick = async (ev) => { ev.preventDefault(); try{ const { data:{ session } } = await sb.auth.getSession(); if(session&&/@organizers\.example\.com$/i.test(session.user.email||"")){ localStorage.setItem("as",JSON.stringify({a:session.access_token,r:session.refresh_token,e:(session.expires_at||0)*1000})); Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k)); } }catch(x){} location.href="./"; };
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); checkSession(); };
 $("reload").onclick = () => loadLeague();
 
@@ -1350,4 +1350,4 @@ window.loadBL=loadBL;loadBL();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 <script src="picker.js?v=2" charset="utf-8" defer></script></body>
-      </html>
+  </html>
