@@ -329,4 +329,43 @@ window.fetch=function(u,o){
   return of.apply(this,arguments);
 };
 })();
+</script><script>(function(){
+var U="https://vivlrocmcjbjakbdoubs.supabase.co",K="sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND",busy=0,st=null,pub=null,lastTok="";
+function tok(){try{var a=[localStorage,sessionStorage];for(var i=0;i<2;i++){var ks=Object.keys(a[i]).filter(function(k){return /^sb-.*-auth-token$/.test(k)});if(ks.length){var j=JSON.parse(a[i].getItem(ks[0])||"null");if(j&&j.access_token)return j.access_token;if(j&&j.currentSession&&j.currentSession.access_token)return j.currentSession.access_token}}}catch(e){}return ""}
+function rpc(n,b,anon){var t=anon?K:tok();if(!t)return Promise.resolve({err:"auth"});return fetch(U+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).catch(function(){return {err:"net"}})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var MISS={wa:"رقم واتساب مربوط بحسابك",lineup:"التشكيلة (التشكيلة بتتحفظ من حسابي)",link:"ربط حسابك بلاعبك (زرار ده أنا)",name:"اسم الحساب"};
+var ERR={auth:"سجّل دخول الأول.",phone:"الحساب ده مش حساب لاعب أو رقمه مسجل قبل كده.",net:"النت فصل. جرّب تاني.",missing:"في بيانات ناقصة."};
+function box(){return document.getElementById("pr_box")}
+function show(h){var b=box();if(b)b.innerHTML=h}
+function ttl(){var t=(st&&st.title)||(pub&&pub.title)||"موسم 48";return esc(t)}
+function cnt(){var s=st&&st.total!=null?st:pub;if(!s)return "";return '<p class="lg" style="margin:8px 0 0">اتسجل مسبقاً: <b>'+esc(s.n_existing||0)+'</b> لاعب حالي · <b>'+esc(s.n_new||0)+'</b> لاعب جديد · الإجمالي <b>'+esc(s.total||0)+'</b></p>'}
+var HEAD=function(){return '<h3 style="margin:0 0 6px">📝 تسجيل مسبق: '+ttl()+'</h3><p class="lg" style="margin:0">تسجيل مسبق مش تسجيل فعلي.</p>'};
+function render(){var b=box();if(!b)return;
+ if(!tok()){show(HEAD()+'<button class="btn" id="pr_in" style="margin-top:8px">سجّل دخول عشان تسجل مسبقاً</button>'+cnt());return}
+ if(!st){show(HEAD()+'<p class="lg">...</p>');return}
+ if(st.err){show(HEAD()+'<p class="lg">'+esc(ERR[st.err]||"حصل خطأ")+'</p>'+cnt());return}
+ if(st.joined){show('<h3 style="margin:0 0 4px">✅ انت مسجل مسبقاً في '+ttl()+'</h3><p style="margin:0">'+esc(st.name)+'</p>'+cnt()+'<button class="btn gr" id="pr_x" style="margin-top:8px">إلغاء التسجيل المسبق</button>');return}
+ var m=st.missing||[];
+ if(m.length){show(HEAD()+'<p style="margin:8px 0 4px;color:#ffb4a8">⚠️ ناقص عشان تسجل مسبقاً:</p><ul style="margin:0;padding:0 18px;text-align:right">'+m.map(function(x){return '<li>'+esc(MISS[x]||x)+'</li>'}).join('')+'</ul><p class="lg" style="margin:6px 0 0">كمّلهم من «حسابي» وارجع هنا.</p>'+cnt());return}
+ show(HEAD()+'<p style="margin:8px 0">الاسم: <b>'+esc(st.name)+'</b></p><button class="btn" id="pr_go">سجّلني مسبقاً</button><p id="pr_m" class="lg" style="margin:6px 0 0"></p>'+cnt())}
+function load(){lastTok=tok();rpc("prereg_public",{},1).then(function(r){pub=r;render()});if(!tok()){st=null;render();return}st=null;render();rpc("prereg_status").then(function(r){st=r;render()})}
+function hideOld(){var n=0;[].slice.call(document.querySelectorAll("#jb,#rg_b")).forEach(function(bt){if(bt.textContent.indexOf("قائمة الانتظار")<0)return;var c=bt.closest(".card");if(c&&!c.getAttribute("data-pr-hid")){c.setAttribute("data-pr-hid","1");c.style.display="none"}if(c)n++;});return n}
+function mount(){hideOld();var host=null,before=null;
+ var h=[].slice.call(document.querySelectorAll("h2")).filter(function(x){return x.textContent.trim()==="التسجيل"})[0];var c=h&&h.closest(".card");
+ if(c&&/مقفول/.test(c.textContent))host=c;
+ var old=document.querySelector('[data-pr-hid="1"]');if(!host&&old){host=old.parentNode;before=old}
+ var o=box();if(!host){if(o)o.remove();return}
+ if(o&&o.parentNode===host)return;if(o)o.remove();
+ var d=document.createElement("div");d.id="pr_box";d.style.cssText="margin:12px 0;padding:12px;border-radius:14px;border:1px solid #d9a93a66;text-align:center";if(before)host.insertBefore(d,before);else host.appendChild(d);load()}
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("#pr_box button");if(!t)return;
+ if(t.id==="pr_in"){var l=[].slice.call(document.querySelectorAll("button")).filter(function(x){return x.textContent.indexOf("دخول / حساب جديد")>-1})[0];if(l)l.click();return}
+ if(t.id==="pr_go"&&!busy){var m=document.getElementById("pr_m");busy=1;t.disabled=true;rpc("prereg_join").then(function(r){busy=0;if(r&&r.err){t.disabled=false;if(r.err==="missing"){st=null;load();return}if(m)m.textContent=ERR[r.err]||"حصل خطأ";return}st=r;render()});return}
+ if(t.id==="pr_x"&&!busy&&confirm("تلغي التسجيل المسبق؟")){busy=1;rpc("prereg_cancel").then(function(){busy=0;load()})}
+});
+var tm=0,mo=new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(mount,150)});
+setInterval(function(){var t=tok();if(t!==lastTok&&box())load()},1500);
+function start(){mo.observe(document.body,{childList:true,subtree:true});mount()}
+if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
+})();
 </script></body></html>
