@@ -134,6 +134,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <h3>إرسال إشعار</h3>
     <select id="nfTo"><option value="">للكل</option></select><input id="nfT" placeholder="عنوان الإشعار"><input id="nfB" placeholder="النص"><button id="nfSend">إرسال</button>
   </div>
+  <div class="card" id="prCard" data-sec="reg"><h2 id="prH">التسجيل المسبق</h2><p class="note">اسم البطولة الظاهر للاعبين في التسجيل المسبق:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="prT" maxlength="60" style="flex:1;min-width:140px"><button id="prTS">حفظ الاسم</button></div><p class="note" id="prCnt"></p><div id="prList"></div><button class="gray" id="prRef" style="margin-top:8px">تحديث القائمة</button></div>
   <div class="card" id="regCard" data-sec="reg">
     <h2 id="regTitle">طلبات التسجيل</h2>
     <p class="note">لاعبين سجّلوا من الموقع. أضفهم كلاعب جديد في الدوري المختار فوق، أو اربط رقمهم بلاعب موجود. رقمهم بيظهر لخصمهم بزرار واتساب بس لو وافقوا.</p>
@@ -1356,5 +1357,29 @@ window.loadBL=loadBL;loadBL();
 }catch(e){}})();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
-<script src="picker.js?v=2" charset="utf-8" defer></script><script src="orgnew.js?v=2" defer></script></body>
+<script src="picker.js?v=2" charset="utf-8" defer></script><script src="orgnew.js?v=2" defer></script><script>(function(){
+var SU="https://vivlrocmcjbjakbdoubs.supabase.co";
+function g(i){return document.getElementById(i)}
+function mk(t,p,kids){var e=document.createElement(t);Object.assign(e,p||{});(kids||[]).forEach(function(k){e.append(k)});return e}
+function msg(t){try{say(t)}catch(e){alert(t)}}
+function wa(p){var d=String(p||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);else if(d.length===11&&d.indexOf("0")===0)d="2"+d;return "https://wa.me/"+d}
+async function load(){var box=g("prList");if(!box)return;var r=await sb.rpc("prereg_admin_list");if(r.error||!r.data||r.data.err){box.textContent="مفيش صلاحية أو حصل خطأ.";return}
+ var rows=r.data.rows||[],ne=rows.filter(function(x){return x.existing}).length,nn=rows.length-ne;
+ if(document.activeElement!==g("prT"))g("prT").value=r.data.title||"";
+ g("prH").textContent="التسجيل المسبق: "+(r.data.title||"")+" ("+rows.length+")";
+ g("prCnt").textContent="لاعبين حاليين: "+ne+" · لاعبين جداد: "+nn+" · الإجمالي: "+rows.length+" (الترتيب: الحاليين الأول وبعدهم الجداد بالأسبقية)";
+ box.innerHTML="";if(!rows.length){box.append(mk("p",{className:"note",textContent:"لسه محدش سجل مسبقاً."}));return}
+ rows.forEach(function(x){var c=mk("div",{className:"card"});
+  c.append(mk("div",{style:"font-weight:800;color:var(--g)",textContent:x.rank+". "+x.name+" · "+(x.existing?"لاعب حالي":"لاعب جديد")}));
+  c.append(mk("div",{className:"note",textContent:"📞 "+(x.wa||"-")+" · "+new Date(x.at).toLocaleString("ar-EG")}));
+  var row=mk("div",{style:"margin-top:8px"});
+  if(x.wa)row.append(mk("a",{className:"btnl",style:"background:#1fa855;color:#fff",href:wa(x.wa),target:"_blank",rel:"noopener",textContent:"واتساب"}));
+  if(x.lineup){var u=/^https?:/.test(x.lineup)?x.lineup:SU+"/storage/v1/object/public/formations/"+x.lineup;row.append(mk("a",{className:"btnl",href:u,target:"_blank",rel:"noopener",textContent:"التشكيلة"}))}else row.append(mk("span",{className:"note",textContent:"مفيش تشكيلة"}));
+  var d=mk("button",{className:"red",textContent:"حذف"});d.onclick=async function(){if(!confirm("حذف "+x.name+" من التسجيل المسبق؟"))return;var q=await sb.rpc("prereg_admin_remove",{p_id:x.id});if(q.error||(q.data&&q.data.err))return msg("حصل خطأ");msg("اتحذف");load()};
+  row.append(d);c.append(row);box.append(c)})}
+function init(){g("prRef").onclick=load;g("prTS").onclick=async function(){var v=g("prT").value.trim();var q=await sb.rpc("prereg_set_title",{p_title:v});if(q.error||(q.data&&q.data.err))return msg("الاسم لازم يكون من حرفين لحد 60 حرف");msg("اتحفظ اسم البطولة");load()};
+ var n=0,t=setInterval(async function(){n++;try{var s=await sb.auth.getSession();if(s&&s.data&&s.data.session){clearInterval(t);load()}}catch(e){}if(n>200)clearInterval(t)},1500)}
+if(g("prCard"))init();
+})();
+</script></body>
   </html>
