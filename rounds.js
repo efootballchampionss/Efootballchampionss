@@ -1,0 +1,23 @@
+/* Round windows (10 PM to 10 PM Cairo). State comes from the server (round_status), never the device clock. */
+(function(){
+  if(typeof SB==="undefined"||typeof KEY==="undefined")return;
+  var RS=[],off=0,fmt=function(d){try{return new Date(d).toLocaleDateString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"long"})}catch(e){return ""}};
+  function now(){return Date.now()+off}
+  function st(r){var n=now();return n<Date.parse(r.opens_at)?"upcoming":n>=Date.parse(r.closes_at)?"closed":"open"}
+  window.RND={get:function(n){for(var i=0;i<RS.length;i++)if(RS[i].round==n)return Object.assign({},RS[i],{state:st(RS[i])});return null}};
+  function load(){var t0=Date.now();return fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){if(!Array.isArray(j)||!j.length)return;RS=j;off=Date.parse(j[0].server_now)-t0;paint()}).catch(function(){})}
+  function paint(){
+    document.querySelectorAll(".rd").forEach(function(row){
+      var sp=row.querySelectorAll("span");if(sp.length<2)return;var m=/الجولة\s+(\d+)/.exec(sp[0].textContent);if(!m)return;
+      var r=null;for(var i=0;i<RS.length;i++)if(RS[i].round==+m[1])r=RS[i];if(!r)return;
+      if(!sp[1].dataset.o)sp[1].dataset.o=sp[1].textContent;var s=st(r),c=/(\d+\/\d+)/.exec(sp[1].dataset.o),cnt=c?" · "+c[1]:"";
+      var txt=s==="upcoming"?"🔒 مقفولة · تفتح "+fmt(r.opens_at)+" الساعة 10 م":s==="open"?"🟢 مفتوحة · تقفل الساعة 10 م"+cnt:"✅ اتقفلت"+cnt;
+      if(sp[1].textContent!==txt){sp[1].textContent=txt;sp[1].style.opacity=s==="upcoming"?".75":"1"}
+    });
+  }
+  var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(paint,120)}).observe(document.body,{childList:true,subtree:true});
+  setInterval(load,60000);load();
+  /* friendly message when the server refuses a result for a locked round */
+  var of=window.fetch;window.fetch=function(u,o){var p=of.apply(this,arguments);try{if(String(u).indexOf("/rpc/submit_result")>-1)p.then(function(r){r.clone().text().then(function(t){var k=t.replace(/"/g,"").trim();if(k==="notopen"||k==="closed")note(k==="notopen"?"الجولة دي لسه مقفولة. بتفتح الساعة 10 مساءً بتوقيت القاهرة.":"الجولة دي اتقفلت الساعة 10 مساءً. كلّم المنظم لو عندك نتيجة.")})}).catch(function(){})}catch(e){}return p};
+  function note(msg){var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(3,10,28,.78);display:flex;align-items:center;justify-content:center;padding:20px";d.innerHTML='<div style="background:#0b1f4a;border:1px solid #f0c24a;border-radius:16px;padding:22px;max-width:340px;text-align:center;color:#fff;font-family:Alexandria,Tahoma,sans-serif"><div style="font-size:34px">🔒</div><p style="margin:10px 0 16px;line-height:1.7">'+msg+'</p><button style="background:#f0c24a;color:#071733;border:0;border-radius:12px;padding:10px 22px;font-weight:700;font-family:inherit">تمام</button></div>';d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d)}
+})();
