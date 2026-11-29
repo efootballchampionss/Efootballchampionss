@@ -448,9 +448,14 @@ async function checkSession(){
   $("login").classList.toggle("hidden", !!session);
   $("app").classList.toggle("hidden", !session);
   if(session&&!window.__whoDone){ window.__whoDone=true; try{
-    let w=localStorage.getItem("orgwho")||"";
-    if(!w&&(session.user.email||"").toLowerCase()==="organizers"+ORG_DOM){ w=(prompt("اسمك إيه؟ (بيتسجل في سجل المنظمين عشان نعرف مين دخل)")||"").trim().slice(0,40); if(w)localStorage.setItem("orgwho",w); }
-    if(w&&(session.user.email||"").toLowerCase()==="organizers"+ORG_DOM) await sb.from("org_sessions").insert({email:(session.user.email||"").toLowerCase(),label:w});
+    const em=(session.user.email||"").toLowerCase();
+    if(em==="organizers"+ORG_DOM){
+      const logWho=async(w)=>{ try{ await sb.from("org_sessions").insert({email:em,label:w}); }catch(e){} };
+      const w0=localStorage.getItem("orgwho")||"";
+      if(w0){ logWho(w0); }
+      else{ const box=document.createElement("span"); box.innerHTML=' <input id="whoIn" placeholder="اسمك (بيتسجل في السجل)" maxlength="40" style="width:170px"> <button class="gray" id="whoBtn">حفظ</button>'; $("who").after(box);
+        box.querySelector("#whoBtn").onclick=()=>{ const w=box.querySelector("#whoIn").value.trim().slice(0,40); if(!w)return; localStorage.setItem("orgwho",w); logWho(w); box.remove(); $("who").textContent=toName(em)+" · "+w; }; }
+    }
   }catch(e){} }
   if(session){ $("who").textContent = toName(session.user.email||"")+(localStorage.getItem("orgwho")?" · "+localStorage.getItem("orgwho"):""); myEmail=(session.user.email||"").toLowerCase(); await loadTours(); loadOrgs(); }
 }
@@ -1345,4 +1350,4 @@ window.loadBL=loadBL;loadBL();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 <script src="picker.js?v=2" charset="utf-8" defer></script></body>
-     </html>
+      </html>
