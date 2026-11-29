@@ -278,7 +278,7 @@ function enhance(inp){
   q.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var f=dd.firstChild;if(f&&f.dispatchEvent)f.dispatchEvent(new MouseEvent("mousedown",{bubbles:true,cancelable:true}))}});
   var wrap=document.createElement("div");wrap.style.cssText="display:flex;gap:8px;direction:ltr;align-items:flex-start";
   var warn=document.createElement("p");warn.className="lg";warn.id=id+"_ccw";warn.style.cssText="color:#ff8a95;margin:4px 0 0;text-align:center";warn.hidden=true;
-  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(box);wrap.appendChild(inp);wrap.parentNode.insertBefore(warn,wrap.nextSibling);
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(box);wrap.appendChild(inp);wrap.parentNode.insertBefore(warn,wrap.nextSibling);if(isLogin){var hint=document.createElement("p");hint.className="lg";hint.style.cssText="margin:4px 0 0;text-align:center;font-size:.85em;opacity:.8";hint.textContent="منظم؟ اكتب اليوزر نيم في الخانة وسيب الدولة فاضية";warn.parentNode.insertBefore(hint,warn.nextSibling)}
   inp.style.flex="1 1 auto";inp.style.minWidth="0";
   function parts(){
     var raw=proto.get.call(inp).trim();
