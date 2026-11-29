@@ -23,8 +23,8 @@
     }catch(e){}
     document.querySelectorAll('button[onclick^="sr("]').forEach(function(b){var m=/^sr\((\d+)\)/.exec(b.getAttribute("onclick")||"");if(!m)return;var i=+m[1];if(locked(i)){b.removeAttribute("onclick");b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";if(b.textContent.indexOf("🔒")<0)b.textContent="🔒 "+b.textContent}});
   }
-  var _sr=window.sr;if(typeof _sr==="function")window.sr=function(d){if(locked(d))return;return _sr.apply(this,arguments)};
-  var _X=window.X;if(typeof _X==="function")window.X=function(){try{if(RS.length&&typeof L!=="undefined"&&L[lg]&&!L[lg].f[rd]){var o=openIdx();rd=(o>=0&&L[lg].f[o])?o:L[lg].f.length-1}}catch(e){}return _X.apply(this,arguments)};
+  var _sr=window.sr;if(typeof _sr==="function")window.sr=function(d){if(locked(d))return;window.__ch=1;return _sr.apply(this,arguments)};
+  var _X=window.X;if(typeof _X==="function")window.X=function(){try{if(RS.length&&!window.__ch&&!window.__dflt){var o0=openIdx();if(o0>=0&&typeof L!=="undefined"&&L[lg]&&L[lg].f[o0]){window.__dflt=1;rd=o0}}if(RS.length&&typeof L!=="undefined"&&L[lg]&&!L[lg].f[rd]){var o=openIdx();rd=(o>=0&&L[lg].f[o])?o:L[lg].f.length-1}}catch(e){}return _X.apply(this,arguments)};
   var tm=0;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(paint,120)}).observe(document.body,{childList:true,subtree:true});
   setInterval(load,60000);load();
   /* friendly message when the server refuses a result for a locked round */
