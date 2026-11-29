@@ -1007,26 +1007,8 @@ $("wdGo").onclick = async () => {
   if(mr.error) return say(mr.error.message);
   const played=mr.data.filter(m=>m.home_goals!=null), rest=mr.data.filter(m=>m.home_goals==null);
   const lostAll=played.length>0&&played.every(m=>m.home_id===pid?m.home_goals<m.away_goals:m.away_goals<m.home_goals);
+  if(lostAll) return say("اللاعب ده خسر كل ماتشاته. وضع «البديل يبدأ من الصفر» لسه مش متفعّل (مستني تأكيد تأثيره على نقاط الخصوم).");
   const all=mr.data;
-  if(lostAll){
-    const msg2="استبدال "+old.name+" بـ "+g.name+" في "+(curL()?curL().name:"")+".\n"+old.name+" خسر كل ماتشاته ("+played.length+"). الخصوم هيتحسبلهم فوز 2-0 (نقاطهم بتفضل زي ما هي) و"+old.name+" بيفضل في الترتيب بالانسحاب.\n"+g.name+" بيبدأ من الصفر وياخد الـ "+rest.length+" ماتش اللي لسه ما اتلعبوش.\nمتأكد؟ هتتنزل نسخة احتياطية الأول.";
-    if(!await safeConfirm(msg2)) return;
-    const np2=await sb.from("players").insert({league_id:lid,name:g.name}).select().single();
-    if(np2.error) return say(np2.error.message);
-    await link(g,np2.data.id);
-    if(g.user_id){ if(!await attach(g,np2.data.id)) return; }
-    for(const m of played){
-      const u=await sb.from("matches").update(m.home_id===pid?{home_goals:0,away_goals:2}:{home_goals:2,away_goals:0}).eq("id",m.id);
-      if(u.error) return say("وقف عند ماتش: "+u.error.message);
-    }
-    for(const m of rest){
-      const u=await sb.from("matches").update(m.home_id===pid?{home_id:np2.data.id}:{away_id:np2.data.id}).eq("id",m.id).is("home_goals",null);
-      if(u.error) return say("وقف عند ماتش: "+u.error.message);
-    }
-    await sb.from("player_accounts").delete().eq("player_id",pid); await sb.from("player_wa").delete().eq("player_id",pid);
-    if(g.id) await sb.from("registrations").update({status:"added"}).eq("id",g.id);
-    say("اتبدّل: "+g.name+" مكان "+old.name+" (بدأ من الصفر، "+rest.length+" ماتش، والخصوم فوز 2-0)"); await loadLeague(); loadWait(); loadRegs(); fillWD(); return;
-  }
   const msg="استبدال "+old.name+" بـ "+g.name+" في "+(curL()?curL().name:"")+".\n"+old.name+" هيتشال تمامًا من الدوري.\n"+g.name+" هياخد كل ماتشاته: "+played.length+" ماتش اتلعب بنتايجهم + "+rest.length+" لسه.\nمتأكد؟ هتتنزل نسخة احتياطية الأول.";
   if(!await safeConfirm(msg)) return;
   const np=await sb.from("players").insert({league_id:lid,name:g.name}).select().single();
