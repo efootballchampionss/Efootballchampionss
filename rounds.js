@@ -22,6 +22,7 @@
       if(RS.length&&location.hash==="#fixtures"&&!window.__ch&&!window.__dflt&&typeof L!=="undefined"){var o1=openIdx();if(o1>=0&&L[lg]&&L[lg].f[o1]&&rd!==o1){window.__dflt=1;rd=o1;if(typeof r==="function")r();return}}
       if(RS.length&&typeof rd!=="undefined"&&!window.__rdSet){window.__rdSet=1;var o=openIdx();if(rd===1&&o>=0&&o!==1&&typeof r==="function"){rd=o;r()}}
     }catch(e){}
+    try{if(RS.length&&typeof rd!=="undefined"&&location.hash==="#fixtures"){var cr=null;for(var q=0;q<RS.length;q++)if(RS[q].round==rd+1)cr=RS[q];if(cr&&st(cr)==="closed")document.querySelectorAll("#app button").forEach(function(b){if(/\u0639\u062F\u0651\u0644 \u0627\u0644\u0646\u062A\u064A\u062C\u0629|\u0633\u062C\u0651\u0644 \u0627\u0644\u0646\u062A\u064A\u062C\u0629/.test(b.textContent))b.remove()})}}catch(e){}
     document.querySelectorAll('button[onclick^="sr("]').forEach(function(b){var m=/^sr\((\d+)\)/.exec(b.getAttribute("onclick")||"");if(!m)return;var i=+m[1];if(locked(i)){b.removeAttribute("onclick");b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";if(b.textContent.indexOf("🔒")<0)b.textContent="🔒 "+b.textContent}});
   }
   var _sr=window.sr;if(typeof _sr==="function")window.sr=function(d){if(locked(d))return;window.__ch=1;return _sr.apply(this,arguments)};
