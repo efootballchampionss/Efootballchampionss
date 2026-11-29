@@ -1006,18 +1006,23 @@ $("wdGo").onclick = async () => {
   const mr=await sb.from("matches").select("id,home_id,away_id,home_goals").eq("league_id",lid).or("home_id.eq."+pid+",away_id.eq."+pid);
   if(mr.error) return say(mr.error.message);
   const played=mr.data.filter(m=>m.home_goals!=null), rest=mr.data.filter(m=>m.home_goals==null);
-  const msg="استبدال "+old.name+" بـ "+g.name+" في "+(curL()?curL().name:"")+".\n"+(played.length?"تنبيه: "+old.name+" لعب "+played.length+" ماتش واتسجلوا، ونتايجهم هتفضل على اسمه وهيفضل ظاهر في الترتيب بيهم.\n":"")+g.name+" هياخد الـ "+rest.length+" ماتش اللي لسه ما اتلعبوش.\nمتأكد؟ هتتنزل نسخة احتياطية الأول.";
+  const lostAll=played.length>0&&played.every(m=>m.home_id===pid?m.home_goals<m.away_goals:m.away_goals<m.home_goals);
+  if(lostAll) return say("اللاعب ده خسر كل ماتشاته. وضع «البديل يبدأ من الصفر» لسه مش متفعّل (مستني تأكيد تأثيره على نقاط الخصوم).");
+  const all=mr.data;
+  const msg="استبدال "+old.name+" بـ "+g.name+" في "+(curL()?curL().name:"")+".\n"+old.name+" هيتشال تمامًا من الدوري.\n"+g.name+" هياخد كل ماتشاته: "+played.length+" ماتش اتلعب بنتايجهم + "+rest.length+" لسه.\nمتأكد؟ هتتنزل نسخة احتياطية الأول.";
   if(!await safeConfirm(msg)) return;
   const np=await sb.from("players").insert({league_id:lid,name:g.name}).select().single();
   if(np.error) return say(np.error.message);
   await link(g,np.data.id);
   if(g.user_id){ if(!await attach(g,np.data.id)) return; }
-  for(const m of rest){
-    const u=await sb.from("matches").update(m.home_id===pid?{home_id:np.data.id}:{away_id:np.data.id}).eq("id",m.id).is("home_goals",null);
+  for(const m of all){
+    const u=await sb.from("matches").update(m.home_id===pid?{home_id:np.data.id}:{away_id:np.data.id}).eq("id",m.id);
     if(u.error) return say("وقف عند ماتش: "+u.error.message);
   }
+  await sb.from("player_accounts").delete().eq("player_id",pid); await sb.from("player_wa").delete().eq("player_id",pid);
+  const dl=await sb.from("players").delete().eq("id",pid); if(dl.error) return say("اتنقلت الماتشات بس اللاعب القديم ماتمسحش: "+dl.error.message);
   if(g.id) await sb.from("registrations").update({status:"added"}).eq("id",g.id);
-  say("اتبدّل: "+g.name+" مكان "+old.name+" ("+rest.length+" ماتش)"); await loadLeague(); loadWait(); loadRegs(); fillWD();
+  say("اتبدّل: "+g.name+" مكان "+old.name+" ("+all.length+" ماتش)"); await loadLeague(); loadWait(); loadRegs(); fillWD();
 };
 let gdEdit=null;
 const GDC={basics:"أساسيات",attack:"هجوم",defense:"دفاع",tactics:"خطط وتشكيلات",tips:"نصائح"},GDK={article:"مقال",video:"فيديو",images:"صور"};
@@ -1354,4 +1359,4 @@ window.loadBL=loadBL;loadBL();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 <script src="picker.js?v=2" charset="utf-8" defer></script><script src="orgnew.js?v=2" defer></script></body>
-                                                                  </html>
+    </html>
