@@ -19,6 +19,7 @@
   function locked(i){var r=null;for(var k=0;k<RS.length;k++)if(RS[k].round==i+1)r=RS[k];return !r||st(r)==="upcoming"}
   function tabsFix(){
     try{
+      if(RS.length&&location.hash==="#fixtures"&&!window.__ch&&!window.__dflt&&typeof L!=="undefined"){var o1=openIdx();if(o1>=0&&L[lg]&&L[lg].f[o1]&&rd!==o1){window.__dflt=1;rd=o1;if(typeof r==="function")r();return}}
       if(RS.length&&typeof rd!=="undefined"&&!window.__rdSet){window.__rdSet=1;var o=openIdx();if(rd===1&&o>=0&&o!==1&&typeof r==="function"){rd=o;r()}}
     }catch(e){}
     document.querySelectorAll('button[onclick^="sr("]').forEach(function(b){var m=/^sr\((\d+)\)/.exec(b.getAttribute("onclick")||"");if(!m)return;var i=+m[1];if(locked(i)){b.removeAttribute("onclick");b.disabled=true;b.style.opacity=".45";b.style.cursor="not-allowed";if(b.textContent.indexOf("🔒")<0)b.textContent="🔒 "+b.textContent}});
