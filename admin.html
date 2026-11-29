@@ -71,7 +71,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
 <body>
 <div class="box">
 <h1>لوحة المنظمين</h1>
-<p><a href="./" style="color:#b9cdee">← رجوع للموقع</a></p>
+<p><a href="./" id="backLink" style="color:#b9cdee">← رجوع للموقع</a></p>
 
 <div id="login" class="card">
   <h2>تسجيل الدخول</h2>
@@ -438,16 +438,28 @@ const ORG_DOM="@organizers.example.com";
 function toEmail(u){ u=u.trim().toLowerCase(); return u.includes("@")?u:u+ORG_DOM; }
 function toName(e){ return e.endsWith(ORG_DOM)?e.slice(0,-ORG_DOM.length):e; }
 async function checkSession(){
-  const { data:{ session } } = await sb.auth.getSession();
+  let { data:{ session } } = await sb.auth.getSession();
+  try{
+    const raw=localStorage.getItem("as")||sessionStorage.getItem("as");
+    if(raw){ const a=JSON.parse(raw);
+      if(a&&a.a&&a.r){ const r=await sb.auth.setSession({access_token:a.a,refresh_token:a.r});
+        if(r&&r.data&&r.data.session){ session=r.data.session; localStorage.removeItem("as"); sessionStorage.removeItem("as"); } } }
+  }catch(e){}
   $("login").classList.toggle("hidden", !!session);
   $("app").classList.toggle("hidden", !session);
-  if(session){ $("who").textContent = toName(session.user.email||""); myEmail=(session.user.email||"").toLowerCase(); await loadTours(); loadOrgs(); }
+  if(session&&!window.__whoDone){ window.__whoDone=true; try{
+    let w=localStorage.getItem("orgwho")||"";
+    if(!w&&(session.user.email||"").toLowerCase()==="organizers"+ORG_DOM){ w=(prompt("اسمك إيه؟ (بيتسجل في سجل المنظمين عشان نعرف مين دخل)")||"").trim().slice(0,40); if(w)localStorage.setItem("orgwho",w); }
+    if(w&&(session.user.email||"").toLowerCase()==="organizers"+ORG_DOM) await sb.from("org_sessions").insert({email:(session.user.email||"").toLowerCase(),label:w});
+  }catch(e){} }
+  if(session){ $("who").textContent = toName(session.user.email||"")+(localStorage.getItem("orgwho")?" · "+localStorage.getItem("orgwho"):""); myEmail=(session.user.email||"").toLowerCase(); await loadTours(); loadOrgs(); }
 }
 $("loginBtn").onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email:toEmail($("email").value), password:$("pass").value });
   if(error) return say("خطأ في الدخول: "+error.message);
   $("pass").value=""; checkSession();
 };
+document.getElementById("backLink").onclick = async (ev) => { ev.preventDefault(); try{ const { data:{ session } } = await sb.auth.getSession(); if(session&&/@organizers\.example\.com$/i.test(session.user.email||"")){ localStorage.setItem("as",JSON.stringify({a:session.access_token,r:session.refresh_token,e:(session.expires_at||0)*1000})); await sb.auth.signOut({scope:"local"}); } }catch(x){} location.href="./"; };
 $("logoutBtn").onclick = async () => { await sb.auth.signOut(); checkSession(); };
 $("reload").onclick = () => loadLeague();
 
@@ -1333,4 +1345,4 @@ window.loadBL=loadBL;loadBL();
 (function(){const u=()=>{let n=0;["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)n+=b.querySelectorAll(":scope > div").length});const e=document.getElementById("bg_inbox");if(e){e.textContent=n;e.classList.toggle("on",n>0)}};["chList","clList"].forEach(i=>{const b=document.getElementById(i);if(b)new MutationObserver(u).observe(b,{childList:true})});u()})();
 </script>
 <script src="picker.js?v=2" charset="utf-8" defer></script></body>
-  </html>
+     </html>
