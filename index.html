@@ -481,7 +481,17 @@ window.sendSub=async function(){
     return true;
   }
   function run() {
-    try { css(); for (var id in PP) if (Object.prototype.hasOwnProperty.call(PP, id)) mark(PP[id]); } catch (e) {}
+    try {
+      css();
+      if (document.querySelector('.' + CLS)) return;
+      var t = document.body.textContent || '';
+      for (var id in PP) {
+        if (!Object.prototype.hasOwnProperty.call(PP, id)) continue;
+        var p = PP[id];
+        if (t.indexOf(p.h) < 0 || t.indexOf(p.a) < 0) continue;
+        mark(p);
+      }
+    } catch (e) {}
   }
   var t = null;
   function soon() { clearTimeout(t); t = setTimeout(run, 350); }
