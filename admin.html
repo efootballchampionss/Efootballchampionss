@@ -1381,5 +1381,5 @@ function init(){g("prRef").onclick=load;g("prTS").onclick=async function(){var v
  var n=0,t=setInterval(async function(){n++;try{var s=await sb.auth.getSession();if(s&&s.data&&s.data.session){clearInterval(t);load()}}catch(e){}if(n>200)clearInterval(t)},1500)}
 if(g("prCard"))init();
 })();
-</script></body>
+</script><script src="gbreel.js?v=1" defer></script></body>
   </html>
