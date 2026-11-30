@@ -1,3 +1,4 @@
+try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.setAttribute('data-nav',__q?__q[1]:'a')}catch(e){}
 /* معاينة تصميم أبسط للاعب. بتشتغل فوق الموقع، مبتغيرش أي وظيفة ولا بيانات. */
 (function () {
   'use strict';

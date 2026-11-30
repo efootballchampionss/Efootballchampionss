@@ -56,3 +56,33 @@ tr.ux-me-row td{background:#d9a93a2a!important;font-weight:800}
 .ux-top-btn{position:fixed;right:12px;bottom:92px;width:42px;height:42px;border-radius:50%;border:1px solid #d9a93a;background:#0a2d63;color:#d9a93a;font-size:1.2rem;z-index:40;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px #0006}
 .ux-top-btn.on{display:flex}
 .ux-me h2{overflow-wrap:anywhere;font-size:1.2rem;padding:0 4px}
+/* شريط التنقل السفلي: 4 تصميمات للاختيار (?nav=a|b|c|d) - من غير شروحات */
+#nav a[href="#guides"]{display:none!important}
+#nav #ind{display:none!important}
+#nav{gap:4px!important}
+#nav a{flex:1 1 0!important;min-height:58px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;font-size:.74rem!important;font-weight:700!important;color:#9fb6dc!important;border:1px solid transparent!important;transition:all .2s}
+#nav a svg{width:24px!important;height:24px!important}
+/* A: كبسولات ذهبية */
+html[data-nav=a] #nav{padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#071d45f2,#04122cfa)!important;border-top:1px solid #d9a93a40!important}
+html[data-nav=a] #nav a{border-radius:16px!important}
+html[data-nav=a] #nav a.on{background:linear-gradient(180deg,#d9a93a2a,#d9a93a0d)!important;border-color:#d9a93a66!important;color:#e9b93e!important;box-shadow:0 0 14px #d9a93a22}
+/* B: أيقونات بس، الاسم يظهر للصفحة الحالية + خط ذهبي فوق */
+html[data-nav=b] #nav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;background:#041230!important;border-top:1px solid #ffffff14!important}
+html[data-nav=b] #nav a{min-height:56px!important;border-radius:0!important;position:relative}
+html[data-nav=b] #nav a span{display:none!important}
+html[data-nav=b] #nav a svg{width:28px!important;height:28px!important}
+html[data-nav=b] #nav a.on{color:#e9b93e!important}
+html[data-nav=b] #nav a.on span{display:block!important;font-size:.7rem!important}
+html[data-nav=b] #nav a.on::before{content:"";position:absolute;top:-5px;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:#e9b93e;box-shadow:0 0 10px #e9b93e99}
+/* C: جزيرة عايمة */
+html[data-nav=c] #nav{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;padding:6px!important;border-radius:28px!important;background:#0a2a5ee6!important;border:1px solid #d9a93a55!important;box-shadow:0 10px 30px #0009,0 0 0 1px #ffffff10 inset!important;backdrop-filter:blur(14px)}
+html[data-nav=c] #nav a{border-radius:22px!important;min-height:54px!important}
+html[data-nav=c] #nav a.on{background:#e9b93e!important;color:#06173a!important;box-shadow:0 4px 14px #e9b93e55}
+html[data-nav=c] #nav a.on span{color:#06173a!important}
+/* D: زرار المباريات بارز في النص */
+html[data-nav=d] #nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;background:#04122c!important;border-top:2px solid #d9a93a66!important;overflow:visible!important}
+html[data-nav=d] #nav a{border-radius:12px!important}
+html[data-nav=d] #nav a.on{color:#e9b93e!important}
+html[data-nav=d] #nav a.on span{color:#e9b93e!important}
+html[data-nav=d] #nav a[href="#fixtures"]{margin-top:-22px!important;background:linear-gradient(180deg,#f1c85a,#d9a93a)!important;color:#06173a!important;border-radius:50%!important;flex:0 0 64px!important;height:64px!important;min-height:64px!important;box-shadow:0 6px 18px #d9a93a66,0 0 0 5px #04122c!important}
+html[data-nav=d] #nav a[href="#fixtures"] span{color:#06173a!important;font-size:.66rem!important}
