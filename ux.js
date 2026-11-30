@@ -1,4 +1,4 @@
-try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.setAttribute('data-nav',__q?__q[1]:'a')}catch(e){}
+try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.setAttribute('data-nav',__q?__q[1]:'d')}catch(e){}
 /* معاينة تصميم أبسط للاعب. بتشتغل فوق الموقع، مبتغيرش أي وظيفة ولا بيانات. */
 (function () {
   'use strict';
@@ -57,6 +57,7 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     var bt = el('div', 'ux-btns');
     var a1 = el('a', 'btn', '📲 افتح الماتش وكلّمه'); a1.href = '#fixtures';
     var a2 = el('a', 'btn sec', '📝 سجّل النتيجة'); a2.href = '#fixtures';
+    a1.addEventListener('click', function (e) { e.preventDefault(); state.goto = 'wa'; location.hash = '#fixtures'; }); a2.addEventListener('click', function (e) { e.preventDefault(); state.goto = 'sub'; location.hash = '#fixtures'; });
     bt.appendChild(a1); bt.appendChild(a2); card.appendChild(bt);
     var st = el('div', 'ux-st', ''); card.appendChild(st);
     rest('matches?select=id,league_id,round,home_id,away_id,home_goals,away_goals&or=(home_id.eq.' + PL.id + ',away_id.eq.' + PL.id + ')&order=round').then(function (ms) {
@@ -226,6 +227,11 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
       var oa = el('a', '', 'افتحه'); oa.href = '#fixtures'; oa.addEventListener('click', function (e) { e.preventDefault(); try { window.sr(old5.round - 1); } catch (x) {} });
       ob.appendChild(oa); box.appendChild(ob);
     }
+    if (!scored) {
+      var nat = [].slice.call(document.querySelectorAll('.sb button')).filter(function (b) { return /سجّل النتيجة/.test(b.textContent); })[0];
+      if (nat) { var pb = el('button', 'btn ux-sub', '📝 سجّل النتيجة'); pb.type = 'button'; pb.addEventListener('click', function () { nat.click(); }); box.appendChild(pb); if (state.goto === 'sub') { state.goto = null; setTimeout(function () { nat.click(); }, 300); } }
+    }
+    if (state.goto === 'wa') state.goto = null;
     app.insertBefore(box, list);
     if (!scored) app.insertBefore(rulesBox(), list);
   }
@@ -270,8 +276,14 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     var btns = kids.filter(function (k) { return k.tagName === 'BUTTON' && !/اعمل بطاقتي/.test(k.textContent) || (k.tagName === 'A' && /بروفايلات/.test(k.textContent)); });
     var welcome = kids[0]; if (welcome && /أهلا يا/.test(welcome.textContent) && welcome.textContent.length < 100) welcome.style.display = 'none';
     var after = pah;
-    var card = el('div', 'card ux-me'); card.appendChild(el('small', '', 'ماتشك الجاي')); card.appendChild(el('p', '', 'شوفه واكلّم خصمك من صفحة المباريات'));
-    var go = el('a', 'btn', '📅 افتح ماتشاتي'); go.href = '#fixtures'; card.appendChild(go); app.insertBefore(card, after.nextSibling); after = card;
+    var card = meCard(PL, state.sched); app.insertBefore(card, after.nextSibling); after = card;
+    var qn = el('div', 'ux-quick'); var navA = [].slice.call(document.querySelectorAll('#nav a'));
+    [['📊', 'ترتيبي', /الترتيب/], ['📅', 'ماتشاتي', /المباريات/], ['👑', 'الأبطال', /الأبطال/], ['🏆', 'The Best', /Best/]].forEach(function (q) { var n = navA.filter(function (a) { return q[2].test(a.textContent); })[0]; if (!n) return; var a = el('a', 'ux-q'); a.href = n.getAttribute('href'); a.appendChild(el('i', '', q[0])); a.appendChild(el('span', '', q[1])); qn.appendChild(a); });
+    app.insertBefore(qn, after.nextSibling); after = qn;
+    var stp = el('div', 'card ux-steps'); stp.appendChild(el('b', '', 'الخطوات الجاية'));
+    ['كلّم خصمك واتفقوا على ميعاد', 'العب قبل 10 م وخد سكرين للنتيجة', 'سجّل النتيجة من زرار ماتشك فوق'].forEach(function (t, k) { var r = el('div', 'ux-step'); r.appendChild(el('i', '', String(k + 1))); r.appendChild(el('span', '', t)); stp.appendChild(r); });
+    app.insertBefore(stp, after.nextSibling); after = stp;
+    
     [stats, lev, elo].forEach(function (x) { if (x) { app.insertBefore(x, after.nextSibling); after = x; } });
     var a1 = mkAcc('🏅 أوسمتي', [bh, legends, season], after, app); after = a1;
     var a2 = mkAcc('📋 التشكيلة وطلبات التغيير', [squad, chg], after, app); after = a2;

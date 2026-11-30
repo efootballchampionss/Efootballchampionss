@@ -86,3 +86,14 @@ html[data-nav=d] #nav a.on{color:#e9b93e!important}
 html[data-nav=d] #nav a.on span{color:#e9b93e!important}
 html[data-nav=d] #nav a[href="#fixtures"]{margin-top:-22px!important;background:linear-gradient(180deg,#f1c85a,#d9a93a)!important;color:#06173a!important;border-radius:50%!important;flex:0 0 64px!important;height:64px!important;min-height:64px!important;box-shadow:0 6px 18px #d9a93a66,0 0 0 5px #04122c!important}
 html[data-nav=d] #nav a[href="#fixtures"] span{color:#06173a!important;font-size:.66rem!important}
+
+/* صفحة حسابي المبسطة */
+.ux-me .ux-sub{width:100%;margin:10px 0 0;min-height:48px;background:transparent;color:#d9a93a;border:2px solid #d9a93a;font-weight:800}
+.ux-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.ux-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:16px;background:#0a2d63;border:1px solid #d9a93a40;color:#fff;text-decoration:none;font-size:.78rem;font-weight:700}
+.ux-q i{font-style:normal;font-size:1.4rem}
+.ux-steps b{color:#d9a93a;display:block;margin-bottom:8px}
+.ux-step{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:.9rem;color:#dbe6fb}
+.ux-step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#d9a93a;color:#06173a;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
+.ux-st{margin-top:10px;font-size:1rem}
+.ux-st b{color:#d9a93a;font-size:1.3rem}
