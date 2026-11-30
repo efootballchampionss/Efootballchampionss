@@ -1381,5 +1381,99 @@ function init(){g("prRef").onclick=load;g("prTS").onclick=async function(){var v
  var n=0,t=setInterval(async function(){n++;try{var s=await sb.auth.getSession();if(s&&s.data&&s.data.session){clearInterval(t);load()}}catch(e){}if(n>200)clearInterval(t)},1500)}
 if(g("prCard"))init();
 })();
-</script><script src="gbreel.js?v=1" defer></script></body>
+</script><script src="gbreel.js?v=1" defer></script>
+<script>
+/* حالة "مؤجلة" على ماتشات محددة — إضافة فقط */
+(function () {
+  'use strict';
+  var PP = { 177: { h: 'Joe_Xxx', a: 'زيكو' } };
+  var CLS = 'pppill';
+  var CSS =
+    '.pppill{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,rgba(240,194,74,.20),rgba(240,194,74,.09));' +
+    'border:1px solid rgba(240,194,74,.55);color:#f0c24a;font-family:inherit;font-size:.68rem;font-weight:800;line-height:1;' +
+    'border-radius:999px;padding:5px 11px;letter-spacing:.2px;white-space:nowrap;vertical-align:middle;direction:rtl;' +
+    'box-shadow:0 2px 12px rgba(240,194,74,.14),inset 0 0 0 1px rgba(255,255,255,.05)}' +
+    '.pppill svg{width:12px;height:12px;flex:0 0 12px;opacity:.9}' +
+    '.pppill b{font-weight:800;font-size:.68rem}' +
+    '.ppwrap{display:block;margin-top:7px;text-align:center}' +
+    '.pprow{position:relative}';
+  function css() {
+    if (document.getElementById('ppcss')) return;
+    var s = document.createElement('style');
+    s.id = 'ppcss'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function norm(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+  function pill() {
+    var w = document.createElement('span');
+    w.className = CLS;
+    w.setAttribute('dir', 'rtl');
+    w.setAttribute('title', 'الماتش ده اتأجل');
+    w.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle>' +
+      '<path d="M12 7.5V12l3 1.8"></path></svg><b>مؤجلة</b>';
+    return w;
+  }
+  function rowFor(p) {
+    var all = document.body.querySelectorAll('*');
+    var best = null, i, el, t;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (el.closest('.' + CLS) || el.closest('#nav') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+      t = el.textContent || '';
+      if (t.length > 260) continue;
+      if (t.indexOf(p.h) < 0 || t.indexOf(p.a) < 0) continue;
+      if (best && el.contains(best)) continue;
+      best = el;
+    }
+    return best;
+  }
+  function mark(p) {
+    var row = rowFor(p);
+    if (!row) return false;
+    if (row.querySelector('.' + CLS)) return true;
+    var w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT, null);
+    var n, hit = null;
+    while ((n = w.nextNode())) {
+      var v = norm(n.nodeValue);
+      if (v === 'VS' || v === 'vs' || v === 'Vs') { hit = n; break; }
+    }
+    if (hit) {
+      hit.parentNode.replaceChild(pill(), hit);
+      row.classList.add('pprow');
+      return true;
+    }
+    var wrap = document.createElement('span');
+    wrap.className = 'ppwrap';
+    wrap.appendChild(pill());
+    row.appendChild(wrap);
+    row.classList.add('pprow');
+    return true;
+  }
+  function run() {
+    try {
+      css();
+      if (document.querySelector('.' + CLS)) return;
+      var t = document.body.textContent || '';
+      for (var id in PP) {
+        if (!Object.prototype.hasOwnProperty.call(PP, id)) continue;
+        var p = PP[id];
+        if (t.indexOf(p.h) < 0 || t.indexOf(p.a) < 0) continue;
+        mark(p);
+      }
+    } catch (e) {}
+  }
+  var t = null;
+  function soon() { clearTimeout(t); t = setTimeout(run, 350); }
+  function boot() {
+    run();
+    try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(run, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
   </html>
