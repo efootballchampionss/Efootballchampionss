@@ -108,3 +108,5 @@ html[data-nav=d] #nav a[href="#fixtures"] span{color:#06173a!important;font-size
 
 .ux-pick{display:flex;align-items:center;gap:8px;background:#0a2d63;border-bottom:1px solid #d9a93a66;padding:8px 10px;font-size:.85rem;color:#fff;position:relative;z-index:49}
 .ux-pick select{flex:1;min-height:40px;border-radius:10px;background:#041c47;color:#fff;border:1px solid #d9a93a66;font:inherit;padding:0 8px}
+html[data-nav=d][data-nofx] #nav a.on{margin-top:-22px!important;background:linear-gradient(180deg,#f1c85a,#d9a93a)!important;color:#06173a!important;border-radius:50%!important;flex:0 0 64px!important;height:64px!important;min-height:64px!important;box-shadow:0 6px 18px #d9a93a66,0 0 0 5px #04122c!important}
+html[data-nav=d][data-nofx] #nav a.on span,html[data-nav=d][data-nofx] #nav a.on svg{color:#06173a!important;stroke:#06173a!important}

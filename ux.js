@@ -392,3 +392,5 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+;(function(){function f(){try{var a=document.querySelector('#nav a[href="#fixtures"]');var hid=!a||getComputedStyle(a).display==='none';document.documentElement.toggleAttribute('data-nofx',hid)}catch(e){}}setInterval(f,800);f()})();
