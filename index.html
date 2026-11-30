@@ -368,4 +368,47 @@ setInterval(function(){var t=tok();if(t!==lastTok&&box())load()},1500);
 function start(){mo.observe(document.body,{childList:true,subtree:true});mount()}
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
-</script></body></html>
+</script><script>
+/* result-submit hardening v1 (additive): decode fallback, upload retry, explicit error messages */
+(function(){
+function g(i){return document.getElementById(i)}
+function say(t){var e=g("mmsg");if(e)e.textContent=t}
+async function toJpeg(file){
+ var src=null,w=0,h=0,url=null;
+ try{var bm=await createImageBitmap(file);src=bm;w=bm.width;h=bm.height}catch(e){}
+ if(!src){try{url=URL.createObjectURL(file);var im=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=url});src=im;w=im.naturalWidth;h=im.naturalHeight}catch(e){src=null}finally{if(url)try{URL.revokeObjectURL(url)}catch(e){}}}
+ if(!src||!w||!h)return null;
+ var k=Math.min(1,1280/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ try{c.getContext("2d").drawImage(src,0,0,c.width,c.height);return await new Promise(function(r){c.toBlob(function(b){r(b)},"image/jpeg",0.72)})}catch(e){return null}
+}
+async function put(path,blob){
+ for(var t=0;t<2;t++){try{var r=await fetch(SB+"/storage/v1/object/result-shots/"+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"image/jpeg"},body:blob});if(r.ok)return true}catch(e){}await new Promise(function(z){setTimeout(z,700)})}
+ return false}
+var MSG={auth:"بيانات الدخول مش صح، سجّل دخول تاني.",notyours:"ده مش ماتشك.",locked:"المباراة دي اتحسمت، كلم المنظمين.",bad:"النتيجة مش صحيحة.",notopen:"الجولة دي لسه ما فتحتش.",closed:"الجولة دي اتقفلت، كلم المنظمين.",shot:"صورة النتيجة مش واصلة، اختار الصورة تاني وجرب.",dupshot:"الصورة دي اتبعتت قبل كده لماتش تاني. ابعت صورة نتيجة الماتش ده."};
+window.sendSub=async function(){
+ var a=g("mg1").value,b=g("mg2").value;
+ if(typeof CR==="undefined"||!CR||!PL)return say("سجّل دخولك الأول");
+ if(a===""||b==="")return say("اكتب النتيجتين");
+ if(+a<0||+b<0||+a>30||+b>30)return say("النتيجة لازم تكون من 0 لـ 30");
+ var f=g("mf").files&&g("mf").files[0];
+ if(!f)return say("صورة النتيجة النهائية إجبارية");
+ if(g("hp").value)return;
+ var btn=g("msend");btn.disabled=true;say("جاري الإرسال...");
+ try{
+  var hash=null;try{hash=await sha(f)}catch(e){}
+  var blob=await toJpeg(f);
+  if(!blob||!blob.size){if(f.size>0&&f.size<=8000000)blob=f;else{say("مقدرتش أقرا الصورة. جرب تاخد لقطة شاشة للنتيجة وابعتها.");btn.disabled=false;return}}
+  var id=(crypto.randomUUID?crypto.randomUUID():Date.now()+""+Math.random().toString(36).slice(2))+".jpg";
+  if(!(await put(id,blob))){say("فشل رفع الصورة. اتأكد من النت وجرب تاني.");btn.disabled=false;return}
+  var noteEl=g("mnote"),note=noteEl&&noteEl.value?noteEl.value.trim():"";
+  var q=await fetch(SB+"/rest/v1/rpc/submit_result",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_name:CR.n,p_phone:CR.p,p_match:SM.id,p_hg:+a,p_ag:+b,p_shot:id,p_hash:hash,p_note:note||null})});
+  if(!q.ok){say("السيرفر مردش ("+q.status+")، جرب تاني بعد شوية.");btn.disabled=false;return}
+  var u=await q.json();
+  if(u==="ok"){say("\u2705 اتبعتت للمنظمين للمراجعة. هتظهر بعد الموافقة.");setTimeout(function(){closeSub()},1500)}
+  else say(MSG[u]||("حصل خطأ، جرب تاني. (كود: "+String(u).slice(0,20)+")"));
+ }catch(e){say("حصل خطأ، جرب تاني. (كود: "+String(e&&e.message||e).slice(0,30)+")")}
+ btn.disabled=false;
+};
+})();
+</script>
+</body></html>
