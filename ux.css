@@ -97,3 +97,11 @@ html[data-nav=d] #nav a[href="#fixtures"] span{color:#06173a!important;font-size
 .ux-step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#d9a93a;color:#06173a;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 26px}
 .ux-st{margin-top:10px;font-size:1rem}
 .ux-st b{color:#d9a93a;font-size:1.3rem}
+
+.ux-ml h2{margin:0 0 10px;color:#d9a93a}
+.ux-mr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff14;min-height:48px}
+.ux-mr:first-child{border-top:0}
+.ux-mr-r{background:#0a2d63;border:1px solid #d9a93a55;border-radius:10px;padding:3px 9px;font-weight:800;color:#d9a93a;font-size:.85rem}
+.ux-mr-o{flex:1;font-weight:700;overflow-wrap:anywhere}
+.ux-mr-s{font-weight:800;font-size:.9rem;padding:4px 10px;border-radius:999px}
+.ux-mr-s.w{background:#1f9d5533;color:#5ee69a}.ux-mr-s.l{background:#e5484d33;color:#ff9aa0}.ux-mr-s.d{background:#ffffff22;color:#dbe6fb}.ux-mr-s.p{background:#d9a93a33;color:#e9b93e}

@@ -283,6 +283,26 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     var stp = el('div', 'card ux-steps'); stp.appendChild(el('b', '', 'الخطوات الجاية'));
     ['كلّم خصمك واتفقوا على ميعاد', 'العب قبل 10 م وخد سكرين للنتيجة', 'سجّل النتيجة من زرار ماتشك فوق'].forEach(function (t, k) { var r = el('div', 'ux-step'); r.appendChild(el('i', '', String(k + 1))); r.appendChild(el('span', '', t)); stp.appendChild(r); });
     app.insertBefore(stp, after.nextSibling); after = stp;
+    var ml = el('div', 'card ux-ml'); ml.appendChild(el('h2', '', '📅 مبارياتي')); var mlb = el('div', 'ux-mlb', 'بحمّل مبارياتك...'); ml.appendChild(mlb);
+    app.insertBefore(ml, after.nextSibling); after = ml;
+    rest('matches?select=id,league_id,round,home_id,away_id,home_goals,away_goals&or=(home_id.eq.' + PL.id + ',away_id.eq.' + PL.id + ')&order=round').then(function (ms) {
+      if (!Array.isArray(ms)) throw 0;
+      var ids = {}; ms.forEach(function (m) { ids[m.home_id === PL.id ? m.away_id : m.home_id] = 1; });
+      var il = Object.keys(ids); if (!il.length) { mlb.textContent = 'مفيش ماتشات لسه.'; return; }
+      return rest('players?select=id,name&id=in.(' + il.join(',') + ')').then(function (ps) {
+        var nm = {}; (ps || []).forEach(function (x) { nm[x.id] = x.name; });
+        mlb.textContent = '';
+        ms.forEach(function (m) {
+          var oid = m.home_id === PL.id ? m.away_id : m.home_id, done = m.home_goals != null;
+          var row = el('div', 'ux-mr'); var rd = el('span', 'ux-mr-r', 'ج' + m.round); row.appendChild(rd);
+          row.appendChild(el('span', 'ux-mr-o', nm[oid] || 'خصم'));
+          var st;
+          if (done) { var a = m.home_id === PL.id ? m.home_goals : m.away_goals, b = m.home_id === PL.id ? m.away_goals : m.home_goals; st = el('span', 'ux-mr-s ' + (a > b ? 'w' : a < b ? 'l' : 'd'), (a > b ? 'فزت ' : a < b ? 'خسرت ' : 'تعادل ') + a + ' - ' + b); }
+          else st = el('span', 'ux-mr-s p', NOTE[m.id] ? 'مؤجل' : 'لسه');
+          row.appendChild(st); mlb.appendChild(row);
+        });
+      });
+    }).catch(function () { mlb.textContent = 'مقدرتش أحمّل المباريات، افتح صفحة المباريات.'; });
     
     [stats, lev, elo].forEach(function (x) { if (x) { app.insertBefore(x, after.nextSibling); after = x; } });
     var a1 = mkAcc('🏅 أوسمتي', [bh, legends, season], after, app); after = a1;
