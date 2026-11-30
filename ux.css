@@ -128,3 +128,5 @@ html[data-nav=d][data-nofx] #nav a.on span,html[data-nav=d][data-nofx] #nav a.on
 .pc.ux-pc .pn{white-space:normal}
 .pc.ux-pc .cq{position:static!important;transform:none!important;margin:0!important}
 .pc.ux-pc small,.pc.ux-pc .ux-meta{position:static!important}
+
+#nav a[href="#guides"]{display:none!important}

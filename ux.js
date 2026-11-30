@@ -414,3 +414,5 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
 })();
 
 ;(function(){function f(){try{var a=document.querySelector('#nav a[href="#fixtures"]');var hid=!a||getComputedStyle(a).display==='none';document.documentElement.toggleAttribute('data-nofx',hid)}catch(e){}}setInterval(f,800);f()})();
+
+;(function(){function h(){try{document.querySelectorAll('#app button,#app a').forEach(function(b){if(/شرح النظام|شروحات/.test(b.textContent)&&b.children.length<3){b.style.display='none'}})}catch(e){}}setInterval(h,700);h()})();
