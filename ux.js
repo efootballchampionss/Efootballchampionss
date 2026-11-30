@@ -347,13 +347,33 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     var wr = q.parentNode; wr.setAttribute('data-ux-fl', '1'); wr.classList.add('ux-fl'); wr.appendChild(b); wr.appendChild(t);
   }
   window.__uxrun = function () { return run(); };
+  function pageElite(app) {
+    if (!app.querySelector('.cpg') || app.querySelector('.ux-el')) return;
+    var txt = app.innerText, mm = /اتلعب\s+(\d+)\s+من\s+(\d+)/.exec(txt);
+    var cards = app.querySelectorAll('.pc'), nq = 0, nt = 0;
+    cards.forEach(function (c) {
+      var sm = c.querySelector('small'), t = sm ? sm.textContent : '', pts = (/(\d+)\s*ن/.exec(t) || [])[1], df = (/فارق\s*([+\-]?\d+)/.exec(t) || [])[1], left = (/باقي\s*(\d+)/.exec(t) || [])[1];
+      var third = c.classList.contains('pv'); if (third) nt++; else nq++;
+      var rk = c.querySelector('em'), rkt = rk ? rk.textContent : '';
+      var n = rkt.indexOf('الأول') > -1 ? '1' : rkt.indexOf('التاني') > -1 ? '2' : '3';
+      c.classList.add('ux-pc'); c.setAttribute('data-rk', n); if (rk) rk.setAttribute('data-n', n);
+      if (sm && pts != null) { sm.className = 'ux-meta'; sm.innerHTML = '<span class="ux-pts"><b>' + pts + '</b> نقطة</span><span class="ux-ch">فارق ' + (df || 0) + '</span><span class="ux-ch">باقي ' + (left || 0) + ' ماتش</span>'; }
+      var q = c.querySelector('.cq'); if (q) { q.textContent = third ? '⏳ مؤقت' : (left === '0' ? '✅ مؤكد' : '🔥 على المحك'); }
+    });
+    var box = el('div', 'ux-el card');
+    var pc = mm ? Math.round(mm[1] * 100 / mm[2]) : 0;
+    box.innerHTML = '<div class="ux-elh"><b>' + (mm ? mm[1] + ' من ' + mm[2] : '') + '</b><span>ماتش دوري اتلعبوا</span></div><div class="ux-bar"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="ux-leg"><span><i class="d1"></i>🔥 على المحك: مركزه دلوقتي أول أو تاني، لسه ممكن يتغير</span><span><i class="d3"></i>⏳ مؤقت: التالت، بيتنافس على 4 أماكن بس</span></div>';
+    var sec = app.querySelector('.cpsec'); if (sec) sec.parentNode.insertBefore(box, sec); else app.appendChild(box);
+    app.querySelectorAll('.cpl').forEach(function (l) { var h3 = l.querySelector('h3'); if (h3) { var cnt = l.querySelectorAll('.pc').length; h3.innerHTML = h3.textContent + ' <small class="ux-cn">' + cnt + ' متأهلين</small>'; } });
+  }
   function run() {
     if (busy) return; busy = true;
     try {
       floaters();
       var app = document.getElementById('app'); if (!app) return;
       var h = location.hash || '#home';
-      if (h === '#fixtures') pageFixtures(app); else if (h === '#standings') pageStandings(app); else if (h === '#account') pageAccount(app);
+      if (h === '#elite') pageElite(app); if (h === '#fixtures') pageFixtures(app); else if (h === '#standings') pageStandings(app); else if (h === '#account') pageAccount(app);
     } catch (e) { try { console.warn("ux", e && e.message); } catch (x) {} }
     finally { busy = false; }
   }
