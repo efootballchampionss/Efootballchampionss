@@ -14,6 +14,16 @@
 .g{padding:8px 0;border-top:1px solid #ffffff14;font-size:.88rem}.g:first-of-type{border-top:0}.g i{font-style:normal;margin-inline-end:6px}
 .ok{color:#7dffb5}.q{color:#f1c85a}.no{color:#ff9d9d}
 .b{background:var(--gold);color:#06173a;border:0;border-radius:99px;font:inherit;font-weight:800;padding:9px 18px;width:100%}
+
+body[data-system="omar"]{background:linear-gradient(145deg,#06152f,#16366a)}
+body[data-system="islam"]{background:linear-gradient(145deg,#071b22,#12434a)}
+body[data-system="yousef"]{background:linear-gradient(145deg,#1a102a,#3a235b)}
+body[data-system="arabi"]{background:linear-gradient(145deg,#061b40,#0d3169)}
+.identity{border:1px solid #e4b44266;border-radius:18px;padding:20px;margin:16px 0;background:#ffffff0b}.identity h2{margin:0 0 10px;color:#efc350}.route{display:flex;gap:8px;flex-wrap:wrap}.route span{padding:8px 12px;background:#ffffff16;border-radius:8px;font-size:.82rem}
+body[data-system="islam"] .identity{border-color:#51d7b0}.route-islam{display:grid;grid-template-columns:1fr 1fr}.route-islam span:last-child{grid-column:1/-1;text-align:center;background:#126451}
+body[data-system="yousef"] .identity{border-color:#c7a6ff}.route-yousef span{flex:1;text-align:center;border-bottom:3px solid #c7a6ff}
+body[data-system="arabi"] .identity{border:2px solid #dbaa30}.route-arabi span:first-child{width:100%;text-align:center}.route-arabi span{flex:1;text-align:center}
+input,select{background:#071b36;color:white;border:1px solid #8aa0c1;border-radius:6px;padding:7px;font:inherit}label{font-size:.8rem}input{box-sizing:border-box}
 </style></head><body><div class="demo">👀 تجريبي · نماذج توضيحية فقط · مفيش حاجة بتتحفظ</div><div class="box">
 <h1>قوالب البطولات الجاهزة</h1>
 <div class="tabs" id="tabs"></div><div id="v"></div></div>
@@ -25,7 +35,7 @@ var T={
 omar:{name:"نظام عمر",vars:{"5 دوريات":function(){return [
  st("1) مرحلة الدوريات","5 دوريات × حوالي 10 لاعبين = 50 لاعب · ماتش واحد مع كل لاعب (9 جولات)"),
  AR,st("2) التأهل لدوري الأبطال","32 لاعب",0,["أول 6 من كل دوري = 30","+ أفضل 2 من السابعين = 2"]),
- AR+'<div class="row">'+st("3) دوري الأبطال","8 مجموعات × 4 لاعبين · مفيش لاعبين من نفس الدوري في مجموعة",0,["أول 2 من كل مجموعة = 16"])+st("سوبر الأبطال","دوري صغير بالتوازي: المقترح: الأبطال الخمسة فقط، دوري دور واحد",0)+'</div>',
+ AR+'<div class="row">'+st("3) دوري الأبطال","8 مجموعات × 4 لاعبين · مفيش لاعبين من نفس الدوري في مجموعة",0,["أول 2 من كل مجموعة = 16"])+st("سوبر الأبطال","مسار منفصل بأيام مختلفة: المقترح: الأبطال الخمسة فقط، دوري دور واحد",0)+'</div>',
  AR,st("4) الأدوار الإقصائية","16 → 8 → 4 → نهائي · المنظم يختار ماتش واحد أو ذهاب وإياب لكل مرحلة"),
  AR,st("🏆 الألقاب","بطل كل دوري + بطل دوري الأبطال + بطل السوبر",1)]},
  "6 دوريات":function(){return [
@@ -98,7 +108,7 @@ T.arabi.def=COMMON.concat(["أفضل 4 تالتين وأفضل 2 تاني: با�
 T.arabi.site=["كأس النخبة موجود بالفعل في الموقع (القايمة مؤقتة، المواجهات تتحدد بعد الدوري)","قرعة الأدوار الإقصائية وأداة إدخال نتايجها في لوحة المنظمين (جديدة)","درع السوبر: صفحة ومراحل جديدة (التبويب موجود بس لسه فاضي)","لا شيء يحتاج تغيير في قاعدة البيانات لو ماتش واحد؛ ذهاب وإياب محتاج عمود leg"];
 
 // Preview-only rules, independent of all accounts and tournament data.
-T.omar.rev=[["ok","المقترحات تحت مطبقة على المعاينة فقط، وتقدر تغير عدد الأشواط ونوع القرعة من تجربة الإعدادات."],["q","لو أعداد أو مباريات الدوريات مختلفة: المقارنة بنقاط لكل ماتش، ثم فارق أهداف لكل ماتش، ثم أهداف لكل ماتش. غير كده بالنقاط العادية."],["q","السوبر مقترح لأبطال الدوريات فقط، دوري من دور واحد وبأيام منفصلة. مواعيده الفعلية لسه محتاجة اختيار."]];
+T.omar.rev=[["ok","المقترحات تحت مطبقة على المعاينة فقط، وتقدر تجرب الذهاب والإياب والقرعة من تجربة الإعدادات."],["q","لو أعداد أو مباريات الدوريات مختلفة: المقارنة بنقاط لكل ماتش، ثم فارق أهداف لكل ماتش، ثم أهداف لكل ماتش. غير كده بالنقاط العادية."],["q","السوبر مقترح لأبطال الدوريات فقط، دوري من دور واحد وبأيام منفصلة. مواعيده الفعلية لسه محتاجة اختيار."]];
 T.islam.rev=[["no","تصحيح مهم: مع 5 دوريات أول 6 كلهم في الأبطال، فاستبعادهم من مركزي 6 و7 يسيب 3 لاعبين فقط لأوروبا، مش 8."],["q","بموافقتك: أوروبا تاخد السابعين الباقيين (3) وكل الثوامن (5) = 8، بدون ازدواج التأهل مع الأبطال."],["ok","مع 6 دوريات: مركزي 6 و7 = 12 ناقص أفضل سادسين في الأبطال = 10. المقترح: أفضل 6 بايي، والباقي ماتشين تمهيديين للوصول لـ8."]];
 T.yousef.rev=[["ok","المقترح: قرعة عشوائية لـ20 مواجهة ذهاب وإياب، الفائز بالمجموع للممتاز والخاسر للتشامبيونشيب."],["q","درع المجتمع بعد كأس الاتحاد، المقترح بطل الممتاز ضد بطل الكأس، ولو نفس اللاعب ضد وصيف الممتاز."],["q","الكؤوس الأخرى وقواعد الصعود والهبوط للموسم التالي تفضل غير محددة لحد ما تختارها."]];
 T.arabi.rev=[["ok","النظام الأساسي: 6 دوريات × 10، كأس النخبة 16، ودرع السوبر 8. المقترحات لا تعدل قواعد الموسم الحالي."],["q","كأس النخبة: فيه 6 أبطال دوريات و10 لاعبين غيرهم، لذلك تقسيم 8 أوائل ضد 8 ثواني لا ينطبق. المقترح قرعة حرة مع منع نفس الدوري في الدور الأول."],["q","المواعيد: بعد الجولة 9 وبأيام منفصلة للكأسين، كل دور 24 ساعة من 10 مساء للقاهرة. لم ينشأ أي موعد فعلي."]];
@@ -136,10 +146,10 @@ var select=document.createElement('select');select.innerHTML='<option value="1">
 }
 
 var cur="omar",tabs=document.getElementById("tabs"),v=document.getElementById("v");
-function draw(){tabs.innerHTML="";Object.keys(T).forEach(function(k){var b=E("button",k==cur?"on":"",T[k].name);b.onclick=function(){cur=k;vk=null;draw()};tabs.appendChild(b)});
+function draw(){document.body.dataset.system=cur;tabs.innerHTML="";Object.keys(T).forEach(function(k){var b=E("button",k==cur?"on":"",T[k].name);b.onclick=function(){cur=k;vk=null;draw()};tabs.appendChild(b)});
 var t=T[cur],vs=Object.keys(t.vars);if(!vk||!t.vars[vk])vk=vs[0];v.innerHTML="";
 if(vs.length>1){var tg=E("div","tg");vs.forEach(function(x){var b=E("button",x==vk?"on":"",x);b.onclick=function(){vk=x;draw()};tg.appendChild(b)});v.appendChild(tg)}
-v.appendChild(previewTools());var c=E("div","card");c.appendChild(E("h2","","شكل النظام (مبسّط)"));var parts=t.vars[vk]();c.innerHTML+='<div style="display:flex;flex-direction:column;gap:8px">'+parts.join("")+'</div>';v.appendChild(c);
+var identities={omar:["طريق الأبطال","دوريات ← 8 مجموعات بأوعية ← دور الـ16؛ والسوبر مسار جانبي للأبطال فقط",["الدوريات","8 مجموعات × 4","الإقصائيات","سوبر الأبطال"]],islam:["مسارين، لقبين، وسوبر أوروبي","الأبطال وأوروبا مساران منفصلان بدون ازدواج، وبطلاهما يلتقيان في السوبر",["مسار دوري الأبطال","مسار دوري أوروبا","السوبر الأوروبي"]],yousef:["مواجهة تحدد طريقك","الصعود يقسم الـ40 بين الممتاز والتشامبيونشيب، والكأس يجمع المتأهلين",["20 مواجهة صعود","الممتاز | التشامبيونشيب","كأس الاتحاد","درع المجتمع"]],arabi:["ست دوريات، نخبة ودرع","هوية موسم يوسف عربي: 60 لاعب، مساران للكأسين بعد الدوريات",["6 دوريات × 10","كأس النخبة: 16","درع السوبر: 8"]]};var ident=identities[cur],banner=E("div","identity");banner.appendChild(E("h2","",ident[0]));banner.appendChild(E("p","",ident[1]));var route=E("div","route route-"+cur);ident[2].forEach(function(x){route.appendChild(E("span","",x))});banner.appendChild(route);v.appendChild(banner);v.appendChild(previewTools());var c=E("div","card");c.appendChild(E("h2","","شكل النظام (مبسّط)"));var parts=t.vars[vk]();c.innerHTML+='<div style="display:flex;flex-direction:column;gap:8px">'+parts.join("")+'</div>';v.appendChild(c);
 var r=E("div","card");r.appendChild(E("h2","","مراجعة: النقط اللي محتاجة قرار"));t.rev.forEach(function(x){r.appendChild(E("div","g",'<i class="'+x[0]+'">'+(x[0]=="ok"?"✅":x[0]=="q"?"❓":"⚠️")+'</i>'+x[1]))});v.appendChild(r);
 var d=E("div","card");d.appendChild(E("h2","","قيم مقترحة للمعاينة، مش قواعد معتمدة"));t.def.forEach(function(x){d.appendChild(E("div","g","<i class='ok'>✔</i>"+x))});v.appendChild(d);
 var w=E("div","card");w.appendChild(E("h2","","التنفيذ الحقيقي: المطلوب قبل النقل"));t.site.forEach(function(x){w.appendChild(E("div","g","<i class='q'>•</i>"+x))});v.appendChild(w);
