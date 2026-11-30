@@ -115,7 +115,15 @@
       app.insertBefore(strip, anchor.nextSibling);
       var after = strip;
       if (PL) { var mc = meCard(PL, s); app.insertBefore(mc, after.nextSibling); after = mc; }
-      else {
+      else if (g('ACC')) {
+        var cm = g('CMY'); var pend = cm && cm.status === 'pending';
+        var cc = el('div', 'card ux-me');
+        cc.appendChild(el('small', '', 'خطوة أخيرة'));
+        cc.appendChild(el('h2', '', pend ? '⏳ طلب الربط وصل' : 'لو انت لاعب موجود في البطولة'));
+        cc.appendChild(el('p', '', pend ? 'بانتظار موافقة المنظمين. هتوصلك رسالة بالنتيجة.' : 'اختار اسمك واربط حسابك بيه عشان ترفع نتايجك.'));
+        if (!pend) { var cb = el('a', 'btn', 'ده أنا ✋'); cb.href = '#claim'; cc.appendChild(cb); }
+        app.insertBefore(cc, after.nextSibling); after = cc;
+      } else {
         var cta = el('div', 'ux-cta');
         var b1 = el('a', 'btn', '🔑 دخول / حساب جديد'); b1.href = '#home'; b1.addEventListener('click', function (e) { e.preventDefault(); try { (0, eval)('openLogin()'); } catch (x) {} });
         var b2 = el('a', 'btn sec', '🏅 شوف الترتيب'); b2.href = '#standings';
@@ -133,10 +141,158 @@
       [audio, inst].forEach(function (x) { if (x) { x.style.margin = '10px 0'; hi.appendChild(x); } });
       hp.appendChild(sm); hp.appendChild(hi); app.insertBefore(hp, after.nextSibling);
       [].slice.call(document.querySelectorAll('nav a span')).forEach(function (sp) { if (sp.textContent.trim() === 'The Best') sp.textContent = 'الأفضل'; });
+      [].slice.call(app.children).forEach(function (k) { if (k.tagName === 'DIV' && !k.className && k.querySelector && k.querySelector('a[href="#claim"]')) k.style.display = 'none'; });
       app.setAttribute('data-ux', '1');
-    } catch (e) { try { console.warn('ux', e); } catch (x) {} }
+    } catch (e) { try { console.warn("ux", e && e.message); } catch (x) {} }
     busy = false;
   }
+
+  /* ===== صفحات المباريات والترتيب وحسابي ===== */
+  var RULE_LATE = 'التأخر عن موعد المباراة لأكثر من 10 دقائق أو الانسحاب بدون عذر يعرضك للخسارة الاعتبارية أو الاستبعاد.';
+  var RULE_TALK = 'يجب على الفريقين التواصل فور بدء الجولة للاتفاق على موعد محدد للمباراة.';
+  var RULE_NOSHOW = 'إذا لم يستجب منافسك أو لم ينضم للمجموعة، اتبع الخطوات التالية قبل نهاية الجولة بـ 30 دقيقة: اذهب إلى "بوست الجولة" واكتب تعليقاً بالصيغة التالية: (فوز لعدم حضور المنافس: "اسم المنافس" - مجموعة رقم: "رقم المجموعة"). النتيجة المعتمدة: سيتم احتسابك فائزاً بنتيجة 2 - 0.';
+  var RULE_LAST = 'الدخول في وقت متأخر جداً (قبل النهاية بفترة قصيرة) والادعاء بأن المنافس غير موجود لا يُعتبر فوزاً تلقائياً. الإدارة ستراجع سجل المحادثات بين الطرفين قبل اتخاذ القرار.';
+  function rulesBox() {
+    var d = el('details', 'card ux-acc'); d.setAttribute('data-ux-rules', '1');
+    var sm = el('summary', '', '⚖️ لو اتأخر أو ما ظهرش؟'); d.appendChild(sm);
+    var inn = el('div', 'ux-in');
+    function blk(t, x) { var b = el('div', 'ux-rule'); b.appendChild(el('b', '', t)); b.appendChild(el('p', '', x)); inn.appendChild(b); }
+    blk('1) لو اتفقتم على ميعاد', RULE_TALK + ' ' + RULE_LATE);
+    blk('2) لو خصمك ما ظهرش', RULE_NOSHOW);
+    blk('3) مش فوز تلقائي', RULE_LAST);
+    d.appendChild(inn); return d;
+  }
+  function lazyMatches(PL) {
+    if (state.pm || state.pmLoading) return;
+    state.pmLoading = true;
+    rest('matches?select=id,league_id,round,home_id,away_id,home_goals,away_goals&or=(home_id.eq.' + PL.id + ',away_id.eq.' + PL.id + ')&order=round').then(function (ms) { state.pm = Array.isArray(ms) ? ms : []; state.pmLoading = false; [].slice.call(document.querySelectorAll('.ux-mine-card,[data-ux-rules]')).forEach(function (n) { n.remove(); }); run(); }).catch(function () { state.pm = []; state.pmLoading = false; });
+  }
+  function ownRow(app, PL) {
+    var rows = [].slice.call(app.querySelectorAll('.card .mt'));
+    for (var i = 0; i < rows.length; i++) { var ps = rows[i].querySelectorAll('.pn'); for (var j = 0; j < ps.length; j++) if (ps[j].getAttribute('data-p') === PL.name) return rows[i]; }
+    return null;
+  }
+  function pageFixtures(app) {
+    var PL = g('PL'); if (!PL || !state.sched) return;
+    var w = window, cur = state.sched && curRound(state.sched);
+    if (!state.fxAuto && cur && typeof w.sl === 'function') {
+      state.fxAuto = 1;
+      for (var l = 0; l < 6; l++) { w.sl(l); w.sr(cur.round - 1); if (ownRow(document.getElementById('app'), PL)) break; }
+      app = document.getElementById('app');
+    }
+    if (app.querySelector('.ux-mine-card')) return;
+    lazyMatches(PL);
+    var list = [].slice.call(app.querySelectorAll('.card')).filter(function (c) { return /الجولة/.test((c.querySelector('h2') || {}).textContent || ''); })[0];
+    if (!list) return;
+    var rn = ((list.querySelector('h2').textContent.match(/الجولة\s*(\d+)/)) || [])[1];
+    var row = ownRow(app, PL);
+    var box = el('div', 'card ux-me ux-mine-card');
+    if (!row) {
+      box.appendChild(el('small', '', 'الجولة ' + rn));
+      box.appendChild(el('h2', '', 'مفيش ماتش ليك في الجولة دي'));
+      box.appendChild(el('p', '', 'ماتشك في دوري تاني أو جولة تانية. غيّر الدوري أو الجولة من فوق.'));
+      app.insertBefore(box, list); return;
+    }
+    row.classList.add('ux-mine');
+    var ps = row.querySelectorAll('.pn'), opp = ps[0].getAttribute('data-p') === PL.name ? ps[1] : ps[0];
+    var em = row.querySelector('em'), et = em ? em.textContent.trim() : '';
+    var scored = /^\d+\s*-\s*\d+$/.test(et);
+    var det = null; for (var sib = row.nextElementSibling; sib && !sib.classList.contains('mt'); sib = sib.nextElementSibling) { if (sib.matches && sib.matches('details.wd')) { det = sib; break; } }
+    if (det) det.open = true;
+    box.appendChild(el('small', '', 'ماتشك في الجولة ' + rn));
+    var h = el('h2', '', ''); h.appendChild(document.createTextNode(PL.name)); h.appendChild(el('em', '', '⚔️')); h.appendChild(document.createTextNode(opp.textContent)); box.appendChild(h);
+    var p = el('p', '', ''); box.appendChild(p);
+    var mm = null;
+    (state.pm || []).forEach(function (m) { if (String(m.round) === String(rn) && state.pmLeague(m, w)) mm = m; });
+    if (scored) {
+      p.textContent = 'اتلعب ✅ النتيجة ' + et;
+      if (mm && mm.home_goals != null) {
+        var a = mm.home_id === PL.id ? mm.home_goals : mm.away_goals, b = mm.home_id === PL.id ? mm.away_goals : mm.home_goals;
+        p.textContent = 'اتلعب ✅ ' + (a > b ? 'فزت ' : a < b ? 'خسرت ' : 'تعادلتم ') + a + ' - ' + b;
+      }
+    } else {
+      p.textContent = (mm && NOTE[mm.id]) ? NOTE[mm.id] : 'العب قبل 10 م وسجّل النتيجة';
+      var wa = det && det.querySelector('a.wa.wg');
+      var bt = el('div', 'ux-btns');
+      if (wa) { var a1 = el('a', 'btn ux-wa', '📲 كلّم ' + opp.textContent + ' على واتساب'); a1.href = wa.href; a1.target = '_blank'; a1.rel = 'noopener'; bt.appendChild(a1); }
+      else { var nb = el('div', 'ux-nowa', 'رقم واتساب الخصم لسه مش ظاهر ليك'); bt.appendChild(nb); }
+      box.appendChild(bt);
+    }
+    var old5 = (state.pm || []).filter(function (m) { return m.home_goals == null && m.round < Number(rn); })[0];
+    if (old5 && !scored) {
+      var ob = el('div', 'ux-old'); ob.appendChild(document.createTextNode('⏳ عندك ماتش من الجولة ' + old5.round + ' لسه ما اتلعبش' + (NOTE[old5.id] ? ' (' + NOTE[old5.id] + ')' : '') + ' '));
+      var oa = el('a', '', 'افتحه'); oa.href = '#fixtures'; oa.addEventListener('click', function (e) { e.preventDefault(); try { window.sr(old5.round - 1); } catch (x) {} });
+      ob.appendChild(oa); box.appendChild(ob);
+    }
+    app.insertBefore(box, list);
+    if (!scored) app.insertBefore(rulesBox(), list);
+  }
+  state.pmLeague = function () { return true; };
+  function standRows(app) { return [].slice.call(app.querySelectorAll('table.bt tr')).filter(function (r) { return r.querySelector('.pn'); }); }
+  function pageStandings(app) {
+    var PL = g('PL'); if (!PL) return;
+    var w = window;
+    var find = function () { return standRows(document.getElementById('app')).filter(function (r) { return r.querySelector('.pn').getAttribute('data-p') === PL.name; })[0]; };
+    if (!state.stAuto && typeof w.sl === 'function') { state.stAuto = 1; for (var l = 0; l < 6; l++) { w.sl(l); if (find()) break; } app = document.getElementById('app'); }
+    if (app.querySelector('.ux-st-card')) return;
+    var row = find(); var tb = app.querySelector('table.bt'); if (!tb) return;
+    var card = tb.closest('.card');
+    if (row) {
+      row.classList.add('ux-me-row');
+      var tds = row.querySelectorAll('td');
+      var box = el('div', 'card ux-me ux-st-card');
+      box.appendChild(el('small', '', 'مكانك في الدوري'));
+      var h = el('h2', '', 'المركز ' + tds[1].textContent + ' · ' + tds[8].textContent + ' نقطة'); box.appendChild(h);
+      box.appendChild(el('p', '', 'لعبت ' + tds[3].textContent + ' · فوز ' + tds[4].textContent + ' · تعادل ' + tds[5].textContent + ' · خسارة ' + tds[6].textContent));
+      app.insertBefore(box, card);
+    }
+    var lg = el('div', 'ux-legend', 'ل = لعب · ف = فاز · ت = تعادل · خ = خسر · ن = النقط');
+    card.appendChild(lg);
+  }
+  function mkAcc(title, nodes, after, app) {
+    var d = el('details', 'card ux-acc'); d.appendChild(el('summary', '', title)); var inn = el('div', 'ux-in'); d.appendChild(inn);
+    nodes.forEach(function (n) { if (n) inn.appendChild(n); });
+    app.insertBefore(d, after ? after.nextSibling : app.firstChild); return d;
+  }
+  function pageAccount(app) {
+    var PL = g('PL'); if (!PL || app.querySelector('details.ux-acc')) return;
+    var kids = [].slice.call(app.children);
+    var by = function (t) { return kids.filter(function (k) { var x = k.querySelector && k.querySelector('h2'); return x && x.textContent.indexOf(t) >= 0; })[0]; };
+    var pah = kids.filter(function (k) { return k.classList && k.classList.contains('pah'); })[0];
+    if (!pah) return;
+    var stats = by('إحصائيات'), lev = by('لاعب') && kids.filter(function (k) { return /المستوى\s*\d/.test(k.textContent) && k.textContent.length < 200; })[0];
+    var elo = kids.filter(function (k) { return k.classList && k.classList.contains('elc2'); })[0];
+    var squad = by('التشكيلة'), chg = by('طلبات التغيير');
+    var legends = by('أساطير'), season = kids.filter(function (k) { var x = k.querySelector && k.querySelector('h2'); return x && /موسم\s*\d+\s*·/.test(x.textContent); })[0];
+    var bh = kids.filter(function (k) { return k.tagName === 'H2' && /الأوسمة/.test(k.textContent); })[0];
+    var btns = kids.filter(function (k) { return k.tagName === 'BUTTON' && !/اعمل بطاقتي/.test(k.textContent) || (k.tagName === 'A' && /بروفايلات/.test(k.textContent)); });
+    var welcome = kids[0]; if (welcome && /أهلا يا/.test(welcome.textContent) && welcome.textContent.length < 100) welcome.style.display = 'none';
+    var after = pah;
+    var card = el('div', 'card ux-me'); card.appendChild(el('small', '', 'ماتشك الجاي')); card.appendChild(el('p', '', 'شوفه واكلّم خصمك من صفحة المباريات'));
+    var go = el('a', 'btn', '📅 افتح ماتشاتي'); go.href = '#fixtures'; card.appendChild(go); app.insertBefore(card, after.nextSibling); after = card;
+    [stats, lev, elo].forEach(function (x) { if (x) { app.insertBefore(x, after.nextSibling); after = x; } });
+    var a1 = mkAcc('🏅 أوسمتي', [bh, legends, season], after, app); after = a1;
+    var a2 = mkAcc('📋 التشكيلة وطلبات التغيير', [squad, chg], after, app); after = a2;
+    var a3 = mkAcc('⚙️ إعدادات الحساب', btns, after, app); after = a3;
+    [].slice.call(a3.querySelectorAll('.btn,button')).forEach(function (b) { b.style.display = 'block'; b.style.width = '100%'; b.style.margin = '8px 0'; });
+  }
+  function floaters() {
+    var q = document.getElementById('q'), b = document.getElementById('bell'), t = document.getElementById('thm');
+    if (!q || !b || !t || q.parentNode.getAttribute('data-ux-fl')) return;
+    var wr = q.parentNode; wr.setAttribute('data-ux-fl', '1'); wr.classList.add('ux-fl'); wr.appendChild(b); wr.appendChild(t);
+  }
+  window.__uxrun = function () { return run(); };
+  function run() {
+    if (busy) return; busy = true;
+    try {
+      floaters();
+      var app = document.getElementById('app'); if (!app) return;
+      var h = location.hash || '#home';
+      if (h === '#fixtures') pageFixtures(app); else if (h === '#standings') pageStandings(app); else if (h === '#account') pageAccount(app);
+    } catch (e) { try { console.warn("ux", e && e.message); } catch (x) {} }
+    finally { busy = false; }
+  }
+
   function ribbon() {
     var r = el('div', '', ''); r.style.cssText = 'background:#d9a93a;color:#041c47;text-align:center;font-weight:800;font-size:.82rem;padding:6px 10px;position:relative;z-index:50';
     r.appendChild(document.createTextNode('👀 ده شكل تجريبي للموقع · '));
@@ -146,12 +302,12 @@
   function boot() {
     ribbon();
     var go = function () {
-      if (state.sched) return build(state.sched);
-      rest('round_schedule?select=round,opens_at,closes_at&order=round').then(function (s) { state.sched = Array.isArray(s) ? s : []; build(state.sched); }).catch(function () { state.sched = []; build([]); });
+      if (state.sched) { build(state.sched); return run(); }
+      rest('round_schedule?select=round,opens_at,closes_at&order=round').then(function (s) { state.sched = Array.isArray(s) ? s : []; build(state.sched); run(); }).catch(function () { state.sched = []; build([]); });
     };
     var app = document.getElementById('app');
-    try { new MutationObserver(function () { if (!busy) { if (app.getAttribute('data-ux') && !app.querySelector('.ux-top') && (location.hash || '#home') === '#home') app.removeAttribute('data-ux'); go(); } }).observe(app, { childList: true }); } catch (e) {}
-    window.addEventListener('hashchange', function () { app.removeAttribute('data-ux'); setTimeout(go, 400); });
+    try { new MutationObserver(function () { if (!busy) { setTimeout(run, 30); if (app.getAttribute('data-ux') && !app.querySelector('.ux-top') && (location.hash || '#home') === '#home') app.removeAttribute('data-ux'); go(); } }).observe(app, { childList: true }); } catch (e) {}
+    window.addEventListener('hashchange', function () { app.removeAttribute('data-ux'); state.fxAuto = 0; state.stAuto = 0; setTimeout(go, 400); setTimeout(run, 500); });
     go();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

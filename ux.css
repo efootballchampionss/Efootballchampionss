@@ -33,3 +33,18 @@ details.ux-acc>.ux-in>h2:first-child{display:none}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .card{border:1px solid #ffffff10}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+
+.ux-fl{display:flex;gap:8px;align-items:center}
+.ux-fl #q{flex:1;min-width:0;margin:0}
+.ux-fl #bell,.ux-fl #thm{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;flex:0 0 42px;width:42px;height:42px;margin:0;display:flex;align-items:center;justify-content:center;transform:none!important}
+.ux-me .ux-wa{background:#1f9d55;color:#fff;border:0;font-size:1.05rem;min-height:50px;width:100%}
+.ux-nowa{width:100%;background:#ffffff14;border:1px dashed #ffffff40;border-radius:12px;padding:10px;font-size:.88rem;color:#b9cdee}
+.mt.ux-mine{border:2px solid #d9a93a;border-radius:12px;background:#d9a93a1c;padding:8px 6px}
+.ux-rule{margin:0 0 12px}.ux-rule b{color:#d9a93a;display:block;margin-bottom:3px}.ux-rule p{margin:0;line-height:1.9;font-size:.88rem;color:#e8f0fc}
+details.ux-acc>summary{font-size:1rem}
+tr.ux-me-row td{background:#d9a93a2a!important;font-weight:800}
+.ux-legend{margin-top:8px;font-size:.78rem;color:#b9cdee;text-align:center}
+.ux-st-card h2{margin:4px 0 2px}
+.ux-mine-card{margin-top:10px}
+
+.ux-old{margin-top:12px;padding:9px 10px;border-radius:12px;background:#d9a93a22;font-size:.85rem;color:#fff}.ux-old a{color:#d9a93a;font-weight:800;text-decoration:underline;margin-right:6px}
