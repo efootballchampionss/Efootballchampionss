@@ -453,7 +453,7 @@ window.sendSub=async function(){
       t = el.textContent || '';
       if (t.length > 160) continue;
       if (t.indexOf(p.h) < 0 || t.indexOf(p.a) < 0) continue;
-      if (!/(^|[\s>])VS([\s<]|$)/i.test(t)) continue;
+      if (t.indexOf('VS') < 0) continue;
       if (best && el.contains(best)) continue;
       best = el;
     }
