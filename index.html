@@ -426,7 +426,8 @@ window.sendSub=async function(){
     '.pppill svg{width:12px;height:12px;flex:0 0 12px;opacity:.9}' +
     '.pppill b{font-weight:800;font-size:.68rem}' +
     '.ppwrap{display:block;margin-top:7px;text-align:center}' +
-    '.pprow{position:relative}';
+    '.pprow{position:relative}' +
+    '.ppwin{white-space:nowrap!important;font-size:.6rem!important;line-height:1.25!important;padding-left:6px!important;padding-right:6px!important;min-width:0!important;width:auto!important}';
   function css() {
     if (document.getElementById('ppcss')) return;
     var s = document.createElement('style');
@@ -480,6 +481,8 @@ window.sendSub=async function(){
   function run() {
     try {
       css();
+      var ems = document.querySelectorAll('.mt em'), k;
+      for (k = 0; k < ems.length; k++) { if (norm(ems[k].textContent) === '10 م حتى 10 م') ems[k].classList.add('ppwin'); }
       if (document.querySelector('.' + CLS)) return;
       var t = document.body.textContent || '';
       for (var id in PP) {
