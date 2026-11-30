@@ -347,20 +347,13 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     var wr = q.parentNode; wr.setAttribute('data-ux-fl', '1'); wr.classList.add('ux-fl'); wr.appendChild(b); wr.appendChild(t);
   }
   window.__uxrun = function () { return run(); };
-  function mv3d(app, model, h, key) {
-    if (app.querySelector('.ux-3d[data-m="' + key + '"]')) return;
-    if (!window.__mvLoad) { window.__mvLoad = 1; var sc = document.createElement('script'); sc.type = 'module'; sc.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js'; document.head.appendChild(sc); }
-    var box = el('div', 'ux-3d'); box.setAttribute('data-m', key); box.style.height = h + 'px';
-    var m = document.createElement('model-viewer'); m.setAttribute('src', model); m.setAttribute('auto-rotate', ''); m.setAttribute('rotation-per-second', '25deg'); m.setAttribute('environment-image', 'neutral'); m.setAttribute('exposure', '1.1'); m.setAttribute('shadow-intensity', '0.6'); m.setAttribute('interaction-prompt', 'none'); m.setAttribute('camera-controls', ''); m.setAttribute('disable-zoom', ''); m.setAttribute('loading', 'lazy'); m.setAttribute('alt', 'مجسم ثلاثي الأبعاد'); m.style.cssText = 'width:100%;height:100%;background:transparent;--poster-color:transparent';
-    box.appendChild(m); var first = app.firstChild; app.insertBefore(box, first); return box;
-  }
   function run() {
     if (busy) return; busy = true;
     try {
       floaters();
       var app = document.getElementById('app'); if (!app) return;
       var h = location.hash || '#home';
-      if (h === '#wall') mv3d(app, 'trophy.glb', 220, 'tr'); else if (h === '#thebest') mv3d(app, 'golden_ball.glb', 220, 'gb'); if (h === '#fixtures') pageFixtures(app); else if (h === '#standings') pageStandings(app); else if (h === '#account') pageAccount(app);
+      if (h === '#fixtures') pageFixtures(app); else if (h === '#standings') pageStandings(app); else if (h === '#account') pageAccount(app);
     } catch (e) { try { console.warn("ux", e && e.message); } catch (x) {} }
     finally { busy = false; }
   }
