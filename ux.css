@@ -1,0 +1,35 @@
+/* معاينة تصميم أبسط وأحب للاعب - إضافة فوق التصميم الحالي، مش بديل */
+.ux-top{margin:14px 0 6px;text-align:center}
+.ux-hi{font-size:1.25rem;font-weight:800;margin:0 0 4px}
+.ux-hi small{display:block;font-size:.85rem;font-weight:500;color:#b9cdee;margin-top:2px}
+.ux-round{display:inline-flex;align-items:center;gap:8px;background:#0a2d63;border:1px solid #d9a93a55;border-radius:999px;padding:7px 16px;font-size:.88rem;margin-top:6px}
+.ux-round b{color:#d9a93a;font-variant-numeric:tabular-nums;letter-spacing:.5px;direction:ltr;display:inline-block}
+.ux-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}
+.ux-dots i{width:22px;height:8px;border-radius:99px;background:#ffffff22}
+.ux-dots i.d{background:#d9a93a}
+.ux-dots i.n{background:linear-gradient(90deg,#d9a93a 55%,#ffffff22 55%)}
+.ux-me{border:1px solid #d9a93a;background:linear-gradient(180deg,#0f3a78,#0a2d63);text-align:center;box-shadow:0 8px 28px #00000040}
+.ux-me small{color:#b9cdee;font-size:.82rem}
+.ux-me h2{font-size:1.35rem;margin:6px 0 2px;color:#fff;line-height:1.5}
+.ux-me h2 em{font-style:normal;color:#d9a93a;margin:0 6px}
+.ux-me p{margin:0 0 12px;color:#b9cdee;font-size:.88rem}
+.ux-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ux-me .btn,.ux-cta .btn{margin:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;padding:10px 22px}
+.ux-me .btn.sec,.ux-cta .btn.sec{background:transparent;color:#d9a93a;border:2px solid #d9a93a}
+.ux-st{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff1a;font-size:.88rem;color:#e8f0fc}
+.ux-st b{color:#d9a93a;font-size:1.05rem}
+.ux-cta{text-align:center;margin:10px 0}
+.ux-cta .btn{margin:4px}
+details.card.ux-acc{padding:0;overflow:hidden}
+details.ux-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;min-height:52px;font-weight:800;color:#d9a93a;font-size:1.02rem}
+details.ux-acc>summary::-webkit-details-marker{display:none}
+details.ux-acc>summary::after{content:"+";font-size:1.5rem;line-height:1;color:#b9cdee;transition:transform .2s}
+details.ux-acc[open]>summary::after{content:"\2212"}
+details.ux-acc>.ux-in{padding:0 16px 16px}
+details.ux-acc>.ux-in>h2:first-child{display:none}
+.ux-acc .ux-sum{display:block;color:#b9cdee;font-size:.78rem;font-weight:500;margin-top:2px}
+.ux-sec-t{font-size:.95rem;color:#b9cdee;margin:22px 4px 0;font-weight:700}
+.btn,.tabs button,nav a{min-height:44px}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card{border:1px solid #ffffff10}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
