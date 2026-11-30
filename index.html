@@ -451,8 +451,9 @@ window.sendSub=async function(){
       el = all[i];
       if (el.closest('.' + CLS) || el.closest('#nav') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
       t = el.textContent || '';
-      if (t.length > 260) continue;
+      if (t.length > 160) continue;
       if (t.indexOf(p.h) < 0 || t.indexOf(p.a) < 0) continue;
+      if (!/(^|[\s>])VS([\s<]|$)/i.test(t)) continue;
       if (best && el.contains(best)) continue;
       best = el;
     }
@@ -473,12 +474,7 @@ window.sendSub=async function(){
       row.classList.add('pprow');
       return true;
     }
-    var wrap = document.createElement('span');
-    wrap.className = 'ppwrap';
-    wrap.appendChild(pill());
-    row.appendChild(wrap);
-    row.classList.add('pprow');
-    return true;
+    return false;
   }
   function run() {
     try {
