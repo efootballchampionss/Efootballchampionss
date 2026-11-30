@@ -213,6 +213,7 @@
     } else {
       p.textContent = (mm && NOTE[mm.id]) ? NOTE[mm.id] : 'العب قبل 10 م وسجّل النتيجة';
       var wa = det && det.querySelector('a.wa.wg');
+      if (wa) { var dg = (wa.getAttribute('href') || '').replace(/^.*wa\.me\//, '').replace(/\D/g, ''); if (!dg || /^0+$/.test(dg) || dg.length < 8) { wa.style.display = 'none'; wa = null; } }
       var bt = el('div', 'ux-btns');
       if (wa) { var a1 = el('a', 'btn ux-wa', '📲 كلّم ' + opp.textContent + ' على واتساب'); a1.href = wa.href; a1.target = '_blank'; a1.rel = 'noopener'; bt.appendChild(a1); }
       else { var nb = el('div', 'ux-nowa', 'رقم واتساب الخصم لسه مش ظاهر ليك'); bt.appendChild(nb); }
@@ -299,8 +300,13 @@
     var a = el('a', '', 'ارجع للموقع الحالي'); a.href = 'index.html'; a.style.cssText = 'color:#041c47;text-decoration:underline'; r.appendChild(a);
     document.body.insertBefore(r, document.body.firstChild);
   }
+  function topBtn() {
+    var b = el('button', 'ux-top-btn', '⬆'); b.setAttribute('aria-label', 'لفوق'); b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.body.appendChild(b);
+    window.addEventListener('scroll', function () { b.classList.toggle('on', window.scrollY > 700); }, { passive: true });
+  }
   function boot() {
-    ribbon();
+    ribbon(); topBtn();
     var go = function () {
       if (state.sched) { build(state.sched); return run(); }
       rest('round_schedule?select=round,opens_at,closes_at&order=round').then(function (s) { state.sched = Array.isArray(s) ? s : []; build(state.sched); run(); }).catch(function () { state.sched = []; build([]); });

@@ -48,3 +48,11 @@ tr.ux-me-row td{background:#d9a93a2a!important;font-weight:800}
 .ux-mine-card{margin-top:10px}
 
 .ux-old{margin-top:12px;padding:9px 10px;border-radius:12px;background:#d9a93a22;font-size:.85rem;color:#fff}.ux-old a{color:#d9a93a;font-weight:800;text-decoration:underline;margin-right:6px}
+.cph4 .cp3d{max-height:210px;overflow:hidden;display:flex;justify-content:center}
+.cph4 .cpimg{max-height:210px;width:auto;object-fit:contain}
+.cph4 .cpshd{display:none}
+.chh svg{max-height:150px;width:auto;display:block;margin:0 auto}
+.tbh svg{max-height:90px;width:auto}
+.ux-top-btn{position:fixed;right:12px;bottom:92px;width:42px;height:42px;border-radius:50%;border:1px solid #d9a93a;background:#0a2d63;color:#d9a93a;font-size:1.2rem;z-index:40;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px #0006}
+.ux-top-btn.on{display:flex}
+.ux-me h2{overflow-wrap:anywhere;font-size:1.2rem;padding:0 4px}
