@@ -121,3 +121,10 @@ html[data-nav=d][data-nofx] #nav a.on span,html[data-nav=d][data-nofx] #nav a.on
 .pc.ux-pc em::before{content:attr(data-n);font-size:.9rem;font-weight:800;color:#06173a}
 .pc.ux-pc b{grid-area:nm}.pc.ux-pc .cq{grid-area:st;font-size:.7rem;padding:2px 10px;border-radius:99px;background:#d9a93a33;color:#f1c85a;white-space:nowrap}.pc.ux-pc .cq.pv{background:#7e8fb033;color:#b9cdee}
 .ux-meta{grid-area:mt;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}.ux-pts{font-size:.8rem;color:#e8f0fc}.ux-pts b{color:#e9b93e;font-size:1.05rem}.ux-ch{font-size:.7rem;padding:1px 8px;border-radius:99px;background:#ffffff14;color:#b9cdee}
+.cpg{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+.cpl .pcs{display:flex!important;flex-direction:column!important;gap:0!important;grid-template-columns:none!important}
+.pc.ux-pc{width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;flex:none!important;position:relative!important;writing-mode:horizontal-tb!important}
+.pc.ux-pc b{writing-mode:horizontal-tb!important;font-size:1rem;word-break:normal;overflow-wrap:anywhere;text-align:right}
+.pc.ux-pc .pn{white-space:normal}
+.pc.ux-pc .cq{position:static!important;transform:none!important;margin:0!important}
+.pc.ux-pc small,.pc.ux-pc .ux-meta{position:static!important}
