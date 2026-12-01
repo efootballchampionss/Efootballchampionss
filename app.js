@@ -51,6 +51,7 @@ async function uniGen(){
     for(var i=0;i<tabBtns.length&&i<6;i++){
       sl(i);
       var rows=uniScrape();
+      rows=rows.filter(function(r){return !r.wd;}).concat(rows.filter(function(r){return r.wd;}));
       PANELS.push({tab:names[i],rows:rows});
       rows.forEach(function(r){playedSum+=parseInt(r.p,10)||0;});
       var n=rows.length;TOTAL+=n*(n-1)/2;
