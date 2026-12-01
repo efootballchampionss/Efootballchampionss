@@ -26,8 +26,9 @@ function uniScrape(){
   var tbl=document.querySelector('table.bt');if(!tbl)return[];
   return [].slice.call(tbl.querySelectorAll('tr')).slice(1).map(function(tr){
     var t=tr.children;if(t.length<9)return null;
-    var pn=t[2].querySelector('.pn');
-    return {name:pn?pn.textContent.trim():(t[2].textContent||'').trim(),p:t[3].textContent.trim(),w:t[4].textContent.trim(),d:t[5].textContent.trim(),l:t[6].textContent.trim(),gd:t[7].textContent.trim(),pts:t[8].textContent.trim(),wd:/wdn|منسحب|pn wd/.test(t[2].innerHTML)};
+    var pn=t[2].querySelector('.pn'),nm='';
+    if(pn){var cp=pn.cloneNode(true);[].slice.call(cp.querySelectorAll('small,.wdn')).forEach(function(x){x.remove();});nm=cp.textContent.trim();}
+    return {name:nm||(t[2].textContent||'').trim(),p:t[3].textContent.trim(),w:t[4].textContent.trim(),d:t[5].textContent.trim(),l:t[6].textContent.trim(),gd:t[7].textContent.trim(),pts:t[8].textContent.trim(),wd:/wdn|منسحب|pn wd/.test(t[2].innerHTML)};
   }).filter(Boolean);
 }
 async function uniGen(){
