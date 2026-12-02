@@ -83,6 +83,9 @@ function start(){
  var off=0,t0=Date.now(),opened=false,at=Date.parse(OPEN_AT);if(!isFinite(at))return;
  function go(){if(opened)return;opened=true;open_()}
  function tick(){if(opened)return;if(Date.now()+off>=at)go();else setTimeout(tick,Math.min(5000,Math.max(250,at-(Date.now()+off))))}
+ /* ORGANIZERS EARLY OPEN: a signed-in organizer sees it now. The check is server-side: the organizers table only answers a real organizer session (anon/visitors get a permission error), so this cannot be faked from the URL. */
+ try{var ref=(/\/\/([^.]+)\./.exec(SB)||[])[1],raw=ref&&localStorage.getItem("sb-"+ref+"-auth-token"),ss=raw&&JSON.parse(raw),tk=ss&&(ss.access_token||(ss.currentSession&&ss.currentSession.access_token));
+  if(tk)fetch(SB+"/rest/v1/organizers?select=email&limit=1",{headers:{apikey:KEY,Authorization:"Bearer "+tk}}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j.length)go()}).catch(function(){})}catch(e){}
  fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j[0]&&j[0].server_now)off=Date.parse(j[0].server_now)-t0;tick()}).catch(function(){tick()})}
 start();
 })();
