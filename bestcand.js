@@ -58,8 +58,8 @@ function paint(){
  var el=document.getElementById("bcCard");if(!el)return;
  var m=html();if(el.dataset.h!==m){el.dataset.h=m;el.innerHTML=m}}
 function place(){
- var g=document.querySelector("#app .tbg");
- if(!g||!document.querySelector("#app .tbh"))return;
+ var g=document.querySelector("#app .tbh");
+ if(!g||!document.querySelector("#app .tbg"))return;
  if(document.getElementById("bcCard")&&document.getElementById("bcCard").previousElementSibling===g)return;
  var old=document.getElementById("bcCard");if(old)old.remove();
  css();var c=document.createElement("div");c.id="bcCard";g.insertAdjacentElement("afterend",c);paint();
@@ -74,7 +74,7 @@ function badge(){
  b=document.createElement("span");b.className="bcB";b.textContent="جديد";a.appendChild(b)}
 function css2(){if(document.getElementById("bcCss2"))return;var s=document.createElement("style");s.id="bcCss2";s.textContent=
 ".bcB{position:absolute;top:-2px;left:50%;margin-left:6px;background:linear-gradient(145deg,#fff3bd,#e9b93e 60%,#a8761a);color:#1a1200;font-size:10px;font-weight:900;line-height:1;padding:3px 6px;border-radius:9px;box-shadow:0 0 0 2px #06183d,0 0 12px rgba(255,216,107,.8);animation:bcP 1.6s ease-in-out infinite;pointer-events:none}"+
-"@keyframes bcP{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}";document.head.appendChild(s)}
+"@media(max-width:430px){#bcCard{padding:16px 10px 12px}#bcCard .bcr{gap:7px;padding:8px 8px}#bcCard .bcn{flex:0 0 28px;height:28px;font-size:13px}#bcCard .bcm{min-width:0;flex:1 1 0;overflow:hidden}#bcCard .bcm b{display:block;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bcCard .bcm span{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bcCard .bcs{flex:0 0 auto;min-width:0}#bcCard .bcs i{font-size:9px}#bcCard .bcs em{font-size:14px}}"+"@keyframes bcP{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}";document.head.appendChild(s)}
 function open_(){
  css2();var app=document.getElementById("app");
  new MutationObserver(function(){place();badge()}).observe(document.body,{childList:true,subtree:true});
