@@ -1,7 +1,8 @@
-/* Puskas tab: simple goal upload + voting page. Additive. Backend rules (one goal per player, one vote per account, no self vote, video only) are enforced by the database. Shown only to organizers until the OPEN switch below is set. */
+/* Puskas tab: simple goal upload + voting page. Additive. Backend rules (one goal per player, one vote per account, no self vote, video only) are enforced by the database. Hidden before OPEN_AT below (server clock, same source as the Best section); organizers see it earlier. */
 (function(){
 if(window.__pkDone)return;window.__pkDone=1;
-var OPEN_ALL=false; /* set true to show the tab to everyone */
+var OPEN_AT="2026-12-03T00:00:00+02:00"; /* everyone sees the tab at this time; organizers earlier */
+try{if(/\/efc-test\//.test(location.pathname)){var q=/[?&]pkopen=([^&]+)/.exec(location.search);if(q)OPEN_AT=decodeURIComponent(q[1])}}catch(e){}
 var st={t:null,pub:null,mine:null,voted:null,cfg:null,msg:"",up:0,fm:0,org:false};
 function E(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tok(){try{var sv=localStorage.getItem("as")||sessionStorage.getItem("as");var ks=[localStorage,sessionStorage];for(var i=0;i<2;i++){var k=Object.keys(ks[i]).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0];if(k){var j=JSON.parse(ks[i].getItem(k)||"null");if(j&&j.currentSession)j=j.currentSession;if(j&&j.access_token&&(!j.expires_at||j.expires_at*1000>Date.now()))return j.access_token}}}catch(e){}return ""}
@@ -75,10 +76,15 @@ window.PKT={fm:function(v){st.fm=v;paint()},login:function(){try{openLogin("s")}
   st.up=0;await load()}};
 function start(){
  var go=function(){new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});window.addEventListener("hashchange",function(){tick();if(location.hash==="#puskas")load()});tick();load()};
- if(OPEN_ALL){go();return}
- /* ORGANIZERS ONLY: server confirms the organizer session (organizers table answers only a real organizer). */
+ var opened=false;var go1=function(){if(opened)return;opened=true;go()};
+ var at=Date.parse(OPEN_AT);
+ if(!isFinite(at)||Date.now()>=at){go1()}
+ else{var t0=Date.now();
+  /* server clock from round_status (same as the Best section), not the visitor device */
+  fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){var off=0;if(Array.isArray(j)&&j[0]&&j[0].server_now)off=Date.parse(j[0].server_now)-t0;(function tk(){if(opened)return;if(Date.now()+off>=at)go1();else setTimeout(tk,Math.min(5000,Math.max(250,at-(Date.now()+off))))})()}).catch(function(){(function tk(){if(opened)return;if(Date.now()>=at)go1();else setTimeout(tk,Math.min(5000,Math.max(250,at-Date.now())))})()})}
+ /* ORGANIZERS EARLY OPEN: server confirms the organizer session (organizers table answers only a real organizer). */
  var SB_=SB,KEY_=KEY;
- function cb(){st.org=true;go()}
+ function cb(){st.org=true;go1()}
  function orgCheck(cb){
   try{
    var cands=[];
