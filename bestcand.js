@@ -86,18 +86,21 @@ function start(){
  /* ORGANIZERS EARLY OPEN: a signed-in organizer sees it now. Server-side check: the organizers table only answers a real organizer session (visitors get a permission error), so it cannot be faked from the URL. An expired login token is renewed the same way the site's own auth library does (new session is written back). */
  function orgCheck(){
   try{
-   var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0];if(!k)return;
-   var ss=JSON.parse(localStorage.getItem(k)||"null");if(!ss)return;
-   if(ss.currentSession)ss=ss.currentSession;
+   var cands=[];
+   [localStorage,sessionStorage].forEach(function(S){try{
+    var sv=S.getItem("as");if(sv){var o=JSON.parse(sv);if(o&&(o.a||o.r))cands.push({S:S,k:"as",t:"as",a:o.a,r:o.r,e:o.e||0})}
+    Object.keys(S).filter(function(x){return /^sb-.*-auth-token$/.test(x)}).forEach(function(k){var q=JSON.parse(S.getItem(k)||"null");if(q&&q.currentSession)q=q.currentSession;if(q&&(q.access_token||q.refresh_token))cands.push({S:S,k:k,t:"sb",a:q.access_token,r:q.refresh_token,e:(q.expires_at||0)*1000})})}catch(e){}});
+   if(!cands.length)return;
    function ask(tk){return fetch(SB+"/rest/v1/organizers?select=email&limit=1",{headers:{apikey:KEY,Authorization:"Bearer "+tk}}).then(function(r){return r.json()}).then(function(j){return Array.isArray(j)&&j.length>0}).catch(function(){return false})}
-   function renew(){if(!ss.refresh_token)return Promise.resolve(false);
-    return fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:ss.refresh_token})}).then(function(r){return r.ok?r.json():null}).then(function(n){
-     if(!n||!n.access_token)return false;
-     try{var cur=JSON.parse(localStorage.getItem(k)||"{}");if(cur.refresh_token&&cur.refresh_token!==ss.refresh_token)return ask(cur.access_token);
-      var m=Object.assign({},cur,n);m.expires_at=n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600);localStorage.setItem(k,JSON.stringify(m))}catch(e){}
-     return ask(n.access_token)}).catch(function(){return false})}
-   var fresh=ss.access_token&&(!ss.expires_at||ss.expires_at*1000-60000>Date.now());
-   (fresh?ask(ss.access_token).then(function(ok){return ok||renew()}):renew()).then(function(ok){if(ok)go()})
+   function save(c,n){try{var exp=n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600);
+    if(c.t==="as"){c.S.setItem("as",JSON.stringify({a:n.access_token,r:n.refresh_token||c.r,e:exp*1000}))}
+    else{var cur=JSON.parse(c.S.getItem(c.k)||"{}");var m=Object.assign({},cur,n);m.expires_at=exp;c.S.setItem(c.k,JSON.stringify(m))}}catch(e){}}
+   function renew(c){if(!c.r)return Promise.resolve(false);
+    return fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:c.r})}).then(function(r){return r.ok?r.json():null}).then(function(n){
+     if(!n||!n.access_token)return false;save(c,n);return ask(n.access_token)}).catch(function(){return false})}
+   function one(c){var fresh=c.a&&(!c.e||c.e-60000>Date.now());return (fresh?ask(c.a).then(function(ok){return ok||renew(c)}):renew(c))}
+   var p=Promise.resolve(false);cands.forEach(function(c){p=p.then(function(ok){return ok||one(c)})});
+   p.then(function(ok){if(ok)go()})
   }catch(e){}}
  orgCheck();
  fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j[0]&&j[0].server_now)off=Date.parse(j[0].server_now)-t0;tick()}).catch(function(){tick()})}
