@@ -83,9 +83,23 @@ function start(){
  var off=0,t0=Date.now(),opened=false,at=Date.parse(OPEN_AT);if(!isFinite(at))return;
  function go(){if(opened)return;opened=true;open_()}
  function tick(){if(opened)return;if(Date.now()+off>=at)go();else setTimeout(tick,Math.min(5000,Math.max(250,at-(Date.now()+off))))}
- /* ORGANIZERS EARLY OPEN: a signed-in organizer sees it now. The check is server-side: the organizers table only answers a real organizer session (anon/visitors get a permission error), so this cannot be faked from the URL. */
- try{var ref=(/\/\/([^.]+)\./.exec(SB)||[])[1],raw=ref&&localStorage.getItem("sb-"+ref+"-auth-token"),ss=raw&&JSON.parse(raw),tk=ss&&(ss.access_token||(ss.currentSession&&ss.currentSession.access_token));
-  if(tk)fetch(SB+"/rest/v1/organizers?select=email&limit=1",{headers:{apikey:KEY,Authorization:"Bearer "+tk}}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j.length)go()}).catch(function(){})}catch(e){}
+ /* ORGANIZERS EARLY OPEN: a signed-in organizer sees it now. Server-side check: the organizers table only answers a real organizer session (visitors get a permission error), so it cannot be faked from the URL. An expired login token is renewed the same way the site's own auth library does (new session is written back). */
+ function orgCheck(){
+  try{
+   var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0];if(!k)return;
+   var ss=JSON.parse(localStorage.getItem(k)||"null");if(!ss)return;
+   if(ss.currentSession)ss=ss.currentSession;
+   function ask(tk){return fetch(SB+"/rest/v1/organizers?select=email&limit=1",{headers:{apikey:KEY,Authorization:"Bearer "+tk}}).then(function(r){return r.json()}).then(function(j){return Array.isArray(j)&&j.length>0}).catch(function(){return false})}
+   function renew(){if(!ss.refresh_token)return Promise.resolve(false);
+    return fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:ss.refresh_token})}).then(function(r){return r.ok?r.json():null}).then(function(n){
+     if(!n||!n.access_token)return false;
+     try{var cur=JSON.parse(localStorage.getItem(k)||"{}");if(cur.refresh_token&&cur.refresh_token!==ss.refresh_token)return ask(cur.access_token);
+      var m=Object.assign({},cur,n);m.expires_at=n.expires_at||Math.floor(Date.now()/1000)+(n.expires_in||3600);localStorage.setItem(k,JSON.stringify(m))}catch(e){}
+     return ask(n.access_token)}).catch(function(){return false})}
+   var fresh=ss.access_token&&(!ss.expires_at||ss.expires_at*1000-60000>Date.now());
+   (fresh?ask(ss.access_token).then(function(ok){return ok||renew()}):renew()).then(function(ok){if(ok)go()})
+  }catch(e){}}
+ orgCheck();
  fetch(SB+"/rest/v1/rpc/round_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"}).then(function(r){return r.json()}).then(function(j){if(Array.isArray(j)&&j[0]&&j[0].server_now)off=Date.parse(j[0].server_now)-t0;tick()}).catch(function(){tick()})}
 start();
 })();
