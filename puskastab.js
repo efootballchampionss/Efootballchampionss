@@ -3,7 +3,7 @@
 if(window.__pkDone)return;window.__pkDone=1;
 var OPEN_AT="2026-12-03T00:00:00+02:00"; /* everyone sees the tab at this time; organizers earlier */
 try{if(/\/efc-test\//.test(location.pathname)){var q=/[?&]pkopen=([^&]+)/.exec(location.search);if(q)OPEN_AT=decodeURIComponent(q[1])}}catch(e){}
-var st={t:null,pub:null,mine:null,voted:null,cfg:null,msg:"",up:0,fm:0,org:false};
+var st={t:null,pub:null,mine:null,voted:[],cfg:null,msg:"",up:0,fm:0,org:false};
 function E(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tok(){try{var sv=localStorage.getItem("as")||sessionStorage.getItem("as");var ks=[localStorage,sessionStorage];for(var i=0;i<2;i++){var k=Object.keys(ks[i]).filter(function(x){return /^sb-.*-auth-token$/.test(x)})[0];if(k){var j=JSON.parse(ks[i].getItem(k)||"null");if(j&&j.currentSession)j=j.currentSession;if(j&&j.access_token&&(!j.expires_at||j.expires_at*1000>Date.now()))return j.access_token}}}catch(e){}return ""}
 function uid(t){try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub}catch(e){return ""}}
@@ -17,10 +17,10 @@ async function load(){
   st.t=tr[0];st.cfg=((st.t.config||{}).thebest)||{};
   var pub=await fetch(SB+"/rest/v1/puskas_public?select=id,video_path&tournament_id=eq."+st.t.id+"&order=id",{headers:H()}).then(function(r){return r.json()});
   st.pub=Array.isArray(pub)?pub:[];
-  st.mine=[];st.voted=0;var t=tok();
+  st.mine=[];st.voted=[];var t=tok();
   if(t&&!st.org){var u=uid(t);
    var m=await fetch(SB+"/rest/v1/puskas_goals?select=id&user_id=eq."+u+"&tournament_id=eq."+st.t.id,{headers:H(t)}).then(function(r){return r.json()});st.mine=Array.isArray(m)?m.map(function(z){return z.id}):[];
-   var v=await fetch(SB+"/rest/v1/puskas_goal_votes?select=goal_id&user_id=eq."+u+"&tournament_id=eq."+st.t.id,{headers:H(t)}).then(function(r){return r.json()});st.voted=Array.isArray(v)&&v.length?v[0].goal_id:0}
+   var v=await fetch(SB+"/rest/v1/puskas_goal_votes?select=goal_id&user_id=eq."+u+"&tournament_id=eq."+st.t.id,{headers:H(t)}).then(function(r){return r.json()});st.voted=Array.isArray(v)?v.map(function(z){return z.goal_id}):[]}
  }catch(e){st.pub=st.pub||[];st.mine=st.mine||[]}
  paint()}
 function css(){if(document.getElementById("pkCss"))return;var s=document.createElement("style");s.id="pkCss";s.textContent=
@@ -51,11 +51,11 @@ function view(){
  /* vote */
  var l=(st.pub||[]).map(function(n,i){var own=st.mine&&st.mine.indexOf(n.id)>=0,btn="";
   if(own)btn='<span class="pkt">هدفك</span>';
-  else if(st.voted===n.id)btn='<span class="pkt">✅ صوتك</span>';
-  else if(voteOpen()&&!revealed()&&!st.org&&!st.voted){btn=isAcc()?'<button class="pkb" onclick="PKT.vote('+n.id+')">صوّت للهدف</button>':'<button class="pkb s" onclick="PKT.login()">سجّل دخولك عشان تصوّت</button>'}
+  else if(st.voted.indexOf(n.id)>=0)btn='<span class="pkt">✅ صوتك</span>';
+  else if(voteOpen()&&!revealed()&&!st.org&&st.voted.length<3){btn=isAcc()?'<button class="pkb" onclick="PKT.vote('+n.id+')">صوّت للهدف</button>':'<button class="pkb s" onclick="PKT.login()">سجّل دخولك عشان تصوّت</button>'}
   return '<div class="pkn"><b>هدف رقم '+(i+1)+'</b><video src="'+E(vurl(n.video_path))+'#t=0.1" controls playsinline preload="metadata"></video>'+btn+'</div>'}).join("");
  var vs=voteOpen()?'<span class="pkt">التصويت مفتوح</span>':'<span class="pkt">التصويت لسه مفتحش</span>';
- h+='<div class="pkc"><h3>2) صوّت لأحلى هدف '+vs+'</h3><p class="pkp" style="margin-bottom:8px">لأي حساب مسجل صوت واحد. مينفعش تصوّت لهدفك.</p>'+(l||'<p class="pkn">لسه مفيش أهداف مرفوعة.</p>')+'</div>';
+ h+='<div class="pkc"><h3>2) صوّت لأحلى هدف '+vs+(voteOpen()&&isAcc()?'<span class="pkt">فاضلك '+(3-st.voted.length)+' من 3 أصوات</span>':'')+'</h3><p class="pkp" style="margin-bottom:8px">لأي حساب مسجل 3 أصوات، صوت واحد لكل هدف. مينفعش تصوّت لهدفك.</p>'+(l||'<p class="pkn">لسه مفيش أهداف مرفوعة.</p>')+'</div>';
  return '<div id="pkV">'+h+'</div>'}
 function paint(){if(location.hash!=="#puskas")return;var a=document.getElementById("app");if(!a)return;css();var v=document.getElementById("pkV");var html=view();if(v&&v.dataset.h===html)return;
  var d=document.createElement("div");d.innerHTML=html;var n=d.firstChild;n.dataset.h=html;a.innerHTML="";a.appendChild(n);window.scrollTo(0,0)}
@@ -63,7 +63,7 @@ function homeCard(){var h=location.hash;if(h&&h!=="#home"&&h!=="#")return;var a=
  var c=document.createElement("a");c.id="pkHome";c.href="#puskas";c.innerHTML='<i>⚽</i><div><b>جايزة بوشكاش</b><span>ارفع هدفك وصوّت لأحلى هدف</span></div><em>جديد</em>';a.insertBefore(c,a.firstChild)}
 function tick(){if(location.hash==="#puskas"){if(!document.getElementById("pkV"))paint()}else homeCard()}
 window.PKT={fm:function(v){st.fm=v;paint()},login:function(){try{openLogin("s")}catch(e){}},
- vote:async function(id){try{var t=tok();if(!t){PKT.login();return}var x=await fetch(SB+"/rest/v1/puskas_goal_votes",{method:"POST",headers:H(t),body:JSON.stringify({goal_id:id,tournament_id:st.t.id})});if(!x.ok)throw x.status;st.msg="✅ تم تسجيل صوتك"}catch(e){st.msg=e===409?"صوّتّ قبل كده. صوت واحد بس لكل حساب.":"مقدرناش نسجل الصوت. مينفعش تصوّت لهدفك."}await load()},
+ vote:async function(id){try{var t=tok();if(!t){PKT.login();return}var x=await fetch(SB+"/rest/v1/puskas_goal_votes",{method:"POST",headers:H(t),body:JSON.stringify({goal_id:id,tournament_id:st.t.id})});if(!x.ok){var eb="";try{eb=await x.text()}catch(_){ }throw (x.status+"|"+eb)}st.msg="✅ تم تسجيل صوتك. فاضلك "+(2-st.voted.length)+" من 3"}catch(e){var es=String(e);st.msg=(es.indexOf("409")===0||es.indexOf("23505")>=0)?"صوّت لنفس الهدف قبل كده.":es.indexOf("max_3_votes")>=0?"خلصت 3 أصواتك. مقدرش تصوّت لأهداف تانية.":"مقدرناش نسجل الصوت. مينفعش تصوّت لهدفك."}await load()},
  go:async function(){var v=function(i){return document.getElementById(i)};var f=v("pk_f").files[0],rd=+v("pk_r").value,op=v("pk_o").value.trim(),cp=v("pk_c").value;
   if(!f||!rd||!op){st.msg="كمّل كل الخانات واختار الفيديو.";paint();return}
   if(!/^video\/(mp4|webm|quicktime)$/.test(f.type)){st.msg="لازم فيديو (mp4 أو webm أو mov). أي ملف تاني مرفوض.";paint();return}
