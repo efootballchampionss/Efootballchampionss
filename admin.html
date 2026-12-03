@@ -43,6 +43,7 @@
   #app[data-cur="cmp"]>[data-sec]:not([data-sec~="cmp"]){display:none}
   #app[data-cur="tools"]>[data-sec]:not([data-sec~="tools"]){display:none}
   #app[data-cur="inbox"]>[data-sec]:not([data-sec~="inbox"]){display:none}
+  #app[data-cur="puskas"]>[data-sec]:not([data-sec~="puskas"]){display:none}
   #app>[data-sec]{animation:secin .25s both}
   @keyframes secin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   #anav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#031636f2;backdrop-filter:blur(8px);border-top:1px solid #ffffff22;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -323,6 +324,12 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <p class="note">إنشاء المباريات بيمسح مباريات المجموعة الحالية. الزرار ده والحذف بيحملوا نسخة احتياطية لوحدهم قبل ما ينفذوا.</p>
     <div id="playersList"></div>
   </details>
+  <div class="card" id="pkCard" data-sec="puskas">
+    <h2>🎬 أهداف بوشكاش</h2>
+    <p class="note">كل الأهداف المرفوعة مع اسم اللاعب ورقمه وعدد الأصوات. إخفاء بيشيل الهدف من التصويت من غير مسح، وحذف بيشيله نهائيا من القاعدة مع أصواته (ملف الفيديو نفسه بيفضل في التخزين).</p>
+    <div id="pkList"></div>
+    <button class="gray" id="pkRef" style="margin-top:8px">تحديث القائمة</button>
+  </div>
   <nav id="anav" aria-label="أقسام لوحة المنظمين">
     <button data-go="res"><b>⚽</b>النتائج<i id="bg_res"></i></button>
     <button data-go="stand"><b>📊</b>الترتيب</button>
@@ -330,6 +337,7 @@ table.st td.gp,table.st td.gn{direction:ltr}table.st .pt{font-weight:800;font-si
     <button data-go="reg"><b>📝</b>التسجيل<i id="bg_reg"></i></button>
     <button data-go="cmp"><b>⚠️</b>الشكاوى<i id="bg_cmp"></i></button>
     <button data-go="inbox"><b>📥</b>الوارد<i id="bg_inbox"></i></button>
+    <button data-go="puskas"><b>🎬</b>بوشكاش</button>
     <button data-go="tools"><b>🛠</b>أدوات</button>
   </nav>
 </div>
@@ -1470,6 +1478,47 @@ if(g("prCard"))init();
   else boot();
 })();
 
+</script>
+<script>
+/* لوحة بوشكاش: مراجعة الأهداف المرفوعة (إضافة فقط) */
+(function(){
+'use strict';
+var SU="https://vivlrocmcjbjakbdoubs.supabase.co";
+function g(i){return document.getElementById(i)}
+function mk(t,p,kids){var e=document.createElement(t);Object.assign(e,p||{});(kids||[]).forEach(function(k){e.append(k)});return e}
+function msg(t){try{say(t)}catch(e){alert(t)}}
+function vurl(p){return SU+"/storage/v1/object/public/puskas/"+String(p||"").split("/").map(encodeURIComponent).join("/")}
+async function load(){
+ var box=g("pkList"); if(!box)return;
+ box.textContent="جاري التحميل...";
+ var r=await sb.rpc("puskas_goal_admin");
+ if(r.error){box.textContent="مفيش صلاحية أو حصل خطأ: "+r.error.message;return}
+ var rows=(r.data||[]).filter(function(x){try{var t=(typeof curT==="function"&&curT())?curT().id:null;return t==null||x.tournament_id===t}catch(e){return true}});
+ box.innerHTML="";
+ if(!rows.length){box.append(mk("p",{className:"note",textContent:"لسه مفيش أهداف مرفوعة."}));return}
+ rows.forEach(function(x){
+  var c=mk("div",{className:"card"});
+  var title=mk("div",{style:"font-weight:800;color:var(--g)",textContent:"هدف #"+x.id+" · "+(x.player||"لاعب غير معروف")+" · "+x.votes+" صوت "});
+  title.append(mk("span",{className:"bd "+(x.status==="approved"?"ok":"dis"),textContent:x.status==="approved"?"ظاهر":"مخفي"}));
+  c.append(title);
+  c.append(mk("div",{className:"note",textContent:"📞 "+(x.phone||"-")+" · الجولة "+(x.round!=null?x.round:"-")+" ضد "+(x.opponent||"-")+" · "+(x.comp==="cup"?"كأس":"دوري")+" · "+new Date(x.created_at).toLocaleString("ar-EG")}));
+  c.append(mk("video",{src:vurl(x.video_path)+"#t=0.1",controls:true,playsInline:true,preload:"metadata",style:"width:100%;border-radius:12px;background:#000;margin:8px 0"}));
+  var row=mk("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"});
+  var h=mk("button",{className:"gray",textContent:x.status==="approved"?"إخفاء":"إظهار"});
+  h.onclick=async function(){var ns=x.status==="approved"?"hidden":"approved";var q=await sb.from("puskas_goals").update({status:ns}).eq("id",x.id);if(q.error)return msg("حصل خطأ: "+q.error.message);msg(ns==="hidden"?"اتخفى الهدف":"اتظهر الهدف");load()};
+  var d=mk("button",{className:"red",textContent:"حذف نهائي"});
+  d.onclick=async function(){if(!confirm("حذف هدف #"+x.id+" ("+(x.player||"")+") نهائيا؟ كل أصواته هتتمسح."))return;var q=await sb.from("puskas_goals").delete().eq("id",x.id);if(q.error)return msg("حصل خطأ: "+q.error.message);msg("اتحذف الهدف");load()};
+  row.append(h,d);
+  c.append(row);
+  box.append(c);
+ });
+}
+if(g("pkCard")){
+ g("pkRef").onclick=load;
+ document.querySelectorAll("#anav button").forEach(function(b){b.addEventListener("click",function(){if(b.dataset.go==="puskas")load()})});
+ var n=0,t=setInterval(async function(){n++;try{var s=await sb.auth.getSession();if(s&&s.data&&s.data.session){clearInterval(t);load()}}catch(e){}if(n>200)clearInterval(t)},1500);
+}
+})();
 </script>
 <script src="system-presets.js?v=2"></script><script src="orgshots.js?v=1" defer></script></body>
   </html>
