@@ -184,23 +184,87 @@
   var CHAMPS = { 1: ['manga_scrept', 24], 2: ['HS__hassan', 27], 3: ['زيزو المايسترو', 24], 4: ['Yousef Ahmed', 22], 5: ['DR_KADER', 25], 6: ['مولودية البيض', 22] };
   function showChamps() {
     var h = location.hash; if (h && h !== '#' && h !== '#home' && h !== '#/') return;
-    var main = document.querySelector('main'); if (!main || main.querySelector('.fxp-champs')) return;
-    var lead = [].filter.call(main.querySelectorAll('.card'), function (c) { var x = c.querySelector('h2,h3'); return x && x.textContent.indexOf('متصدرين كل دوري') >= 0; })[0];
-    if (!lead) return;
-    if (!document.getElementById('fxpchcss')) { var st = document.createElement('style'); st.id = 'fxpchcss'; st.textContent =
+    var main = document.querySelector('main'); if (!main) return;
+    var have = main.querySelector('.fxp-champs');
+    if (have) { if (main.firstElementChild !== have && have.parentNode === main) main.insertBefore(have, main.firstElementChild); return; }
+    if (!main.querySelector('.card')) return;
+    if (!document.getElementById('fxpchcss2')) { var st = document.createElement('style'); st.id = 'fxpchcss2'; st.textContent =
       '.fxp-champs{border:2px solid #f0c24a;background:linear-gradient(180deg,rgba(240,194,74,.16),rgba(240,194,74,.04))}' +
       '.fxp-champs h2{margin:0 0 2px;text-align:center;color:#f0c24a;font-size:1.15rem}' +
       '.fxp-champs .fxp-sub{text-align:center;font-size:.85rem;opacity:.85;margin:0 0 10px}' +
-      '.fxp-cr{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid rgba(255,255,255,.08)}' +
-      '.fxp-cr i{width:6px;align-self:stretch;border-radius:3px}.fxp-cr b{flex:1;font-weight:800}.fxp-cr small{opacity:.8;min-width:92px}' +
-      '.fxp-cr span{font-weight:800;color:#f0c24a;white-space:nowrap}'; document.head.appendChild(st); }
+      '.fxp-cr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid rgba(255,255,255,.08)}' +
+      '.fxp-cr i{width:6px;align-self:stretch;border-radius:3px;flex:none}' +
+      '.fxp-cr div{flex:1;min-width:0}.fxp-cr small{display:block;opacity:.8;font-size:.76rem;line-height:1.2}' +
+      '.fxp-cr b{display:block;font-weight:800;font-size:.98rem;line-height:1.3;word-break:break-word}' +
+      '.fxp-cr span{flex:none;text-align:center;font-weight:800;font-size:1.15rem;line-height:1;color:#f0c24a}.fxp-cr span u{display:block;text-decoration:none;font-size:.62rem;opacity:.85;margin-top:2px}'; document.head.appendChild(st); }
     var d = document.createElement('div'); d.className = 'card fxp-champs';
-    var rows = LG.map(function (l) { var c = CHAMPS[l.id]; return '<div class="fxp-cr"><i style="background:' + l.ac + '"></i><small>' + esc(l.ar) + '</small><b>🏆 ' + esc(c[0]) + '</b><span>' + c[1] + ' نقطة</span></div>'; }).join('');
+    var rows = LG.map(function (l) { var c = CHAMPS[l.id]; return '<div class="fxp-cr"><i style="background:' + l.ac + '"></i><div><small>' + esc(l.ar) + '</small><b>🏆 ' + esc(c[0]) + '</b></div><span>' + c[1] + '<u>نقطة</u></span></div>'; }).join('');
     d.innerHTML = '<h2>🏁 انتهت الدوريات · موسم 47</h2><p class="fxp-sub">مبروك لأبطال الدوريات الستة</p>' + rows;
-    lead.parentNode.insertBefore(d, lead);
+    main.insertBefore(d, main.firstElementChild);
+  }
+
+  /* Season 47 is over: the league standings page shows a locked message. Nothing is deleted, the blocks are only hidden by CSS.
+     Set LOCK_STANDINGS = false (or revert this commit) to bring the page back. */
+  var LOCK_STANDINGS = true;
+  function lockStandings() {
+    var main = document.querySelector('main'); if (!main) return;
+    var on = LOCK_STANDINGS && location.hash.indexOf('#standings') === 0;
+    if (!document.getElementById('fxplockcss')) { var st = document.createElement('style'); st.id = 'fxplockcss'; st.textContent =
+      'main.fxp-locked>*:not(.fxp-lock){display:none!important}main.fxp-locked .card.shx-hide.fxp-show{display:none!important}' +
+      '.fxp-lock{text-align:center;padding:34px 18px;border:2px solid #f0c24a;pointer-events:none;user-select:none}' +
+      '.fxp-lock .fxp-li{font-size:2.4rem;margin-bottom:6px}.fxp-lock h2{margin:0;color:#f0c24a;font-size:1.3rem}'; document.head.appendChild(st); }
+    var box = main.querySelector('.fxp-lock');
+    if (!on) { main.classList.remove('fxp-locked'); if (box) box.remove(); return; }
+    main.classList.add('fxp-locked');
+    if (!box) { box = document.createElement('div'); box.className = 'card fxp-lock'; box.innerHTML = '<div class="fxp-li">🔒</div><h2>تم انتهاء جميع الدوريات</h2>'; main.insertBefore(box, main.firstChild); }
+  }
+
+  /* Champions wall: app.js builds its title counts from a hardcoded list (const CH inside app.js), so the season 47
+     league winners are not on the wall. This adds one title per champ_* badge award from badge_awards and re-ranks
+     the rows. Nothing in app.js or the database is changed; the rows are re-built from that list on every page load. */
+  var WALL_ALIAS = { 'زيزو المايسترو': 'zezo almaistro' }; /* the wall's older spelling of player 21 */
+  function wnrm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s_.\-\u0640\u00b7]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  }
+  function showWall() {
+    if (location.hash.indexOf('#wall') !== 0) return;
+    var chw = document.querySelector('main .chw'); if (!chw) return;
+    if (chw.getAttribute('data-fxpw') === '1') return;
+    chw.setAttribute('data-fxpw', '1');
+    var rows = [].slice.call(chw.querySelectorAll('.chr'));
+    if (!rows.length) { chw.removeAttribute('data-fxpw'); return; }
+    function cnt(r) { var m = /(\d+)/.exec((r.querySelector('.chc') || {}).textContent || ''); return m ? +m[1] : 0; }
+    rows.forEach(function (r) { r._fxpw = cnt(r); });
+    Promise.all([get('/rest/v1/badge_awards?select=badge_key,player_id,player_name&limit=200'), load()]).then(function (res) {
+      var awards = Array.isArray(res[0]) ? res[0] : [], names = (res[1] || {}).names || {};
+      var byKey = {};
+      rows.forEach(function (r) { byKey[wnrm((r.querySelector('.chn') || {}).textContent)] = r; });
+      var tpl = rows[rows.length - 1];
+      awards.forEach(function (a) {
+        if (String(a.badge_key || '').indexOf('champ_') !== 0) return;
+        var nm = names[a.player_id] || a.player_name || '';
+        var r = byKey[wnrm(WALL_ALIAS[nm] || nm)];
+        if (r) { r._fxpw += 1; }
+        else {
+          r = tpl.cloneNode(true);
+          r.querySelector('.chn').textContent = nm;
+          r._fxpw = 1; byKey[wnrm(nm)] = r;
+          chw.insertBefore(r, tpl);
+          rows.push(r);
+        }
+      });
+      rows.forEach(function (r) { var c = r.querySelector('.chc'); if (c) c.textContent = '🏆 ' + r._fxpw; });
+      rows.sort(function (a, b) { return b._fxpw - a._fxpw; });
+      var mark = document.createComment('fxpw');
+      chw.insertBefore(mark, chw.querySelector('.chr'));
+      rows.forEach(function (r) { chw.insertBefore(r, mark); });
+      chw.removeChild(mark);
+      rows.forEach(function (r, i) { var k = r.querySelector('.chk'); if (k) k.textContent = String(i + 1); r.style.animationDelay = (i * 18) + 'ms'; });
+    }).catch(function () { chw.removeAttribute('data-fxpw'); });
   }
   var t = null;
-  function kick() { fixPlace(); showCombined(); showChamps(); clearTimeout(t); t = setTimeout(enhance, 300); }
+  function kick() { fixPlace(); showCombined(); showChamps(); lockStandings(); showWall(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
   function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
   arm(); kick();
