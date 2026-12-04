@@ -1,0 +1,4 @@
+/* Site fonts: Cairo for normal text, Alexandria for headings. Additive: remove the <link> line from a page to roll it back. */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+html,body{font-family:Cairo,Tahoma,Arial,sans-serif}
+h1,h2,h3,h4,h5,h6,.hnm,.hn,.card>h2,.card>h3{font-family:Alexandria,Tahoma,Arial,sans-serif}
