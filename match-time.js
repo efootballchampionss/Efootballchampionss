@@ -47,11 +47,12 @@
     '.mt-ok{width:100%;background:#f0c24a;color:#071733;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}',
     '.mt-ok:disabled{opacity:.4}',
     '.mt-x{position:absolute;inset-inline-start:14px;top:12px;background:none;border:0;color:#b9cdee;font-size:1.2rem;cursor:pointer}',
+    '.mt-pp{border-color:#e07a5f}.mt-pp.on{background:#e07a5f;border-color:#e07a5f;color:#fff}',
     '.mt-when{margin:2px 0 10px;font-weight:800;color:#f0c24a;min-height:1.2em}'
   ].join('');
   document.head.appendChild(css);
 
-  var st = { day: null, time: null };
+  var st = { day: null, time: null, pp: false };
   function chips(list, cur, fn) {
     var row = document.createElement('div'); row.className = 'mt-row';
     list.forEach(function (it) {
@@ -61,9 +62,10 @@
     });
     return row;
   }
+  function tkey2(k) { var a = k.split('-'); return a[0] + '-' + (+a[1] < 10 ? '0' : '') + (+a[1]) + '-' + (+a[2] < 10 ? '0' : '') + (+a[2]); }
   function openSheet(match, onDone) {
     var old = document.querySelector('.mt-sh'); if (old) old.remove();
-    st.day = null; st.time = null;
+    st.day = null; st.time = null; st.pp = false;
     var sh = document.createElement('div'); sh.className = 'mt-sh';
     var c = document.createElement('div'); c.className = 'mt-card'; c.style.position = 'relative';
     var x = document.createElement('button'); x.className = 'mt-x'; x.textContent = '✕'; x.onclick = function () { sh.remove(); }; c.appendChild(x);
@@ -79,10 +81,13 @@
       t = new Date(t.getTime() + 3600000);
     }
     var today = cairoParts(new Date()), tkey = today.year + '-' + today.month + '-' + today.day;
-    days = days.slice(0, 3);
+    days = days.filter(function (d) { return d.y + '-' + (d.m < 10 ? '0' : '') + d.m + '-' + (d.d < 10 ? '0' : '') + d.d === tkey2(tkey); }).slice(0, 1);
+    if (!days.length) days = [];
     var when = document.createElement('div'); when.className = 'mt-when';
     var ok = document.createElement('button'); ok.className = 'mt-ok'; ok.disabled = true; ok.textContent = 'تمام، ابعت الميعاد';
     function refresh() {
+      if (st.pp) { when.textContent = 'تأجيل لبكرة: نفس مواعيد الجولة (من ١٠ لـ ١٠). الطلب بيتبعت للمنظم يوافق أو لا.'; ok.textContent = 'ابعت طلب التأجيل'; ok.disabled = false; return; }
+      ok.textContent = 'تمام، ابعت الميعاد';
       when.textContent = (st.day && st.time) ? fmtAr(cairoISO(st.day.y, st.day.m, st.day.d, st.time.h, st.time.mi)) : '';
       ok.disabled = !(st.day && st.time);
     }
@@ -90,15 +95,31 @@
       var k = d.y + '-' + (d.m < 10 ? '0' : '') + d.m + '-' + (d.d < 10 ? '0' : '') + d.d;
       var lbl = (k === tkey ? 'النهارده' : (i === 1 ? 'بكرة' : 'بعد بكرة')) + ' ' + d.d + '/' + d.m;
       return { v: d, t: lbl };
-    }), null, function (v) { st.day = v; refresh(); }));
+    }), days[0] || null, function (v) { st.day = v; st.pp = false; refresh(); }));
+    if (days[0]) st.day = days[0];
     var times = [{ h: 17, mi: 0 }, { h: 18, mi: 0 }, { h: 19, mi: 0 }, { h: 20, mi: 0 }, { h: 21, mi: 0 }, { h: 21, mi: 30 }];
-    c.appendChild(chips(times.map(function (x) {
+    var nowMs = Date.now();
+    times = times.filter(function (x) { return !days[0] || Date.parse(cairoISO(days[0].y, days[0].m, days[0].d, x.h, x.mi)) > nowMs; });
+    var trow = chips(times.map(function (x) {
       var hr = x.h > 12 ? x.h - 12 : x.h, ap = x.h >= 12 ? 'م' : 'ص';
       return { v: x, t: hr + (x.mi ? ':٣٠' : '') + ' ' + ap };
-    }), null, function (v) { st.time = v; refresh(); }));
+    }), null, function (v) { st.time = v; st.pp = false; ppb.classList.remove('on'); refresh(); });
+    var ppb = document.createElement('button'); ppb.type = 'button'; ppb.className = 'mt-chip mt-pp'; ppb.textContent = '⏸ تأجيل';
+    ppb.onclick = function () { st.pp = true; st.time = null; trow.querySelectorAll('.mt-chip').forEach(function (x) { x.classList.remove('on'); }); ppb.classList.add('on'); refresh(); };
+    trow.appendChild(ppb);
+    c.appendChild(trow);
     c.appendChild(when);
     ok.onclick = function () {
       ok.disabled = true; ok.textContent = 'بيبعت...';
+      if (st.pp) {
+        rpc('request_match_postpone', { p_match_id: match.id }).then(function (res) {
+          if (res === '__missing__') { ok.textContent = 'الخاصية لسه بتتفعّل، جرّب بعدين'; return; }
+          if (res === 'ok') { sh.remove(); alert('اتبعت طلب التأجيل للمنظم. هيوصلك إشعار بالقرار.'); return; }
+          var M = { dup: 'طلب التأجيل متبعت قبل كده وبيستنى المنظم', already: 'الماتش ده اتأجل قبل كده', badtime: 'التأجيل متاح بس جوه وقت الجولة وقبل تسجيل النتيجة', notyours: 'الماتش ده مش بتاعك' };
+          ok.textContent = M[res] || 'حصل خطأ، جرّب تاني'; ok.disabled = false;
+        }).catch(function () { ok.textContent = 'حصل خطأ، جرّب تاني'; ok.disabled = false; });
+        return;
+      }
       var iso = cairoISO(st.day.y, st.day.m, st.day.d, st.time.h, st.time.mi);
       rpc('propose_match_time', { p_match_id: match.id, p_starts_at: iso }).then(function (res) {
         if (res === '__missing__') { ok.textContent = 'الخاصية لسه بتتفعّل، جرّب بعدين'; return; }
