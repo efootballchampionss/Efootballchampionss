@@ -179,8 +179,28 @@
       if ((c.textContent || '').trim().indexOf('الهدافين (كل البطولة)') === 0) c.classList.add('fxp-show');
     });
   }
+
+  /* Season 47 league end announcement card on the home page (static, final winners verified from the DB Dec 4 23:13) */
+  var CHAMPS = { 1: ['manga_scrept', 24], 2: ['HS__hassan', 27], 3: ['زيزو المايسترو', 24], 4: ['Yousef Ahmed', 22], 5: ['DR_KADER', 25], 6: ['مولودية البيض', 22] };
+  function showChamps() {
+    var h = location.hash; if (h && h !== '#' && h !== '#home' && h !== '#/') return;
+    var main = document.querySelector('main'); if (!main || main.querySelector('.fxp-champs')) return;
+    var lead = [].filter.call(main.querySelectorAll('.card'), function (c) { var x = c.querySelector('h2,h3'); return x && x.textContent.indexOf('متصدرين كل دوري') >= 0; })[0];
+    if (!lead) return;
+    if (!document.getElementById('fxpchcss')) { var st = document.createElement('style'); st.id = 'fxpchcss'; st.textContent =
+      '.fxp-champs{border:2px solid #f0c24a;background:linear-gradient(180deg,rgba(240,194,74,.16),rgba(240,194,74,.04))}' +
+      '.fxp-champs h2{margin:0 0 2px;text-align:center;color:#f0c24a;font-size:1.15rem}' +
+      '.fxp-champs .fxp-sub{text-align:center;font-size:.85rem;opacity:.85;margin:0 0 10px}' +
+      '.fxp-cr{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid rgba(255,255,255,.08)}' +
+      '.fxp-cr i{width:6px;align-self:stretch;border-radius:3px}.fxp-cr b{flex:1;font-weight:800}.fxp-cr small{opacity:.8;min-width:92px}' +
+      '.fxp-cr span{font-weight:800;color:#f0c24a;white-space:nowrap}'; document.head.appendChild(st); }
+    var d = document.createElement('div'); d.className = 'card fxp-champs';
+    var rows = LG.map(function (l) { var c = CHAMPS[l.id]; return '<div class="fxp-cr"><i style="background:' + l.ac + '"></i><small>' + esc(l.ar) + '</small><b>🏆 ' + esc(c[0]) + '</b><span>' + c[1] + ' نقطة</span></div>'; }).join('');
+    d.innerHTML = '<h2>🏁 انتهت الدوريات · موسم 47</h2><p class="fxp-sub">مبروك لأبطال الدوريات الستة</p>' + rows;
+    lead.parentNode.insertBefore(d, lead);
+  }
   var t = null;
-  function kick() { fixPlace(); showCombined(); clearTimeout(t); t = setTimeout(enhance, 300); }
+  function kick() { fixPlace(); showCombined(); showChamps(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
   function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
   arm(); kick();
