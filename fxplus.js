@@ -160,8 +160,18 @@
     document.body.appendChild(md);
   }
 
+  /* logged-in players get a "your place" card (.ux-st-card) between the tabs and the table card. That broke lgc.js (it expects the table card right after the tabs), so the whole league design was missing for them. Move that card below the table card. */
+  function fixPlace() {
+    if (location.hash.indexOf('#standings') !== 0) return;
+    var main = document.querySelector('main'); if (!main) return;
+    var st = main.querySelector('.ux-st-card'), tabs = main.querySelector('.tabs');
+    if (!st || !tabs || tabs.nextElementSibling !== st) return;
+    var anchor = st.nextElementSibling;
+    if (!anchor) return;
+    anchor.insertAdjacentElement('afterend', st);
+  }
   var t = null;
-  function kick() { clearTimeout(t); t = setTimeout(enhance, 300); }
+  function kick() { fixPlace(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
   function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
   arm(); kick();
