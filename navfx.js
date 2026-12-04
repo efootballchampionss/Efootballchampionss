@@ -1,6 +1,6 @@
 ;(function(){
 if(window.__nfx)return;window.__nfx=1;
-var A='#e9b93e';
+var A='#f7ce58';
 var IC={
 home:'<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10v9.5h13V10" fill="currentColor" fill-opacity=".14"/><path d="M10 19.5v-5.2a2 2 0 0 1 4 0v5.2"/><circle cx="12" cy="9.6" r="1.1" fill="'+A+'" stroke="none"/>',
 standings:'<rect x="3.2" y="12" width="5.2" height="8" rx="1.3" fill="currentColor" fill-opacity=".14"/><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3" fill="currentColor" fill-opacity=".26"/><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3" fill="currentColor" fill-opacity=".14"/><path d="m12 2.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="'+A+'" stroke="none"/>',
