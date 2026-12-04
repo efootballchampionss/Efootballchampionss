@@ -312,8 +312,8 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
     if (app.querySelector('.ux-demo-acc')) return;
     app.innerHTML = '';
     var hero = el('div', 'card pah ux-demo-acc');
-    var av = el('div', '', (PL.name || '?').charAt(0).toUpperCase()); av.style.cssText = 'width:84px;height:84px;border-radius:50%;border:3px solid #e9b93e;background:#0a2d63;color:#e9b93e;font-weight:800;font-size:2.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 8px';
-    hero.appendChild(av); var nm = el('h2', '', PL.name); nm.style.cssText = 'text-align:center;margin:0;color:#e9b93e'; hero.appendChild(nm);
+    var av = el('div', '', (PL.name || '?').charAt(0).toUpperCase()); av.style.cssText = 'width:84px;height:84px;border-radius:50%;border:3px solid #f7ce58;background:#16407f;color:#f7ce58;font-weight:800;font-size:2.2rem;display:flex;align-items:center;justify-content:center;margin:0 auto 8px';
+    hero.appendChild(av); var nm = el('h2', '', PL.name); nm.style.cssText = 'text-align:center;margin:0;color:#f7ce58'; hero.appendChild(nm);
     var sm = el('div', '', 'شكل تجريبي لحساب اللاعب (قراءة بس)'); sm.style.cssText = 'text-align:center;color:#b9cdee;font-size:.8rem;margin-top:4px'; hero.appendChild(sm);
     app.appendChild(hero);
     var after = accTop(app, hero, PL);
@@ -379,9 +379,9 @@ try{var __q=/[?&]nav=([a-d])/.exec(location.search);document.documentElement.set
   }
 
   function ribbon() {
-    var r = el('div', '', ''); r.style.cssText = 'background:#d9a93a;color:#041c47;text-align:center;font-weight:800;font-size:.82rem;padding:6px 10px;position:relative;z-index:50';
+    var r = el('div', '', ''); r.style.cssText = 'background:#f0c24a;color:#0b2e63;text-align:center;font-weight:800;font-size:.82rem;padding:6px 10px;position:relative;z-index:50';
     r.appendChild(document.createTextNode('👀 ده شكل تجريبي للموقع · '));
-    var a = el('a', '', 'ارجع للموقع الحالي'); a.href = 'index.html'; a.style.cssText = 'color:#041c47;text-decoration:underline'; r.appendChild(a);
+    var a = el('a', '', 'ارجع للموقع الحالي'); a.href = 'index.html'; a.style.cssText = 'color:#0b2e63;text-decoration:underline'; r.appendChild(a);
     document.body.insertBefore(r, document.body.firstChild);
   }
   function topBtn() {
