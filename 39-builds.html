@@ -1,0 +1,77 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطويرات اللاعبين · أبطال إيفوتبول</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#06183d;--gold:#e9b93e;--txt:#eaf1ff;--mut:#9fb6de;--card:rgba(255,255,255,.06);--line:rgba(233,185,62,.35)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#123f8c,#0a2450 45%,var(--navy) 100%);background-attachment:fixed;color:var(--txt);font-family:Cairo,Tahoma,Arial,sans-serif}
+h1,h2,h3,.h{font-family:Alexandria,Tahoma,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:16px 16px 30px}
+h1{font-size:24px;margin:8px 0 6px;color:#fff}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:13px;margin-bottom:8px}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:600 15px Cairo;outline:none}
+.search::placeholder{color:var(--mut)}
+.search:focus{border-color:var(--gold)}
+.tabs{direction:ltr;display:flex;gap:8px;margin:12px 0;overflow-x:auto}
+.tab{padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:700 14px Cairo;cursor:pointer;white-space:nowrap}
+.tab.on{background:linear-gradient(100deg,#fff3bd,#e9b93e 55%,#c28e22);color:#1a1200;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;text-align:center;transition:.15s}
+.c:hover{transform:translateY(-3px);border-color:var(--gold)}
+.pic{width:100%;aspect-ratio:240/340;border-radius:10px;display:block;background-color:rgba(255,255,255,.04);background-repeat:no-repeat}
+.c .n{font:700 13.5px Cairo;margin-top:6px;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .m{color:var(--mut);font-size:12px;margin-top:2px;direction:ltr}
+.pos{display:inline-block;background:rgba(255,255,255,.1);border-radius:6px;padding:0 6px;color:var(--gold);font-weight:700;margin-inline-start:4px}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.sheet{background:linear-gradient(180deg,#0b2a5e,#06183d);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:16px}
+.top{display:flex;gap:14px;align-items:center}
+.top .pic{width:96px;flex:0 0 96px}
+.b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.bh{display:flex;justify-content:space-between;align-items:center;font:700 15px Alexandria;gap:8px}
+.mgr{display:flex;gap:10px;align-items:center;direction:ltr}
+.mgr .mp{width:46px;height:46px;flex:0 0 46px;border-radius:8px;background-image:url(builds2-mg.webp);background-size:900% 300%;background-repeat:no-repeat;background-color:rgba(255,255,255,.06)}
+.mn{font:700 15px Alexandria}.mgr small{display:block;color:var(--mut);font:400 11px Cairo}.vote{color:var(--gold);font:700 13px Cairo}
+.st{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.st div{background:rgba(255,255,255,.07);border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;color:var(--mut)}
+.st b{display:block;color:#fff;font-size:17px;font-family:Alexandria}
+.sk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sk span{background:rgba(255,255,255,.1);border-radius:8px;padding:3px 9px;font-size:12px;direction:ltr}
+.x{float:left;background:none;border:0;color:var(--mut);font-size:26px;cursor:pointer}
+.none{color:var(--mut);text-align:center;padding:30px}
+.cnt{color:var(--mut);font-size:12px;margin:10px 0 0}
+
+.cw{position:relative;width:100%;line-height:0}
+.cw .pic{width:100%}
+.cw .rt{position:absolute;top:4.5%;left:6%;text-align:center;direction:ltr;font-family:Alexandria,sans-serif;line-height:1;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+.cw .rt b{display:block;font-size:min(7vw,28px);font-weight:800}
+.cw .rt i{display:block;font-style:normal;font-size:min(3.2vw,12px);font-weight:700;color:#f5d36a;margin-top:2px}
+.cw .nm{position:absolute;left:4%;right:4%;bottom:17%;text-align:center;direction:ltr;font:800 min(3.7vw,15px)/1.15 Alexandria,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;padding:14px 0 3px;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .cw{width:96px;flex:0 0 96px}
+.top .cw .rt b{font-size:19px}.top .cw .rt i{font-size:9px}.top .cw .nm{font-size:8px;padding-top:8px}
+</style></head><body><div class="wrap">
+<a class="back" href="index.html">← رجوع للموقع</a>
+<h1>تطويرات اللاعبين</h1>
+<p class="sub">كل لاعب وتطويراته الجاهزة، وإحصائيات كل تطوير والمدرب اللي بيستخدمه.</p>
+<input id="q" class="search" placeholder="ابحث عن لاعب بالاسم...">
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="g"></div><div class="none" id="e" hidden>مفيش لاعب بالاسم ده</div>
+<p class="cnt" id="cnt"></p></div>
+<div class="modal" id="m"><div class="sheet" id="s"></div></div>
+<script src="builds-data2.js?v=1"></script><script>
+const POS={GK:'GK',CB:'DEF',LB:'DEF',RB:'DEF',DMF:'MID',CMF:'MID',LMF:'MID',RMF:'MID',AMF:'MID',LWF:'ATT',RWF:'ATT',SS:'ATT',CF:'ATT'};
+const IDX=['GK','CB','LB','RB','DMF','CMF','LMF','RMF','AMF','LWF','RWF','SS','CF'];
+const posX=c=>c/9*100, posY=r=>r/9*100, mgrX=i=>((i%9)/8*100), mgrY=i=>(Math.floor(i/9)/2*100);
+const mg=b=>{if(!b.mgr.length||!MGR[b.mgr[0][0]])return'<span class="mn" style="color:var(--mut)">بدون مدرب</span>';const t=MGR[b.mgr[0][0]];const o=b.mgr.slice(1).filter(m=>MGR[m[0]]).map(m=>MGR[m[0]].name).join('، ');return`<span class="mgr"><span class="mp" style="background-position:${mgrX(t.mi)}% ${mgrY(t.mi)}%"></span><span><span class="mn">${t.name}</span>${o?`<small>بدائل: ${o}</small>`:''}</span></span>`};
+let f='All';const D=window.BUILDS;
+tabs.innerHTML=['All','GK','DEF','MID','ATT'].map(t=>`<button class="tab ${t==f?'on':''}" data-t="${t}">${t}</button>`).join('');
+tabs.onclick=e=>{if(!e.target.dataset.t)return;f=e.target.dataset.t;[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.t==f));r()};
+q.oninput=r;
+function r(){const s=q.value.trim().toLowerCase();const L=D.filter(p=>(f=='All'||POS[p.pos]==f)&&p.name.toLowerCase().includes(s));
+g.innerHTML=L.map(p=>`<div class="c" data-i="${p.id}"><div class="cw"><div class="pic" style="background-image:url(${['8-row0.webp','9-row1.webp','10-row2.webp','11-row3.webp','12-row4.webp'][p.r>>1]});background-size:1000% 200%;background-position:${p.c/9*100}% ${(p.r%2)*100}%"></div><div class="rt"><b>${p.ovr}</b><i>${p.pos}</i></div><div class="nm">${p.name}</div></div><div class="m" style="text-align:center">${p.builds.length} تطويرات</div></div>`).join('');
+e.hidden=L.length>0;cnt.textContent=L.length===D.length?'كل اللاعبين ('+D.length+')':L.length+' لاعب من '+D.length;}
+g.onclick=e=>{const c=e.target.closest('.c');if(!c)return;const p=D.find(x=>x.id==c.dataset.i);
+s.innerHTML=`<button class="x" onclick="m.classList.remove('on')">×</button><div class="top"><div class="cw"><div class="pic" style="background-image:url(${['8-row0.webp','9-row1.webp','10-row2.webp','11-row3.webp','12-row4.webp'][p.r>>1]});background-size:1000% 200%;background-position:${p.c/9*100}% ${(p.r%2)*100}%"></div><div class="rt"><b>${p.ovr}</b><i>${p.pos}</i></div><div class="nm">${p.name}</div></div><div><h2 style="margin:0;direction:ltr">${p.name}</h2><div class="m" style="color:var(--mut)">${p.ovr} · ${p.pos}</div></div></div>`+(p.builds.length?p.builds.map(b=>`<div class="b"><div class="bh">${mg(b)}<span class="vote">▲ ${b.up||0}</span></div><div class="st"><div><b>${b.shooting}</b>Shooting</div><div><b>${b.passing}</b>Passing</div><div><b>${b.dribbling}</b>Dribbling</div><div><b>${b.dexterity}</b>Dexterity</div><div><b>${b.lower}</b>Lower Body</div><div><b>${b.aerial}</b>Aerial</div><div><b>${b.defending}</b>Defending</div><div><b>${IDX[b.position]}</b>Position</div></div>${b.skills.length?`<div class="sk">${b.skills.map(k=>`<span>${k}</span>`).join('')}</div>`:''}</div>`).join(''):'<div class="none">مفيش تطويرات لسه للاعب ده — قريبا</div>');
+m.classList.add('on')};m.onclick=e=>{if(e.target==m)m.classList.remove('on')};r();
+const U=new URLSearchParams(location.search);if(U.get('f')){f=U.get('f');[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.t==f))}if(U.get('q'))q.value=U.get('q');r();if(U.get('open')){const c=g.querySelector('.c');if(c)c.click();}
+</script></body></html>
