@@ -9,6 +9,3 @@ if(u.origin===location.origin||/fonts\.(googleapis|gstatic)\.com$/.test(u.hostna
 
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(z){d={title:"أبطال إيفوتبول",body:e.data?e.data.text():""}}e.waitUntil(self.registration.showNotification(d.title||"أبطال إيفوتبول",{body:d.body||"",icon:d.icon||ICON,badge:d.badge||BADGE,dir:"rtl",lang:"ar",data:{url:d.url||"./#notifs"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||"./#notifs";e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if("focus" in c){c.navigate(u).catch(()=>{});return c.focus()}}return clients.openWindow(u)}))});
-
-/* efc-v7 self-heal: بعد أي تحديث للسيرفس وركر، حدّث كل الصفحات المفتوحة تلقائياً عشان توصل آخر نسخة فوراً */
-self.addEventListener("activate",function(e){e.waitUntil(self.clients.matchAll({type:"window"}).then(function(list){return Promise.all(list.map(function(c){try{return c.navigate(c.url).catch(function(){})}catch(x){}}))}))});
