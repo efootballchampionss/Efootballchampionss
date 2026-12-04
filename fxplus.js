@@ -170,8 +170,17 @@
     if (!anchor) return;
     anchor.insertAdjacentElement('afterend', st);
   }
+  /* sharex.js hides the combined "all leagues" scorers card. Show only that one again. */
+  function showCombined() {
+    if (location.hash.indexOf('#standings') !== 0) return;
+    var main = document.querySelector('main'); if (!main) return;
+    if (!document.getElementById('fxpshow')) { var s = document.createElement('style'); s.id = 'fxpshow'; s.textContent = '.card.shx-hide.fxp-show{display:block!important}'; document.head.appendChild(s); }
+    [].forEach.call(main.querySelectorAll('.card.shx-hide'), function (c) {
+      if ((c.textContent || '').trim().indexOf('الهدافين (كل البطولة)') === 0) c.classList.add('fxp-show');
+    });
+  }
   var t = null;
-  function kick() { fixPlace(); clearTimeout(t); t = setTimeout(enhance, 300); }
+  function kick() { fixPlace(); showCombined(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
   function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
   arm(); kick();
