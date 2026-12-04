@@ -59,122 +59,111 @@
   function html() {
     return ''
       + '<div class="rgw-sc" data-sc="0">'
-      + '  <div class="rgw-hd"><div class="t">★ سجّل في موسم 48</div><div class="s">٣ خطوات بس وانت جوه البطولة.<br>مش محتاج غير اسمك ورقمك.</div></div>'
+      + '  <div class="rgw-hd"><div class="t">★ سجّل في موسم 48</div><div class="s">سجّل دخول بحسابك وأكّد تسجيلك في خطوتين.</div></div>'
       + '  <div class="rgw-bd">'
       + '    <div class="rgw-cnt" data-cnt hidden></div>'
-      + '    <button class="rgw-btn" data-go="1">ابدأ التسجيل ←</button>'
+      + '    <button class="rgw-btn" data-start>ابدأ التسجيل ←</button>'
       + '    <button class="rgw-btn gr" data-help>▶ إزاي أسجّل؟ (فيديو قصير)</button>'
       + '    <div class="rgw-link" data-login>عندك حساب من الموسم اللي فات؟ <b>سجّل دخول</b></div>'
       + '    <div class="rgw-note">لعبت معانا قبل كده؟ سجّل بنفس رقمك وهنلاقي حسابك ونربطه لوحدنا، من غير أي خطوات زيادة.</div>'
       + '  </div>'
       + '</div>'
       + '<div class="rgw-sc" data-sc="1" hidden>'
-      + '  ' + screenDots(1)
-      + '  <div class="rgw-bd">'
-      + '    <label>اسمك (الاسم اللي هيظهر في البطولة)</label>'
-      + '    <input type="text" data-f="name" placeholder="مثال: يوسف العربي">'
-      + '    <label>رقم الواتساب</label>'
-      + '    <input type="tel" dir="ltr" data-f="phone" placeholder="01XXXXXXXXX" style="text-align:left">'
-      + '    <div class="rgw-note">رقمك بيظهر لخصمك بس عشان تتفقوا على الماتش. بندخل بيه وبنبعتلك عليه تأكيد التسجيل.</div>'
-      + '    <div class="rgw-err" data-err></div>'
-      + '    <button class="rgw-btn" data-go="2">التالي ←</button>'
-      + '  </div>'
-      + '</div>'
-      + '<div class="rgw-sc" data-sc="2" hidden>'
-      + '  ' + screenDots(2)
-      + '  <div class="rgw-bd">'
-      + '    <label>اسم الفريق (ثابت طول الموسم)</label>'
-      + '    <input type="text" data-f="team" placeholder="مثال: الفيرماخت">'
-      + '    <label>صورة التشكيلة <span style="color:#5f7bb0;font-weight:400">(ممكن تضيفها بعدين)</span></label>'
-      + '    <div class="rgw-upl" data-upl>+ اضغط عشان ترفع صورة التشكيلة</div>'
-      + '    <input type="file" accept="image/*" data-file hidden>'
-      + '    <div class="rgw-rev">'
-      + '      <div class="r"><span class="k">الاسم</span><span data-r="name"></span></div>'
-      + '      <div class="r"><span class="k">الواتساب</span><span dir="ltr" data-r="phone"></span></div>'
-      + '      <div class="r"><span class="k">الفريق</span><span data-r="team"></span></div>'
-      + '    </div>'
-      + '    <div class="rgw-chk" data-terms><span class="box">✓</span><span>موافق على <b style="color:#e9b93e">الشروط والأحكام</b> (اسم فريقي وصورتي هيظهروا في الموقع، والمنظمين بيراجعوا كل تسجيل)</span></div>'
-      + '    <div class="rgw-err" data-err></div>'
-      + '    <button class="rgw-btn" data-done disabled>✓ أكّد التسجيل</button>'
-      + '    <button class="rgw-btn gr" data-go="1">← ارجع</button>'
-      + '  </div>'
+      + '  <div class="rgw-bd" data-acct><div class="rgw-note">...</div></div>'
       + '</div>'
       + '<div class="rgw-sc" data-sc="3" hidden>'
       + '  <div class="rgw-ok">'
       + '    <div class="ic">✓</div>'
       + '    <div class="t">اتسجلت في موسم 48</div>'
       + '    <div class="s">طلبك عند المنظمين دلوقتي.<br>أول ما يتأكد هيوصلك إشعار،<br>وهتلاقي دوريك وماتشاتك في الصفحة الرئيسية.</div>'
-      + '    <div class="rgw-note" style="text-align:right;margin-top:18px">حالة التسجيل: <b style="color:#e9b93e">قيد المراجعة</b> — تقدر ترجع للصفحة دي في أي وقت وتشوف حالتك.</div>'
-      + '    <div class="rgw-note" style="border-right-color:#b3540c">🧪 نسخة تجريبية: ده عرض للشكل الجديد بس — لم يتم حفظ أي بيانات.</div>'
       + '    <button class="rgw-btn" data-home>الصفحة الرئيسية ←</button>'
       + '  </div>'
       + '</div>'
 
   }
 
+
+  var MISS = { wa: 'رقم واتساب مربوط بحسابك', lineup: 'التشكيلة (بتتحفظ من «حسابي»)', link: 'ربط حسابك بلاعبك (زرار «ده أنا»)', name: 'اسم الحساب' };
+  var ERR = { auth: 'سجّل دخول الأول.', phone: 'الحساب ده مش حساب لاعب أو رقمه مسجل قبل كده.', net: 'النت فصل. جرّب تاني.', missing: 'في بيانات ناقصة.' };
+  var busy = false;
+  function tok() {
+    try { var sv = localStorage.getItem('as') || sessionStorage.getItem('as'); if (sv) { var sj = JSON.parse(sv); if (sj && sj.a) return sj.a; } } catch (e) {}
+    try {
+      var a = [localStorage, sessionStorage];
+      for (var i = 0; i < 2; i++) {
+        var ks = Object.keys(a[i]).filter(function (k) { return /^sb-.*-auth-token$/.test(k); });
+        if (ks.length) { var j = JSON.parse(a[i].getItem(ks[0]) || 'null'); if (j && j.access_token) return j.access_token; if (j && j.currentSession && j.currentSession.access_token) return j.currentSession.access_token; }
+      }
+    } catch (e) {}
+    return '';
+  }
+  function rpc(n) {
+    var tp = (typeof atok === 'function' && tok()) ? atok().then(function (x) { return x || tok(); }).catch(function () { return tok(); }) : Promise.resolve(tok());
+    return tp.then(function (t) {
+      if (!t) return { err: 'auth' };
+      return fetch(SUPA + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json(); }).catch(function () { return { err: 'net' }; });
+    });
+  }
+  function openLoginUI() {
+    if (typeof openLogin === 'function') { openLogin(); return; }
+    var l = [].slice.call(document.querySelectorAll('button')).filter(function (x) { return /حساب\s*جديد/.test(x.textContent) && !x.closest('#rgw'); })[0];
+    if (l) l.click();
+  }
+  function acct(root) { return root.querySelector('[data-acct]'); }
+  function renderAcct(root, r, msg) {
+    var box = acct(root), h;
+    if (!r) { h = '<div class="rgw-note">...</div>'; }
+    else if (r.err) { h = '<div class="rgw-err">' + esc(ERR[r.err] || 'حصل خطأ') + '</div><button class="rgw-btn gr" data-go="0">← رجوع</button>'; }
+    else if (r.joined) { show(root, 3); return; }
+    else if (r.missing && r.missing.length) {
+      h = '<label>الحساب: ' + esc(r.name || '') + '</label><div class="rgw-note" style="border-right-color:#c0392b">ناقص عشان تسجل:</div><ul style="margin:6px 18px;text-align:right;color:#ffb4a8">'
+        + r.missing.map(function (x) { return '<li>' + esc(MISS[x] || x) + '</li>'; }).join('')
+        + '</ul><div class="rgw-note">كمّلهم من «حسابي» وارجع هنا.</div><button class="rgw-btn gr" data-go="0">← رجوع</button>';
+    } else {
+      h = '<label>الحساب</label><div class="rgw-rev"><div class="r"><span class="k">الاسم</span><span>' + esc(r.name || '') + '</span></div></div>'
+        + '<div class="rgw-chk' + (st.terms ? ' on' : '') + '" data-terms><span class="box">✓</span><span>موافق على <b style="color:#e9b93e">الشروط والأحكام</b> (المنظمين بيراجعوا كل تسجيل)</span></div>'
+        + '<div class="rgw-err" data-err>' + esc(msg || '') + '</div><button class="rgw-btn" data-done' + (st.terms ? '' : ' disabled') + '>✓ أكّد التسجيل</button><button class="rgw-btn gr" data-go="0">← رجوع</button>';
+    }
+    box.innerHTML = h;
+  }
+  function begin(root) {
+    if (!tok()) { openLoginUI(); return; }
+    show(root, 1); renderAcct(root, null);
+    rpc('prereg_status').then(function (r) { st.status = r; renderAcct(root, r); });
+  }
+
   function show(root, n) {
     root.querySelectorAll('.rgw-sc').forEach(function (sc) { sc.hidden = sc.dataset.sc !== String(n); });
-    if (n === 2) {
-      root.querySelector('[data-r="name"]').textContent = st.name;
-      root.querySelector('[data-r="phone"]').textContent = st.phone;
-      root.querySelector('[data-r="team"]').textContent = st.team || '—';
-    }
   }
 
   function wire(root) {
     root.addEventListener('click', function (e) {
       var go = e.target.closest('[data-go]');
-      var err;
-      if (go) {
-        var n = Number(go.dataset.go);
-        if (n === 2) {
-          err = root.querySelector('[data-sc="1"] [data-err]');
-          var nm = root.querySelector('[data-f="name"]').value.trim();
-          var ph = root.querySelector('[data-f="phone"]').value.trim().replace(/[\s-]/g, '');
-          if (nm.length < 2) { err.textContent = 'اكتب اسمك الأول'; return; }
-          if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = 'رقم الواتساب لازم يكون 11 رقم ويبدأ بـ 01'; return; }
-          st.name = nm; st.phone = ph; err.textContent = '';
-        }
-        show(root, n); return;
-      }
-      if (e.target.closest('[data-login]')) {
-        var li = document.getElementById('li_b');
-        var lp = document.getElementById('lp_s');
-        if (lp) lp.hidden = true;
-        if (li) li.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-      var upl = e.target.closest('[data-upl]');
-      if (upl) { root.querySelector('[data-file]').click(); return; }
+      if (go) { show(root, Number(go.dataset.go)); return; }
+      if (e.target.closest('[data-start]')) { begin(root); return; }
+      if (e.target.closest('[data-login]')) { if (!tok()) openLoginUI(); else begin(root); return; }
       var chk = e.target.closest('[data-terms]');
       if (chk) {
         st.terms = !st.terms;
         chk.classList.toggle('on', st.terms);
-        root.querySelector('[data-done]').disabled = !st.terms;
+        var dn = root.querySelector('[data-done]'); if (dn) dn.disabled = !st.terms;
         return;
       }
-      if (e.target.closest('[data-done]')) {
-        err = root.querySelector('[data-sc="2"] [data-err]');
-        var tm = root.querySelector('[data-f="team"]').value.trim();
-        if (tm.length < 2) { err.textContent = 'اكتب اسم الفريق الأول'; return; }
-        st.team = tm;
-        show(root, 3); return;
+      var done = e.target.closest('[data-done]');
+      if (done) {
+        if (busy || !st.terms) return;
+        busy = true; done.disabled = true;
+        rpc('prereg_join').then(function (r) {
+          busy = false;
+          if (r && r.joined) { show(root, 3); loadCounter(root); return; }
+          if (r && r.err === 'missing') { begin(root); return; }
+          renderAcct(root, st.status, ERR[r && r.err] || 'حصل خطأ، جرّب تاني.');
+        });
+        return;
       }
       if (e.target.closest('[data-help]')) { helpModal().hidden = false; return; }
-      if (e.target.closest('[data-home]')) {
-        show(root, 0);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-    });
-    root.addEventListener('input', function (e) {
-      if (e.target.matches('[data-f="team"]')) root.querySelector('[data-r="team"]').textContent = e.target.value.trim() || '—';
-    });
-    root.addEventListener('change', function (e) {
-      if (e.target.matches('[data-file]') && e.target.files && e.target.files[0]) {
-        st.lineup = e.target.files[0].name;
-        root.querySelector('[data-upl]').textContent = '✓ ' + st.lineup;
-      }
+      if (e.target.closest('[data-home]')) { show(root, 0); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     });
   }
 
