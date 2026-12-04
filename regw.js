@@ -229,7 +229,7 @@
     return true;
   }
 
-  function ribbon() {
+  function ribbon() { return; /* test badge removed on live */
     if (document.querySelector('.rgw-badge')) return;
     var b = document.createElement('div');
     b.className = 'rgw-badge';
