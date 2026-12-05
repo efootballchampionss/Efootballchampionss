@@ -291,7 +291,15 @@
   }
   function cupRounds(ms) { var n = 0; ms.forEach(function (m) { if (m.round > n) n = m.round; }); return n; }
   function cupRName(r, tot) { var f = tot - r + 1; return f === 1 ? 'النهائي' : f === 2 ? 'نصف النهائي' : f === 3 ? 'ربع النهائي' : 'دور الـ16'; }
-  function cupMe() { try { var c = JSON.parse(localStorage.getItem('cr') || 'null'); return c && c.n ? c : null; } catch (e) { return null; } }
+  function cupMe() {
+    try {
+      var c = JSON.parse(localStorage.getItem('cr') || 'null');
+      if (c && c.n) return c;
+      var pl = JSON.parse(localStorage.getItem('plc') || 'null');
+      if (pl && pl.name) return { n: pl.name, p: '' };
+    } catch (e) {}
+    return null;
+  }
   function cupPhone(m) {
     m = String(m == null ? '' : m).replace(/\D/g, '');
     if (m.indexOf('00') === 0) m = m.slice(2);
@@ -332,6 +340,30 @@
       c.setAttribute('data-fxp8', '1');
       c.innerHTML = '<em>فاصل المركز الثامن</em><b dir="auto"><span dir="auto" class="pn">فائز الفاصل</span></b><small>محمد سعيد × Ramzi_ELarbi</small><span class="cq ok">متأهل</span>';
     });
+  }
+  /* Cup pages are for registered players: a visitor without a saved login sees a login invitation instead
+     of the bracket. Nothing is deleted - the blocks are only hidden while nobody is logged in. */
+  function cupGate(main, on) {
+    if (!document.getElementById('fxpgatecss')) {
+      var st = document.createElement('style'); st.id = 'fxpgatecss'; st.textContent =
+        'main.fxp-cupgate>*:not(.fxp-gate){display:none!important}' +
+        '.fxp-gate{text-align:center;border:2px solid #f0c24a;padding:26px 16px}' +
+        '.fxp-gate h2{margin:6px 0;color:#f0c24a;font-size:1.15rem}.fxp-gate .lg{margin:0 0 12px}' +
+        '.fxp-gate .btn{border:0;font:inherit;font-weight:800;width:100%}';
+      document.head.appendChild(st);
+    }
+    var box = main.querySelector('.fxp-gate');
+    if (!on) { main.classList.remove('fxp-cupgate'); if (box) box.remove(); return; }
+    main.classList.add('fxp-cupgate');
+    /* also empty the bracket markup itself so a logged-out visitor does not get it from the page source */
+    [].forEach.call(main.querySelectorAll('.br'), function (b) { b.innerHTML = ''; });
+    if (!box) {
+      box = document.createElement('div'); box.className = 'card fxp-gate';
+      box.innerHTML = '<div style="font-size:2.2rem">🔒</div><h2>صفحة الكؤوس للمسجلين</h2>' +
+        '<p class="lg">سجل دخولك عشان تشوف البراكت وخصمك في الكأس.</p>' +
+        '<button class="btn" onclick="openLogin()">دخول / حساب جديد</button>';
+      main.insertBefore(box, main.firstChild);
+    }
   }
   function cupSig(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return String(h); }
   function cupBracketHtml(d, lg) {
@@ -407,6 +439,9 @@
         '.fxp-sc{font-size:.72rem;opacity:.85;margin-inline-start:4px}';
       document.head.appendChild(st);
     }
+    var logged = !!cupMe();
+    cupGate(main, !logged);
+    if (!logged) return;
     cupLoad().then(function (d) {
       if (!d.lgs.length) return;
       var lg = null;
