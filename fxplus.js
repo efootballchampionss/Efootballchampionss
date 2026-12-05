@@ -320,6 +320,19 @@
     });
   }
   window.fxpLineup = fxpLineup;
+  /* The shield page lists the best 2 runners-up by rule; the 8th spot is decided by the play-off
+     (محمد سعيد × Ramzi_ELarbi), so show it as فائز الفاصل until the result is known. */
+  function fixShieldEighth(main) {
+    var h = null;
+    [].forEach.call(main.querySelectorAll('h2.cpsec'), function (x) { if ((x.textContent || '').indexOf('أفضل وصيفين') >= 0) h = x; });
+    if (!h || !h.nextElementSibling) return;
+    [].forEach.call(h.nextElementSibling.querySelectorAll('.pc'), function (c) {
+      var pn = c.querySelector('.pn');
+      if (!pn || pn.textContent.trim() !== 'محمد سعيد' || c.getAttribute('data-fxp8') === '1') return;
+      c.setAttribute('data-fxp8', '1');
+      c.innerHTML = '<em>فاصل المركز الثامن</em><b dir="auto"><span dir="auto" class="pn">فائز الفاصل</span></b><small>محمد سعيد × Ramzi_ELarbi</small><span class="cq ok">متأهل</span>';
+    });
+  }
   function cupSig(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return String(h); }
   function cupBracketHtml(d, lg) {
     var ms = d.ms.filter(function (m) { return m.league_id === lg.id; });
@@ -400,6 +413,7 @@
       d.lgs.forEach(function (l) { if (!lg && l.name === cupName) lg = l; });
       if (!lg) return;
       if (cupName === 'درع السوبر') {
+        fixShieldEighth(main);
         var br = main.querySelector('.br');
         var html = br ? cupBracketHtml(d, lg) : '';
         if (html) {
