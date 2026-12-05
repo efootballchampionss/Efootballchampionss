@@ -851,7 +851,7 @@
     });
   }
   setInterval(cupTextFix, 800);
-  setInterval(function () { var brs = document.querySelectorAll('main .br'); for (var i = 0; i < brs.length; i++) { if (!brs[i].querySelector('.fxp-mw2')) { showCups(); return; } } }, 1500);
+  /* no periodic bracket re-render: the guarded MutationObserver (arm) heals stomps */
   /* pause the animated cup hero (cp3d/cpsh/cpshd run infinite CSS animations) while it is off-screen */
   (function () {
     if (!('IntersectionObserver' in window)) return;
@@ -888,7 +888,8 @@
     var h = location.hash; var cupName = h.indexOf('#elite') === 0 ? 'كأس النخبة' : (h.indexOf('#shield') === 0 ? 'درع السوبر' : null);
     var main = document.querySelector('main'); if (!main) return;
     [].forEach.call(main.querySelectorAll('.fxp-orgcup'), function (x) { x.remove(); });
-    if (!cupName) { var br0 = main.querySelector('.br'); cupName = br0 ? cupNameFor(br0) : null; }
+    if (!cupName) { var br0 = document.querySelector('.br'); cupName = br0 ? cupNameFor(br0) : null; }
+    if (!cupName && document.querySelector('.br')) cupName = 'كأس النخبة';
     if (!cupName) { [].forEach.call(main.querySelectorAll('.fxp-mycup:not(.fxp-fixcup)'), function (x) { x.remove(); }); return; }
     if (!document.getElementById('fxpcupcss')) {
       var st = document.createElement('style'); st.id = 'fxpcupcss'; st.textContent =
@@ -958,10 +959,9 @@
       [].forEach.call(main.querySelectorAll('p.lg'), function (p) {
         if ((p.textContent || '').indexOf('المواجهات بتتحدد') >= 0) p.style.display = 'none';
       });
-      [].forEach.call(main.querySelectorAll('.fxp-orgview'), function (x) { x.remove(); });
-      [].forEach.call(main.querySelectorAll('.fxp-scorers'), function (x) { x.remove(); });
+      [].forEach.call(document.querySelectorAll('.fxp-scorers:not([data-fxpsc])'), function (x) { x.remove(); });
       /* draw the bracket(s) from the cup rows so the two legs of each tie sit in one block - on any page that has one, home included */
-      [].forEach.call(main.querySelectorAll('.br'), function (br) {
+      [].forEach.call(document.querySelectorAll('.br'), function (br) {
         var cn = cupNameFor(br) || cupName;
         var lgb = lg; if (!lgb || lgb.name !== cn) { lgb = null; d.lgs.forEach(function (l) { if (!lgb && l.name === cn) lgb = l; }); }
         if (!lgb) return;
@@ -970,19 +970,25 @@
           var sg = cupSig(html);
           if (br.getAttribute('data-fxpcup') !== sg || !br.querySelector('.fxp-mw2')) { br.innerHTML = html; br.setAttribute('data-fxpcup', sg); }
         }
+        var old2 = br.parentElement ? br.parentElement.querySelector(':scope > .fxp-scorers') : null;
         var sc = null; try { sc = cupScorersCard(d, lgb, cn); } catch (e) { sc = null; }
-        if (sc) {
-          var host = br; while (host.parentElement && host.parentElement !== main) host = host.parentElement;
-          if (host.nextSibling) main.insertBefore(sc, host.nextSibling); else main.appendChild(sc);
+        if (sc && br.parentElement) {
+          var sgs = cupSig(sc.textContent || '');
+          if (old2 && old2.getAttribute('data-fxpsc') === sgs) return;
+          if (old2) old2.remove();
+          sc.setAttribute('data-fxpsc', sgs);
+          if (br.nextSibling) br.parentElement.insertBefore(sc, br.nextSibling); else br.parentElement.appendChild(sc);
         }
       });
       /* the "my cup matches" card stays on the cup pages only, not on home */
       if (h.indexOf('#elite') === 0 || h.indexOf('#shield') === 0) {
-        if (!main.querySelector('.fxp-mycup:not(.fxp-fixcup):not(.fxp-orgcup):not(.fxp-orgview)')) {
+        if (!main.querySelector('.fxp-mycup:not(.fxp-fixcup):not(.fxp-orgcup)')) {
           var mc2 = cupOrgTok() && !cupMe() ? cupOrgView(d, lg, cupName) : cupMyCard(d, lg, cupName, pend);
           if (mc2) main.insertBefore(mc2, main.firstElementChild);
         }
         cupBrkButtons(main, d, lg, pend);
+      } else {
+        [].forEach.call(main.querySelectorAll('.fxp-orgview'), function (x) { x.remove(); });
       }
     });
   }
@@ -1070,6 +1076,21 @@
   }
   function kick() { cupTextDirty = true; fixPlace(); showCombined(); showChamps(); lockStandings(); lockHome(); showWall(); showCups(); showCupFix(); showMyMatches(); ensureMyNav(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
-  function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
+  var mo = null;
+  function rearm() { var m = document.querySelector('main'); if (m && mo) { try { mo.observe(m, { childList: true, subtree: true }); } catch (e) {} } }
+  function arm() {
+    var m = document.querySelector('main'); if (!m) { setTimeout(arm, 500); return; }
+    mo = new MutationObserver(function (ml) {
+      var ours = true;
+      for (var i = 0; i < ml.length; i++) {
+        var tg = ml[i].target;
+        if (!(tg && tg.nodeType === 1 && tg.closest && tg.closest('.fxp-mw2,.fxp-scorers,.fxp-mycup,.fxp-orgcup,.fxp-orgview,.fxp-homelock,.fxp-fixcup'))) { ours = false; break; }
+      }
+      if (ours) return;
+      mo.disconnect();
+      try { kick(); } finally { setTimeout(rearm, 120); }
+    });
+    mo.observe(m, { childList: true, subtree: true });
+  }
   arm(); kick();
 })();
