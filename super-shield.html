@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درع السوبر — أبطال إي فوتبول</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+.ss-app{--bg:#06173A;--bg2:#0B2349;--card:#0B2E63;--card2:#16407F;--g1:#F0C24A;--g2:#FFD24A;--g3:#FFF3C4;--tx:#fff;--mu:#B9CDEE;--ink:#031636;--bl:#1270D8;
+font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(180deg,var(--bg),var(--bg2));min-height:100vh;padding-bottom:40px;direction:rtl}
+.ss-app *{box-sizing:border-box}.ss-app button{font:inherit;cursor:pointer}
+.ss-note{margin:0;padding:8px 14px;background:#031636;color:var(--g3);font-size:12px;text-align:center;border-bottom:1px solid var(--g1)}
+.ss-hero{text-align:center;padding:26px 16px 18px;position:relative;overflow:hidden}
+.ss-hero h1{font-family:Alexandria,Cairo,sans-serif;font-size:clamp(34px,9vw,60px);margin:6px 0;color:var(--g2)}
+.ss-hero p{color:var(--mu);max-width:520px;margin:0 auto 12px}
+.ss-art{width:190px;height:210px;margin:0 auto}
+.ss-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.ss-meta span{background:rgba(22,64,127,.55);border:1px solid rgba(240,194,74,.45);padding:6px 12px;font-size:13px}
+.ss-cd{font:900 34px/1 Alexandria,monospace;color:var(--g3);direction:ltr;display:block;margin:6px 0 14px;letter-spacing:2px}
+.ss-btn{background:linear-gradient(180deg,var(--g3),var(--g1));color:var(--ink);border:0;padding:12px 22px;font-weight:900;font-size:16px;margin:4px}
+.ss-btn.o{background:transparent;color:var(--g2);border:1px solid var(--g1)}
+.ss-tabs{display:flex;gap:6px;padding:8px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid rgba(240,194,74,.3)}
+.ss-tab{flex:1;padding:10px;background:var(--card);color:var(--mu);border:1px solid transparent;font-weight:700}
+.ss-tab.on{color:var(--ink);background:var(--g1)}
+.ss-pane{padding:14px 12px}
+.ss-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.ss-chips button{white-space:nowrap;background:var(--card2);color:var(--tx);border:1px solid rgba(240,194,74,.35);padding:7px 14px}
+.ss-chips button.on{background:var(--bl);border-color:var(--g2)}
+.ss-br{display:flex;direction:ltr;overflow-x:auto;gap:30px;padding:10px 4px 18px;align-items:stretch}
+.ss-col{display:flex;flex-direction:column;min-width:210px;direction:rtl;transition:opacity .2s}
+.ss-col.dim{opacity:.35}
+.ss-col h4{margin:0 0 8px;text-align:center;color:var(--g2);font-family:Alexandria,Cairo,sans-serif;font-size:14px}
+.ss-cm{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.ss-m{background:var(--card);border:1px solid rgba(240,194,74,.55);padding:8px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ss-m.live{box-shadow:0 0 14px rgba(255,210,74,.35)}
+.ss-m::after{content:"";position:absolute;top:50%;width:30px;height:1px;background:var(--g1);opacity:.6}
+.ss-col:not(.fin):nth-child(-n+2) .ss-m::after{left:100%}
+.ss-col:not(.fin):nth-last-child(-n+2) .ss-m::after{right:100%}
+.ss-col.fin .ss-m::after{display:none}
+.ss-pr{display:flex;justify-content:space-between;padding:6px 4px;font-size:14px;color:var(--mu)}
+.ss-pr.win{color:#fff;font-weight:900}.ss-pr b{font:900 18px Alexandria,sans-serif;color:var(--g3)}
+.ss-mf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(185,205,238,.2);padding-top:6px}
+.ss-bd{font-style:normal;font-size:11px;color:var(--g3)}
+.ss-mf button{background:var(--g1);color:var(--ink);border:0;padding:4px 10px;font-weight:700;font-size:12px}
+.ss-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid rgba(240,194,74,.4);padding:10px 12px;margin-bottom:8px}
+.ss-row i{font:900 18px Alexandria;color:var(--g2);width:24px;font-style:normal}.ss-row span{flex:1;font-weight:700}
+.ss-row small{color:var(--mu);font-size:11px}.ss-row b{font:900 24px Alexandria;color:var(--g3)}
+#ss-stats{}.ss-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ss-stc{background:var(--card);border:1px solid rgba(240,194,74,.45);padding:16px 10px;text-align:center}
+.ss-stc b{display:block;font:900 26px Alexandria;color:var(--g2)}.ss-stc span{color:var(--mu);font-size:13px}
+.ss-modal{position:fixed;inset:0;background:rgba(3,22,54,.85);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ss-modal[hidden]{display:none}
+.ss-mb{background:var(--card);border:1px solid var(--g1);padding:20px;width:100%;max-width:400px;position:relative;color:#fff}
+.ss-mb h3{margin:0 0 4px;font-family:Alexandria}.ss-mb .mu{color:var(--mu);font-size:13px}
+.ss-ln{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(185,205,238,.2)}.ss-ln b{font-family:Alexandria;color:var(--g3)}
+.ss-proof{margin:12px 0;height:110px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed var(--g1);background:repeating-linear-gradient(45deg,#0B2349,#0B2349 10px,#16407F 10px,#16407F 20px);color:var(--g3);font-weight:700}
+.ss-hero{background:linear-gradient(180deg,#031636,transparent),repeating-linear-gradient(60deg,rgba(18,112,216,.12) 0 2px,transparent 2px 22px)}
+.ss-hero h1{background:linear-gradient(90deg,#FFF3C4,#C9961A,#FFF3C4);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px}
+.ss-art{filter:drop-shadow(0 6px 18px rgba(18,112,216,.6))}
+.ss-meta span,.ss-btn,.ss-tab,.ss-chips button,.ss-m,.ss-stc,.ss-row,.ss-mf button,.ss-mb{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.ss-m{border:2px solid #C9961A;background:linear-gradient(160deg,#16407F,#0B2E63 60%)}
+.ss-m::after{height:3px;background:linear-gradient(90deg,#C9961A,#FFF3C4)}
+.ss-col.fin .ss-m{background:linear-gradient(160deg,#1270D8,#031636);border-color:var(--g3);box-shadow:0 0 30px rgba(18,112,216,.7)}
+.ss-tab.on{background:var(--bl);color:#fff;border-bottom:3px solid var(--g2)}
+.ss-stc b{color:var(--g3)}.ss-row{border-right:4px solid var(--g1)}
+
+.ss-pc{background:var(--card2);border:1px solid rgba(240,194,74,.45);border-radius:14px;padding:10px;margin:8px 0}
+.ss-pcl{font-size:11px;color:var(--g2);font-weight:700}
+.ss-pcn{font-weight:900;font-size:16px;margin:2px 0 6px}
+.ss-pcm{display:flex;gap:14px;font-size:12px;color:var(--mu)}.ss-pcm b{color:var(--g3)}
+.ss-pcf{width:100%;border-radius:10px;margin-top:8px;display:block}
+.ss-sc-in{display:flex;gap:8px;margin:8px 0}
+.ss-sc-in label{flex:1;font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
+.ss-sc-in input{font:inherit;padding:10px;border-radius:10px;border:1px solid rgba(240,194,74,.5);background:#0B2349;color:#fff;text-align:center;font-weight:900}
+.ss-mb{max-height:86vh;overflow:auto}
+</style></head><body>
+<div class="ss-app">
+<section class="ss-hero"><div class="ss-art"><svg viewBox="0 0 200 220"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#C9961A"/><stop offset="1" stop-color="#FFD670"/></linearGradient><linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1270D8"/><stop offset="1" stop-color="#031636"/></linearGradient></defs>
+<path d="M100 8l80 24v70c0 52-34 92-80 110C54 194 20 154 20 102V32z" fill="url(#sg)"/><path d="M100 24l64 19v59c0 42-27 74-64 89-37-15-64-47-64-89V43z" fill="url(#sn)" stroke="#8a6410" stroke-width="3"/>
+<path d="M100 44l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="url(#sg)"/><g fill="#FFF3C4"><circle cx="100" cy="14" r="4"/><circle cx="172" cy="38" r="4"/><circle cx="28" cy="38" r="4"/></g><path d="M100 24v178" stroke="#FFD670" stroke-opacity=".3"/></svg></div>
+<h1>درع السوبر</h1><p>8 من أبطال الدوريات وأفضل الوصيفين في معركة الدرع. كل مواجهة قد تكون الأخيرة.</p>
+<div class="ss-meta"><span>الموسم: تجريبي</span><span>الجولة: نصف النهائي</span><span>8 لاعباً</span></div>
+<small style="color:var(--mu)">ينتهي الدور (10 م · القاهرة) بعد</small><span class="ss-cd">--:--:--</span>
+<button class="ss-btn" data-go="bracket">عرض البراكيت</button><button class="ss-btn o" data-go="scorers">الهدافون</button></section>
+<nav class="ss-tabs"><button class="ss-tab on" data-t="bracket">البراكيت</button><button class="ss-tab" data-t="scorers">الهدافون</button><button class="ss-tab" data-t="stats">الإحصائيات</button></nav>
+<div class="ss-pane" id="ss-bracket"><div class="ss-chips"></div><div class="ss-br"></div></div>
+<div class="ss-pane" id="ss-scorers" hidden><div class="ss-sc"></div></div>
+<div class="ss-pane" id="ss-stats" hidden><div class="ss-st"></div></div>
+<div class="ss-modal" hidden><div class="ss-mb-wrap" style="width:100%;max-width:400px"><div class="ss-mb"></div><button class="ss-btn" data-x style="width:100%;margin:8px 0 0">إغلاق</button></div></div>
+</div>
+<script data-p="ss" data-slug="shield">
+/* ef cup pages: real data from the ef_ cup backend. Design stays as generated. */
+(function () {
+  var SUPA = 'https://vivlrocmcjbjakbdoubs.supabase.co';
+  var KEY = 'sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
+  var S = document.currentScript || document.querySelector('script[data-slug]');
+  var P = S.getAttribute('data-p') || 'ec';
+  var SLUG = S.getAttribute('data-slug') || 'elite';
+  var $ = function (q, e) { return (e || document).querySelector(q); };
+  var $$ = function (q, e) { return [].slice.call((e || document).querySelectorAll(q)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ltr = function (x) { return '<bdi dir="ltr" style="unicode-bidi:isolate">' + x + '</bdi>'; };
+  var fmt = function (t) { return t ? new Date(t).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+  function me() {
+    try { var c = JSON.parse(localStorage.getItem('cr') || 'null'); if (c && c.n) return c; } catch (e) {}
+    return null;
+  }
+  function rpc(fn, body) {
+    return fetch(SUPA + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.json().catch(function () { return null; }); });
+  }
+  function store(blob, path) {
+    return fetch(SUPA + '/storage/v1/object/cup-results/' + path, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg' },
+      body: blob
+    }).then(function (r) { return r.ok ? SUPA + '/storage/v1/object/public/cup-results/' + encodeURIComponent(path) : null; });
+  }
+  function jpeg(file) {
+    return new Promise(function (ok) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { ok(b); }, 'image/jpeg', 0.72);
+      };
+      im.onerror = function () { ok(null); };
+      im.src = url;
+    });
+  }
+  function wa(phone, text) {
+    var p = String(phone || '').replace(/\D/g, '');
+    if (p.indexOf('00') === 0) p = p.slice(2);
+    else if (p.length === 11 && p.charAt(0) === '0') p = '2' + p;
+    return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+  }
+  function formationUrl(path) { return path ? SUPA + '/storage/v1/object/public/formations/' + encodeURIComponent(path) : null; }
+
+  var st = null, M = me();
+  function load() {
+    return rpc('ef_cup_state', { p_slug: SLUG, p_name: M ? M.n : null, p_phone: M ? M.p : null })
+      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'state'); st = j; resolveMe(); build(); })
+      .catch(function () { var br = $('.' + P + '-br'); if (br) br.innerHTML = '<p style="padding:16px;color:#B9CDEE">مش قادر أجيب بيانات البطولة دلوقتي. جرّب تحديث الصفحة.</p>'; });
+  }
+  function resolveMe() {
+    if (!st.me || !M) return;
+    var n = (M.n || '').trim().toLowerCase();
+    var ids = Object.keys(st.players || {}).filter(function (k) { return ((st.players[k] || {}).name || '').trim().toLowerCase() === n; });
+    if (ids.length === 1) st.me = +ids[0];
+  }
+  function nm(id) { var p = id && st.players[String(id)]; return p ? p.name : null; }
+  function prof(id) { return (id && st.players[String(id)]) || {}; }
+  function rname(rnd) { var r = st.rounds.filter(function (x) { return x.rnd === rnd; })[0]; return r ? r.name : 'دور ' + rnd; }
+  function leg(mu, n) { return (mu.legs || []).filter(function (l) { return l.leg === n; })[0] || null; }
+  function hasScore(l) { return l && l.hg != null && l.ag != null; }
+  function agg(mu) {
+    var l1 = leg(mu, 1), l2 = leg(mu, 2);
+    if (!hasScore(l1) || !hasScore(l2)) return null;
+    return [l1.hg + l2.hg, l1.ag + l2.ag];
+  }
+  function mySide(mu) { return M && st.me ? (mu.home === st.me ? 'home' : mu.away === st.me ? 'away' : null) : null; }
+  function status(mu) {
+    var l1 = leg(mu, 1), l2 = leg(mu, 2);
+    if (mu.status === 'disputed') return 'معترض عليها · للإدارة';
+    if (mu.winner) return 'خلصت';
+    if (l1 && l1.status === 'submitted') return 'نتيجة مستنية تأكيد';
+    if (l2 && l2.status === 'submitted') return 'نتيجة مستنية تأكيد';
+    if (hasScore(l1) && !hasScore(l2)) return 'مستنية ماتش العودة';
+    if (mu.home && mu.away) return 'مفتوحة';
+    return 'مستنية المتأهل';
+  }
+  function pendingForMe(mu) {
+    if (!M || !st.me) return null;
+    if (!mySide(mu)) return null;
+    var l1 = leg(mu, 1), l2 = leg(mu, 2);
+    var l = (l2 && l2.status === 'submitted') ? l2 : (l1 && l1.status === 'submitted') ? l1 : null;
+    if (!l || l.submitted_by === st.me) return null;
+    return l;
+  }
+  function card(mu) {
+    var a = nm(mu.home), b = nm(mu.away), g = agg(mu), l1 = leg(mu, 1);
+    var winH = mu.winner && mu.winner === mu.home, winA = mu.winner && mu.winner === mu.away;
+    var pend = pendingForMe(mu);
+    function row(n, i, win) {
+      var val = g ? g[i] : (hasScore(l1) ? (i === 0 ? l1.hg : l1.ag) : '–');
+      return '<div class="' + P + '-pr ' + (win ? 'win' : '') + '"><span>' + esc(n || '؟ بانتظار المتأهل') + '</span><b>' + val + '</b></div>';
+    }
+    return '<div class="' + P + '-m ' + (pend ? 'live' : '') + '" data-mu="' + mu.id + '">' +
+      row(a, 0, winH) + row(b, 1, winA) +
+      '<div class="' + P + '-mf"><em class="' + P + '-bd">' + esc(status(mu)) + '</em>' +
+      '<button data-d="' + mu.id + '">التفاصيل' + (pend ? ' ●' : '') + '</button></div></div>';
+  }
+  function build() {
+    var t = st.tournament, rounds = st.rounds;
+    $('.' + P + '-hero h1').textContent = t.name;
+    var meta = $$('.' + P + '-meta span'), curRnd = 1;
+    for (var i = 0; i < rounds.length; i++) {
+      curRnd = rounds[i].rnd;
+      var ms = st.matchups.filter(function (m) { return m.rnd === rounds[i].rnd; });
+      if (ms.some(function (m) { return !m.winner; })) break;
+    }
+    if (meta[0]) meta[0].textContent = 'الجولة: ' + rname(curRnd);
+    if (meta[1]) meta[1].textContent = t.size + ' لاعباً';
+    if (meta[2]) meta[2].textContent = 'ذهاب وعودة';
+    var heroP = $('.' + P + '-hero p');
+    if (heroP) heroP.textContent = t.name + ' — ' + t.size + ' لاعباً، مواجهات ذهاب وعودة، والمجموع بيحسم المتأهل.';
+    var cols = [];
+    rounds.forEach(function (r, ri) {
+      var ms2 = st.matchups.filter(function (m) { return m.rnd === r.rnd; });
+      var fin = ri === rounds.length - 1;
+      if (fin) cols.push({ o: rounds.length, r: r, ms: ms2.slice(0, 1), fin: 1 });
+      else {
+        var h = Math.ceil(ms2.length / 2);
+        cols.push({ o: ri, r: r, ms: ms2.slice(0, h) });
+        cols.push({ o: 2 * rounds.length - ri, r: r, ms: ms2.slice(h) });
+      }
+    });
+    cols.sort(function (x, y) { return x.o - y.o; });
+    $('.' + P + '-br').innerHTML = cols.map(function (c) {
+      return '<div class="' + P + '-col ' + (c.fin ? 'fin' : '') + '" data-r="' + c.r.rnd + '"><h4>' + esc(c.r.name) + '</h4>' +
+        '<div class="' + P + '-cm">' + c.ms.map(card).join('') + '</div></div>';
+    }).join('');
+    $('.' + P + '-chips').innerHTML = rounds.map(function (r) {
+      return '<button data-c="' + r.rnd + '" class="' + (r.rnd === curRnd ? 'on' : '') + '">' + esc(r.name) + '</button>';
+    }).join('');
+    $$('.' + P + '-chips button').forEach(function (b) {
+      b.onclick = function () {
+        $$('.' + P + '-chips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        $$('.' + P + '-col').forEach(function (c) { c.classList.toggle('dim', c.dataset.r !== b.dataset.c); });
+        var t2 = $('.' + P + '-col[data-r="' + b.dataset.c + '"]');
+        if (t2) t2.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      };
+    });
+    stats(); scorers(); countdown(); bind();
+  }
+  function stats() {
+    var done = st.matchups.filter(function (m) { return m.winner; }), goals = 0, best = null;
+    st.matchups.forEach(function (m) {
+      var g = agg(m); if (!g) return;
+      goals += g[0] + g[1];
+      var d = Math.abs(g[0] - g[1]);
+      if (!best || d > best.d) best = { d: d, t: g[0] + '-' + g[1] };
+    });
+    var pens = st.matchups.filter(function (m) { var l = leg(m, 2); return l && l.hp != null && l.ap != null; }).length;
+    var rows = [['عدد المواجهات', st.matchups.length], ['مواجهات خلصت', done.length], ['عدد الأهداف', goals],
+      ['متوسط الأهداف', done.length ? (goals / done.length).toFixed(2) : '0.00'], ['أكبر نتيجة', best ? best.t : '—'], ['حُسمت بالترجيح', pens]];
+    $('.' + P + '-st').innerHTML = rows.map(function (x) {
+      return '<div class="' + P + '-stc"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>';
+    }).join('');
+  }
+  function scorers() {
+    var box = $('.' + P + '-sc');
+    if (!box) return;
+    box.innerHTML = '<div class="' + P + '-stc" style="text-align:center"><b>—</b><span>مفيش بيانات هدافين مسجلة للكؤوس لحد دلوقتي.</span></div>';
+  }
+  function countdown() {
+    var el = $('.' + P + '-cd'), lab = el && el.previousElementSibling, cur = null;
+    st.rounds.forEach(function (r) { if (!cur && r.closes_at && new Date(r.closes_at) > new Date()) cur = r; });
+    if (lab) lab.textContent = cur ? ('نهاية ' + cur.name + ' (' + fmt(cur.closes_at) + ' القاهرة) بعد') : 'مفيش جولة مفتوحة دلوقتي';
+    function tick() {
+      if (!cur) { if (el) el.textContent = '—'; return; }
+      var d = Math.floor((new Date(cur.closes_at) - new Date()) / 1000);
+      if (d < 0) d = 0;
+      var f = function (x) { return String(x).padStart(2, '0'); };
+      el.textContent = f(d / 3600 | 0) + ':' + f(d % 3600 / 60 | 0) + ':' + f(d % 60);
+    }
+    tick(); setInterval(tick, 1000);
+  }
+  function waText(mu, other) { return st.tournament.name + ' — ' + rname(mu.rnd) + ': ' + (nm(st.me) || '') + ' × ' + other; }
+  function profileCard(id, label) {
+    var p = prof(id), f = formationUrl(p.formation);
+    return '<div class="' + P + '-pc"><div class="' + P + '-pcl">' + label + '</div>' +
+      '<div class="' + P + '-pcn">' + esc(p.name || '—') + '</div>' +
+      '<div class="' + P + '-pcm"><span>الرقم: <b>' + (p.shirt != null ? p.shirt : '—') + '</b></span>' +
+      '<span>التشكيلة: ' + (f ? '<a href="' + f + '" target="_blank" rel="noopener">صورة</a>' : '—') + '</span></div>' +
+      (f ? '<img class="' + P + '-pcf" src="' + f + '" alt="التشكيلة">' : '') + '</div>';
+  }
+  function modal(mu) {
+    var md = $('.' + P + '-modal'), body = $('.' + P + '-mb', md);
+    var l1 = leg(mu, 1), l2 = leg(mu, 2), g = agg(mu), side = mySide(mu);
+    var otherId = side === 'home' ? mu.away : side === 'away' ? mu.home : null;
+    var other = nm(otherId), ph = otherId ? (st.opp_phones || {})[String(otherId)] : null;
+    var h = '<h3>' + esc(nm(mu.home) || '؟') + ' × ' + esc(nm(mu.away) || '؟') + '</h3>' +
+      '<p class="mu">' + esc(rname(mu.rnd)) + ' · ' + esc(status(mu)) + '</p>' +
+      '<div class="' + P + '-ln"><span>الذهاب</span><b>' + (hasScore(l1) ? ltr(l1.hg + ' - ' + l1.ag) : '–') + '</b></div>' +
+      '<div class="' + P + '-ln"><span>العودة</span><b>' + (hasScore(l2) ? ltr(l2.hg + ' - ' + l2.ag) : '–') + '</b></div>' +
+      '<div class="' + P + '-ln"><span>المجموع</span><b>' + (g ? ltr(g[0] + ' - ' + g[1]) : '–') + '</b></div>';
+    if (l2 && l2.hp != null && l2.ap != null) h += '<div class="' + P + '-ln"><span>ركلات الترجيح</span><b>' + ltr(l2.hp + ' - ' + l2.ap) + '</b></div>';
+    if (side) h += profileCard(st.me, 'أنت');
+    if (otherId) h += profileCard(otherId, 'الخصم');
+    if (ph) h += '<a class="' + P + '-btn" style="display:block;text-align:center;text-decoration:none;margin:8px 0" target="_blank" rel="noopener" href="' + wa(ph, waText(mu, other)) + '">واتساب ' + esc(other) + '</a>';
+    var pend = pendingForMe(mu);
+    if (pend) {
+      h += '<p class="mu">الخصم رفع: ' + ltr(pend.hg + ' - ' + pend.ag) + (pend.proof ? ' · <a href="' + esc(pend.proof) + '" target="_blank" rel="noopener">صورة الإثبات</a>' : '') + '</p>' +
+        '<button class="' + P + '-btn" data-ok="' + mu.id + '" data-leg="' + pend.leg + '" style="width:100%;margin:4px 0">تأكيد النتيجة</button>' +
+        '<button class="' + P + '-btn o" data-no="' + mu.id + '" data-leg="' + pend.leg + '" style="width:100%;margin:4px 0">اعتراض</button>';
+    } else if (side && !mu.winner) {
+      var nextLeg = hasScore(l1) ? 2 : 1;
+      var lg = nextLeg === 2 ? l2 : l1;
+      if (!lg || lg.status !== 'submitted') {
+        h += '<div class="' + P + '-proof" data-up="1">صورة إثبات النتيجة<br><small>اضغط لاختيار صورة</small></div>' +
+          '<input type="file" accept="image/*" hidden data-file>' +
+          '<div class="' + P + '-sc-in"><label>أنت <input type="number" min="0" max="99" data-hg></label>' +
+          '<label>' + esc(other || 'الخصم') + ' <input type="number" min="0" max="99" data-ag></label></div>' +
+          (nextLeg === 2 ? '<div class="' + P + '-sc-in"><label>ترجيح أنت <input type="number" min="0" max="30" data-hp></label><label>ترجيح الخصم <input type="number" min="0" max="30" data-ap></label></div>' : '') +
+          '<button class="' + P + '-btn" data-send="' + mu.id + '" data-leg="' + nextLeg + '" style="width:100%;margin:6px 0">إرسال النتيجة</button>';
+      } else if (lg.submitted_by === st.me) {
+        h += '<p class="mu">رفعت النتيجة ومستنية تأكيد ' + esc(other || 'الخصم') + '.</p>';
+      }
+    } else if (!side && !mu.winner) {
+      h += '<p class="mu">الرفع متاح لطرفي المواجهة بس. سجّل دخولك من الصفحة الرئيسية بالاسم والرقم.</p>';
+    }
+    if (mu.status === 'disputed') h += '<p class="mu">النتيجة عليها اعتراض ومستنية قرار الإدارة.</p>';
+    h += '<p class="mu" data-msg></p>';
+    body.innerHTML = h;
+    md.hidden = false;
+    var f = $('[data-file]', body), box = $('[data-up]', body);
+    if (box && f) {
+      box.onclick = function () { f.click(); };
+      f.onchange = function () {
+        var file = f.files && f.files[0]; if (!file) return;
+        box.innerHTML = '<img src="' + URL.createObjectURL(file) + '" alt="إثبات" style="max-height:110px;max-width:100%">';
+      };
+    }
+    var send = $('[data-send]', body);
+    if (send) send.onclick = function () {
+      var msg = $('[data-msg]', body), hg = $('[data-hg]', body).value, ag = $('[data-ag]', body).value;
+      var hp = $('[data-hp]', body), ap = $('[data-ap]', body);
+      if (hg === '' || ag === '') { msg.textContent = 'اكتب النتيجة الأول'; return; }
+      var file = f && f.files && f.files[0];
+      if (!file) { msg.textContent = 'صورة الإثبات مطلوبة'; return; }
+      send.disabled = true; msg.textContent = 'جاري رفع الصورة...';
+      jpeg(file).then(function (b) {
+        if (!b) throw new Error('img');
+        var path = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(36).slice(2)) + '.jpg';
+        return store(b, path);
+      }).then(function (url) {
+        if (!url) throw new Error('upload');
+        msg.textContent = 'جاري الإرسال...';
+        return rpc('ef_submit_result', {
+          p_matchup: +send.dataset.send, p_leg: +send.dataset.leg, p_name: M.n, p_phone: M.p,
+          p_home: +hg, p_away: +ag, p_shot: url,
+          p_home_pen: hp && hp.value !== '' ? +hp.value : null,
+          p_away_pen: ap && ap.value !== '' ? +ap.value : null
+        });
+      }).then(function (r) {
+        if (r && r.ok) { msg.textContent = 'تم الإرسال، مستني تأكيد الخصم'; setTimeout(load, 1200); }
+        else { send.disabled = false; msg.textContent = errMsg(r && r.error); }
+      }).catch(function () { send.disabled = false; msg.textContent = 'الصورة مش واصلة، جرب تاني'; });
+    };
+    var ok = $('[data-ok]', body);
+    if (ok) ok.onclick = function () {
+      var msg = $('[data-msg]', body); ok.disabled = true; msg.textContent = 'جاري التأكيد...';
+      rpc('ef_confirm_result', { p_matchup: +ok.dataset.ok, p_leg: +ok.dataset.leg, p_name: M.n, p_phone: M.p })
+        .then(function (r) { if (r && r.ok) { msg.textContent = 'اتأكدت، والمتأهل اتحدد'; setTimeout(load, 1200); } else { ok.disabled = false; msg.textContent = errMsg(r && r.error); } });
+    };
+    var no = $('[data-no]', body);
+    if (no) no.onclick = function () {
+      var msg = $('[data-msg]', body); no.disabled = true; msg.textContent = 'جاري الإرسال...';
+      rpc('ef_reject_result', { p_matchup: +no.dataset.no, p_leg: +no.dataset.leg, p_name: M.n, p_phone: M.p })
+        .then(function (r) { if (r && r.ok) { msg.textContent = 'اتحولت للإدارة'; setTimeout(load, 1200); } else { no.disabled = false; msg.textContent = errMsg(r && r.error); } });
+    };
+  }
+  function errMsg(e) {
+    return ({ auth: 'سجّل دخولك تاني (الاسم والرقم)', not_yours: 'المواجهة دي مش بتاعتك', bad_score: 'النتيجة مش صحيحة', bad_pens: 'الترجيح لازم يكون محسوم', leg1_first: 'لازم نتيجة الذهاب الأول', already_confirmed: 'النتيجة متأكدة خلاص', own_result: 'مش تقدر تأكد نتيجتك', nothing_to_confirm: 'مفيش نتيجة مستنية', match_not_found: 'المواجهة مش موجودة' })[e] || ('حصل خطأ: ' + (e || 'جرب تاني'));
+  }
+  function bind() {
+    var root = $('.' + P + '-app');
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-d]');
+      if (!b) return;
+      var mu = st.matchups.filter(function (m) { return m.id === +b.dataset.d; })[0];
+      if (mu) modal(mu);
+    });
+    var md = $('.' + P + '-modal');
+    md.onclick = function (e) { if (e.target === md || e.target.closest('[data-x]')) md.hidden = true; };
+    $$('.' + P + '-tab').forEach(function (t) {
+      t.onclick = function () {
+        $$('.' + P + '-tab').forEach(function (x) { x.classList.toggle('on', x === t); });
+        $$('.' + P + '-pane').forEach(function (p) { p.hidden = p.id !== P + '-' + t.dataset.t; });
+      };
+    });
+    $$('[data-go]').forEach(function (b) {
+      b.onclick = function () {
+        var t = $('.' + P + '-tab[data-t="' + b.dataset.go + '"]'); if (t) t.click();
+        $('.' + P + '-tabs').scrollIntoView({ behavior: 'smooth' });
+      };
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = $('.' + P + '-br');
+    if (box) box.innerHTML = '<p style="padding:16px;color:#B9CDEE">بيتم التحميل...</p>';
+    load();
+  });
+})();
+
+</script></body></html>
