@@ -1,4 +1,4 @@
-/* fxplus.js v11: additive. "available 10PM to 10PM" line + yellow postponed pill (from matches.extended_until) + matches share poster */
+/* fxplus.js v14: additive. "available 10PM to 10PM" line + yellow postponed pill (from matches.extended_until) + matches share poster */
 (function () {
   'use strict';
   var SUPA = 'https://vivlrocmcjbjakbdoubs.supabase.co';
@@ -363,68 +363,122 @@
     });
   }
   function cupSig(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return String(h); }
+  function tieStat(l1, l2) {
+    var d1 = l1 && l1.home_goals != null && l1.away_goals != null;
+    var d2 = l2 && l2.home_goals != null && l2.away_goals != null;
+    if (!d1) return { code: 'wait1', text: '⏳ مستنية نتيجة الذهاب' };
+    if (!d2) return { code: 'wait2', text: '⚽ مستنية ماتش العودة' };
+    var A = l1.home_goals + l2.away_goals, B = l1.away_goals + l2.home_goals;
+    var r = { code: 'done', agg: [A, B], text: '✅ خلصت' };
+    if (A !== B) r.winner = A > B ? 'a' : 'b';
+    else { r.code = 'need'; r.text = '⚖️ محتاجة قرار الإدارة'; }
+    return r;
+  }
+  function cupTies(d, lg) {
+    var ms = d.ms.filter(function (m) { return m.league_id === lg.id; });
+    var by = {}, out = [];
+    ms.forEach(function (m) {
+      var base = (m.slot || 0) % 100, k = m.round + '|' + base;
+      if (!by[k]) { by[k] = { round: m.round, base: base }; out.push(by[k]); }
+      if ((m.slot || 0) >= 100) by[k].l2 = m; else by[k].l1 = m;
+    });
+    out.sort(function (a, b) { return (a.round - b.round) || (a.base - b.base); });
+    return out;
+  }
   function cupBracketHtml(d, lg) {
     var ms = d.ms.filter(function (m) { return m.league_id === lg.id; });
     var tot = cupRounds(ms);
     if (!tot) return '';
-    var out = '';
+    var ties = cupTies(d, lg), out = '';
     for (var r = 1; r <= tot; r++) {
-      var rd = ms.filter(function (m) { return m.round === r; }).sort(function (a, b) { return a.slot - b.slot; });
-      out += '<div class="rc"><h3>' + cupRName(r, tot) + '</h3><div class="rb" style="height:' + (92 * rd.length) + 'px">';
-      rd.forEach(function (m) {
+      var rd = ties.filter(function (t) { return t.round === r; });
+      out += '<div class="rc"><h3>' + cupRName(r, tot) + '</h3><div class="rb" style="height:' + (104 * rd.length) + 'px">';
+      rd.forEach(function (t) {
+        var m = t.l1 || {}, ret = t.l2 || null;
+        var st = tieStat(t.l1, t.l2);
         var h = d.nm[m.home_id] || null, a = d.nm[m.away_id] || null;
-        var hw = m.home_goals != null && m.away_goals != null && (m.home_goals > m.away_goals || (m.home_goals === m.away_goals && m.home_pen > m.away_pen));
-        var aw = m.home_goals != null && m.away_goals != null && (m.away_goals > m.home_goals || (m.home_goals === m.away_goals && m.away_pen > m.home_pen));
-        var sc = m.home_goals != null && m.away_goals != null ? ' <b class="fxp-sc">' + m.home_goals + '-' + m.away_goals + '</b>' : '';
-        function cell(n, win) {
+        var winA = st.winner === 'a', winB = st.winner === 'b';
+        function cell(n, win, lose) {
           if (!n) return '<div class="p e"><span>؟</span></div>';
-          return '<div class="p ' + (win ? 'w' : (m.home_goals != null ? 'l' : '')) + '"><span><span dir="auto" class="pn" data-p="' + esc(n) + '">' + esc(n) + '</span></span></div>';
+          return '<div class="p ' + (win ? 'w' : (lose ? 'l' : '')) + '"><span><span dir="auto" class="pn" data-p="' + esc(n) + '">' + esc(n) + '</span></span></div>';
         }
-        out += '<div class="mw"><div class="mc">' + cell(h, hw) + cell(a, aw) + '</div>' + sc + '</div>';
+        var l1 = (t.l1 && t.l1.home_goals != null && t.l1.away_goals != null) ? t.l1.home_goals + '-' + t.l1.away_goals : '';
+        var l2 = (ret && ret.home_goals != null && ret.away_goals != null) ? ret.away_goals + '-' + ret.home_goals : '';
+        var line = '';
+        if (l1 || l2) line = 'ذهاب ' + (l1 || '—') + ' · عودة ' + (l2 || '—');
+        if (st.agg) line += ' · مجموع ' + st.agg[0] + '-' + st.agg[1] + '';
+        out += '<div class="mw"><div class="mc">' + cell(h, winA, winB) + cell(a, winB, winA) + '</div>' +
+          (line ? '<b class="fxp-sc">' + line + '</b>' : '') +
+          '<b class="fxp-tst fxp-tst-' + st.code + '">' + st.text + '</b></div>';
       });
       out += '</div></div>';
     }
     return out;
   }
-  function cupMyCard(d, lg, cupName, pendMap) {
+  function cupMyCard(d, lg, cupName, pendMap, onlyOpen) {
     pendMap = pendMap || {};
     var myNames = {};
     var cr = cupMe(); if (!cr) return null;
     var me = String(cr.n).trim().toLowerCase();
-    var ms = d.ms.filter(function (m) {
-      if (m.league_id !== lg.id) return false;
-      var h = d.nm[m.home_id], a = d.nm[m.away_id];
-      return (h && h.trim().toLowerCase() === me) || (a && a.trim().toLowerCase() === me);
-    });
-    if (!ms.length) return null;
     var tot = cupRounds(d.ms.filter(function (m) { return m.league_id === lg.id; }));
+    function isMe(n) { return !!n && String(n).trim().toLowerCase() === me; }
+    var ties = cupTies(d, lg).filter(function (t) {
+      var mine = [t.l1, t.l2].some(function (m) { return m && (isMe(d.nm[m.home_id]) || isMe(d.nm[m.away_id])); });
+      if (!mine) return false;
+      if (!onlyOpen) return true;
+      var st = tieStat(t.l1, t.l2); return st.code === 'wait1' || st.code === 'wait2';
+    });
+    if (!ties.length) return null;
     var box = document.createElement('div'); box.className = 'card fxp-mycup';
-    var html = '<h2>ماتشك في ' + esc(cupName) + '</h2>';
-    ms.sort(function (a, b) { return a.round - b.round; }).forEach(function (m) {
-      var h = d.nm[m.home_id], a = d.nm[m.away_id];
-      var oppName = (h && h.trim().toLowerCase() === me) ? a : h;
-      if (!oppName) { html += '<p class="lg">مستني المتأهل من الدور اللي قبله.</p>'; return; }
-      var oppId = (h && h.trim().toLowerCase() === me) ? m.away_id : m.home_id;
-      var done = m.home_goals != null && m.away_goals != null;
-      var pend = !done && pendMap[m.id];
-      myNames[m.id] = (h && h.trim().toLowerCase() === me) ? h : a;
+    var html = '<h2>' + (onlyOpen ? '🏆 ماتشك الجاي في ' : 'ماتشك في ') + esc(cupName) + '</h2>';
+    ties.forEach(function (t) {
+      var l1 = t.l1, l2 = t.l2, st = tieStat(l1, l2);
+      var ref = l1 || l2;
+      var rh = d.nm[ref.home_id], ra = d.nm[ref.away_id];
+      var meHome = isMe(rh);
+      var oppName = meHome ? ra : rh;
+      var oppId = meHome ? ref.away_id : ref.home_id;
+      if (!oppName) return;
       var jn = JSON.stringify(oppName).replace(/"/g, '&quot;');
-      html += '<div class="fxp-cm" data-mid="' + m.id + '"><small>' + cupRName(m.round, tot) + '</small><div class="fxp-op">الخصم: <b onclick="cardgo(' + jn + ',null)">' + esc(oppName) + '</b></div>' +
+      function row(m, label) {
+        if (!m) return '<div class="fxp-leg fxp-lk"><span>' + label + '</span><em>لسه مش متحددة</em></div>';
+        var hh = d.nm[m.home_id], aa = d.nm[m.away_id];
+        var hn = isMe(hh) ? 'أنت' : 'الخصم', an = isMe(aa) ? 'أنت' : 'الخصم';
+        var done = m.home_goals != null && m.away_goals != null;
+        var sc = done ? m.home_goals + ' - ' + m.away_goals : (pendMap[m.id] ? '⏳' : '—');
+        return '<div class="fxp-leg' + (done ? ' fxp-legdone' : '') + '"><span>' + label + '</span><em>' + hn + ' <b>' + sc + '</b> ' + an + '</em></div>';
+      }
+      function legBlock(m, label, open) {
+        if (!m) return '';
+        var hh = d.nm[m.home_id], aa = d.nm[m.away_id];
+        var done = m.home_goals != null && m.away_goals != null;
+        var pend = !done && pendMap[m.id];
+        myNames[m.id] = isMe(hh) ? hh : aa;
+        var isL2 = label === 'عودة';
+        return '<div class="fxp-cm fxp-cm' + (isL2 ? '2' : '1') + '" data-mid="' + m.id + '">' +
+          (done ? '' : pend ? '<div class="fxp-pend">⏳ النتيجة مرفوعة، مستنية تأكيد الإدارة</div>'
+            : (open ? '' : '<div class="fxp-l2lk">🔒 هتفتح بعد ماتش الذهاب</div>')) +
+          (open && !done && !pend ? '<button class="fxp-btn fxp-subbtn' + (isL2 ? ' fxp-big' : '') + '">' +
+            (isL2 ? '⚽ العب ماتش العودة — ارفع النتيجة' : '📤 ارفع نتيجة ماتش الذهاب') + '</button>' + cupSubForm(hh, aa) : '') +
+          '</div>';
+      }
+      var agg = st.agg ? '<div class="fxp-agg">المجموع: <b>' + (meHome ? st.agg[0] + ' - ' + st.agg[1] : st.agg[1] + ' - ' + st.agg[0]) + '</b>' + '' + '</div>' : '';
+      html += '<div class="fxp-tie">' +
+        '<small class="fxp-tiehd">' + cupRName(t.round, tot) + ' · مباراة ذهاب وعودة</small>' +
+        '<div class="fxp-op">الخصم: <b onclick="cardgo(' + jn + ',null)">' + esc(oppName) + '</b></div>' +
+        row(l1, 'الذهاب') + row(l2, 'العودة') + agg +
+        '<div class="fxp-tst fxp-tst-' + st.code + '">' + st.text + (st.winner ? ' · تأهل ' + esc(st.winner === 'a' ? rh : ra) : '') + '</div>' +
         '<div class="fxp-cb"><button class="fxp-btn" onclick="cardgo(' + jn + ',null)">🪪 بروفايل الخصم</button>' +
         '<button class="fxp-btn" onclick="fxpLineup(' + jn + ')">📋 التشكيلة</button>' +
         '<a class="fxp-btn fxp-wa" data-opp="' + oppId + '" href="#">واتساب</a></div>' +
-        (done ? '<div class="fxp-done">النتيجة: ' + esc(h) + ' ' + m.home_goals + '-' + m.away_goals + ' ' + esc(a) + '</div>' : '') +
-        (pend ? '<div class="fxp-pend">⏳ النتيجة مرفوعة، مستنية تأكيد الإدارة</div>' : '') +
-        (!done && !pend ? '<button class="fxp-btn fxp-subbtn">📤 رفع النتيجة</button>' +
-          '<div class="fxp-subf"><div class="fxp-sr"><span>' + esc(h) + '</span><input type="number" min="0" max="30" inputmode="numeric" class="fxp-hg"><b>-</b><input type="number" min="0" max="30" inputmode="numeric" class="fxp-ag"><span>' + esc(a) + '</span></div>' +
-          '<input type="file" accept="image/*" class="fxp-file"><div class="fxp-smsg"></div><div class="fxp-sb"><button class="fxp-btn fxp-go">إرسال للمراجعة</button></div></div>' : '') +
+        legBlock(l1, 'ذهاب', true) + legBlock(l2, 'عودة', st.code !== 'wait1') +
         '</div>';
     });
     box.innerHTML = html;
     [].forEach.call(box.querySelectorAll('.fxp-cm'), function (cm) {
       var mid = cm.getAttribute('data-mid'), btn = cm.querySelector('.fxp-subbtn'), form = cm.querySelector('.fxp-subf');
       if (!btn || !form) return;
-      var mm = null; ms.forEach(function (x) { if (String(x.id) === String(mid)) mm = x; });
+      var mm = null; ties.forEach(function (t) { [t.l1, t.l2].forEach(function (x) { if (x && String(x.id) === String(mid)) mm = x; }); });
       btn.onclick = function () {
         form.style.display = form.style.display === 'block' ? 'none' : 'block';
         if (form.style.display === 'block') { try { form.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
@@ -435,7 +489,8 @@
       [].forEach.call(box.querySelectorAll('.fxp-wa'), function (a) {
         var id = a.getAttribute('data-opp'), p = phones[id];
         if (!p) { a.style.display = 'none'; return; }
-        var nm = a.closest('.fxp-cm').querySelector('.fxp-op b').textContent;
+        var tie = a.closest('.fxp-tie');
+        var nm = tie && tie.querySelector('.fxp-op b') ? tie.querySelector('.fxp-op b').textContent : '';
         a.href = 'https://wa.me/' + cupPhone(p) + '?text=' + encodeURIComponent('السلام عليكم، أنا ' + cr.n + ' — ماتش ' + cupName + '. إمتى تحب نلعب؟');
         a.target = '_blank'; a.rel = 'noopener';
       });
@@ -531,32 +586,42 @@
       '<input type="file" accept="image/*" class="fxp-file"><div class="fxp-smsg"></div>' +
       '<div class="fxp-sb"><button class="fxp-btn fxp-go">إرسال للمراجعة</button></div></div>';
   }
-  /* organizer: upload a result on behalf of either player, for every cup match that has both players */
+  /* organizer: upload a result on behalf of either player, for every cup tie */
   function cupOrgCard(d, lg, cupName, pendMap) {
     pendMap = pendMap || {};
-    var all = d.ms.filter(function (m) { return m.league_id === lg.id; });
-    var ms = all.filter(function (m) { return d.nm[m.home_id] && d.nm[m.away_id]; });
-    if (!ms.length) return null;
-    var tot = cupRounds(all);
+    var tot = cupRounds(d.ms.filter(function (m) { return m.league_id === lg.id; }));
+    var ties = cupTies(d, lg).filter(function (t) { return [t.l1, t.l2].some(function (m) { return m && d.nm[m.home_id] && d.nm[m.away_id]; }); });
+    if (!ties.length) return null;
     var box = document.createElement('div'); box.className = 'card fxp-mycup';
     var html = '<h2>🏆 رفع نتائج ' + esc(cupName) + '</h2>' +
-      '<p class="lg" style="text-align:center;margin:0 0 6px">وضع المنظم: ارفع النتيجة بالنيابة عن أي لاعب، وبعدها أكدها من لوحة الإدارة.</p>';
-    ms.sort(function (a, b) { return (a.round - b.round) || ((a.slot || 0) - (b.slot || 0)); }).forEach(function (m) {
-      var h = d.nm[m.home_id], a = d.nm[m.away_id];
-      var done = m.home_goals != null && m.away_goals != null;
-      var pend = !done && pendMap[m.id];
-      html += '<div class="fxp-cm" data-mid="' + m.id + '"><small>' + cupRName(m.round, tot) + '</small>' +
-        '<div class="fxp-op">' + esc(h) + ' <b>×</b> ' + esc(a) + '</div>' +
-        (done ? '<div class="fxp-done">النتيجة: ' + m.home_goals + '-' + m.away_goals + '</div>' : '') +
-        (pend ? '<div class="fxp-pend">⏳ النتيجة مرفوعة، مستنية التأكيد</div>' : '') +
-        (!done && !pend ? '<button class="fxp-btn fxp-subbtn">📤 رفع النتيجة</button>' + cupSubForm(h, a) : '') +
-        '</div>';
+      '<p class="lg" style="text-align:center;margin:0 0 6px">وضع المنظم: ارفع نتيجة أي مباراة بالنيابة عن اللاعبين، وبعدها أكدها من لوحة الإدارة.</p>';
+    ties.forEach(function (t) {
+      var st = tieStat(t.l1, t.l2);
+      var ref = t.l1 || t.l2, rh = d.nm[ref.home_id], ra = d.nm[ref.away_id];
+      function legBlock(m, label) {
+        if (!m || !d.nm[m.home_id] || !d.nm[m.away_id]) return '';
+        var h = d.nm[m.home_id], a = d.nm[m.away_id];
+        var done = m.home_goals != null && m.away_goals != null;
+        var pend = !done && pendMap[m.id];
+        return '<div class="fxp-cm" data-mid="' + m.id + '">' +
+          '<small class="fxp-leglab">' + label + ': ' + esc(h) + ' × ' + esc(a) + '</small>' +
+          (done ? '<div class="fxp-done">النتيجة: ' + m.home_goals + '-' + m.away_goals + '</div>' : '') +
+          (pend ? '<div class="fxp-pend">⏳ النتيجة مرفوعة، مستنية التأكيد</div>' : '') +
+          (!done && !pend ? '<button class="fxp-btn fxp-subbtn">📤 رفع النتيجة</button>' + cupSubForm(h, a) : '') +
+          '</div>';
+      }
+      var agg = st.agg ? '<div class="fxp-agg">المجموع: <b>' + st.agg[0] + ' - ' + st.agg[1] + '</b>' + '' + '</div>' : '';
+      html += '<div class="fxp-tie">' +
+        '<small class="fxp-tiehd">' + cupRName(t.round, tot) + ' · ' + esc(rh || '؟') + ' × ' + esc(ra || '؟') + '</small>' +
+        legBlock(t.l1, 'الذهاب') + legBlock(t.l2, 'العودة') + agg +
+        '<div class="fxp-tst fxp-tst-' + st.code + '">' + st.text + (st.winner ? ' · تأهل ' + esc(st.winner === 'a' ? rh : ra) : '') + '</div></div>';
     });
     box.innerHTML = html;
     [].forEach.call(box.querySelectorAll('.fxp-cm'), function (cm) {
       var mid = cm.getAttribute('data-mid'), btn = cm.querySelector('.fxp-subbtn'), form = cm.querySelector('.fxp-subf');
       if (!btn || !form) return;
-      var mm = null; ms.forEach(function (x) { if (String(x.id) === String(mid)) mm = x; });
+      var mm = null; d.ms.forEach(function (x) { if (String(x.id) === String(mid)) mm = x; });
+      if (!mm) return;
       btn.onclick = function () {
         form.style.display = form.style.display === 'block' ? 'none' : 'block';
         if (form.style.display === 'block') { try { form.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
@@ -565,18 +630,19 @@
     });
     return box;
   }
-  /* organizer: a small upload button on every playable match inside the bracket */
+  /* organizer: a small upload button on the open leg of every tie inside the bracket */
   function cupBrkButtons(main, d, lg, pendMap) {
     if (!cupOrgTok()) return;
     var br = main.querySelector('.br'); if (!br) return;
     var byPair = {};
-    d.ms.forEach(function (m) {
-      if (m.league_id !== lg.id) return;
-      var h = d.nm[m.home_id], a = d.nm[m.away_id];
+    cupTies(d, lg).forEach(function (t) {
+      var l1 = t.l1; if (!l1) return;
+      var h = d.nm[l1.home_id], a = d.nm[l1.away_id];
       if (!h || !a) return;
-      if (m.home_goals != null && m.away_goals != null) return;
-      if (pendMap && pendMap[m.id]) return;
-      byPair[h.trim() + '|' + a.trim()] = m.id;
+      var open = null;
+      [t.l1, t.l2].forEach(function (m) { if (!open && m && (m.home_goals == null || m.away_goals == null) && !(pendMap && pendMap[m.id])) open = m; });
+      if (!open) return;
+      byPair[h.trim() + '|' + a.trim()] = open.id;
     });
     [].forEach.call(br.querySelectorAll('.mw'), function (mw) {
       if (mw.getAttribute('data-fxpbb') === '1') return;
@@ -619,7 +685,7 @@
   function showCups() {
     var h = location.hash; var cupName = h.indexOf('#elite') === 0 ? 'كأس النخبة' : (h.indexOf('#shield') === 0 ? 'درع السوبر' : null);
     var main = document.querySelector('main'); if (!main) return;
-    if (!cupName) { var old = main.querySelector('.fxp-mycup'); if (old) old.remove(); return; }
+    if (!cupName) { [].forEach.call(main.querySelectorAll('.fxp-mycup:not(.fxp-fixcup)'), function (x) { x.remove(); }); return; }
     if (!document.getElementById('fxpcupcss')) {
       var st = document.createElement('style'); st.id = 'fxpcupcss'; st.textContent =
         '.fxp-mycup{border:2px solid #f0c24a;background:linear-gradient(180deg,rgba(240,194,74,.14),rgba(240,194,74,.03))}' +
@@ -640,7 +706,24 @@
         '.fxp-sb{text-align:center}.fxp-sb .fxp-btn{background:#25d366;color:#062b12;font-weight:800}' +
         '.fxp-pend{margin-top:6px;background:rgba(240,194,74,.16);border:1px solid rgba(240,194,74,.55);color:#ffd45e;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;text-align:center}' +
         '.fxp-done{margin-top:6px;font-size:12px;font-weight:800;color:#cfe3ff;text-align:center}' +
-        '.fxp-bb{display:block;width:100%;margin:4px 0 0;background:#f0c24a;color:#17171d;font-weight:800;font-size:11px;padding:6px 4px;border-radius:10px}';
+        '.fxp-bb{display:block;width:100%;margin:4px 0 0;background:#f0c24a;color:#17171d;font-weight:800;font-size:11px;padding:6px 4px;border-radius:10px}' +
+        '.fxp-tie{border-top:1px solid rgba(255,255,255,.14);padding:10px 2px 4px;margin-top:6px}' +
+        '.fxp-tiehd{display:block;opacity:.8;font-size:.75rem;margin-bottom:2px}' +
+        '.fxp-leg{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;background:rgba(255,255,255,.05);border-radius:8px;padding:5px 8px;margin:3px 0}' +
+        '.fxp-leg span{opacity:.8;font-size:.72rem;white-space:nowrap}' +
+        '.fxp-leg em{font-style:normal;flex:1;text-align:left;direction:rtl}' +
+        '.fxp-leg b{color:#f0c24a}' +
+        '.fxp-legdone b{color:#9dffb0}' +
+        '.fxp-lk em{opacity:.55}' +
+        '.fxp-agg{text-align:center;font-size:.85rem;font-weight:800;margin:5px 0 2px;color:#cfe3ff}' +
+        '.fxp-agg b{color:#f0c24a}' +
+        '.fxp-tst{text-align:center;font-size:.78rem;font-weight:800;border-radius:9px;padding:5px 8px;margin:6px 0}' +
+        '.fxp-tst-wait1,.fxp-tst-wait2{background:rgba(240,194,74,.14);border:1px solid rgba(240,194,74,.5);color:#ffd45e}' +
+        '.fxp-tst-need{background:rgba(255,120,110,.16);border:1px solid rgba(255,120,110,.6);color:#ffb4a8}' +
+        '.fxp-tst-done{background:rgba(60,220,130,.14);border:1px solid rgba(60,220,130,.5);color:#9dffb0}' +
+        '.fxp-l2lk{margin-top:6px;text-align:center;font-size:12px;font-weight:800;opacity:.6;border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:7px}' +
+        '.fxp-big{background:#25d366;color:#062b12;font-size:14px;padding:12px 14px;box-shadow:0 0 0 2px rgba(37,211,102,.35)}' +
+        '.fxp-leglab{display:block;opacity:.75;font-size:.72rem;margin-bottom:2px}';
       document.head.appendChild(st);
     }
     Promise.all([cupLoad(), cupPendLoad()]).then(function (res) {
@@ -649,20 +732,18 @@
       var lg = null;
       d.lgs.forEach(function (l) { if (!lg && l.name === cupName) lg = l; });
       if (!lg) return;
-      if (cupName === 'درع السوبر') {
-        /* play-off decided: محمد سعيد qualified, so no placeholder override on the 8th spot */
-        var br = main.querySelector('.br');
-        var html = br ? cupBracketHtml(d, lg) : '';
-        if (html) {
-          var sg = cupSig(html);
-          if (br.getAttribute('data-fxpcup') !== sg) { br.innerHTML = html; br.setAttribute('data-fxpcup', sg); }
-        }
+      /* both cups: draw the bracket from the cup rows so the two legs of each tie sit in one block */
+      var br = main.querySelector('.br');
+      var html = br ? cupBracketHtml(d, lg) : '';
+      if (html) {
+        var sg = cupSig(html);
+        if (br.getAttribute('data-fxpcup') !== sg) { br.innerHTML = html; br.setAttribute('data-fxpcup', sg); }
       }
       /* the "matches are set after the league ends" line is stale now that the draw is done */
       [].forEach.call(main.querySelectorAll('p.lg'), function (p) {
         if ((p.textContent || '').indexOf('المواجهات بتتحدد') >= 0) p.style.display = 'none';
       });
-      if (!main.querySelector('.fxp-mycup')) {
+      if (!main.querySelector('.fxp-mycup:not(.fxp-fixcup)')) {
         var card = cupOrgTok() ? cupOrgCard(d, lg, cupName, pend) : cupMyCard(d, lg, cupName, pend);
         if (card) main.insertBefore(card, main.firstElementChild);
       }
@@ -670,7 +751,25 @@
     });
   }
   var t = null;
-  function kick() { fixPlace(); showCombined(); showChamps(); lockStandings(); showWall(); showCups(); clearTimeout(t); t = setTimeout(enhance, 300); }
+  /* fixtures tab: the player's open cup tie, so "العب ماتش العودة" is right there */
+  function showCupFix() {
+    var main = document.querySelector('main'); if (!main) return;
+    var onFix = location.hash === '#fixtures' || location.hash === '#home' || location.hash === '';
+    if (!onFix || !cupMe()) { [].forEach.call(main.querySelectorAll('.fxp-fixcup'), function (x) { x.remove(); }); return; }
+    if (main.querySelector('.fxp-fixcup')) return;
+    Promise.all([cupLoad(), cupPendLoad()]).then(function (res) {
+      var d = res[0], pend = res[1] || {};
+      if (!d.lgs || !d.lgs.length) return;
+      (d.lgs || []).forEach(function (l) {
+        var box = null;
+        try { box = cupMyCard(d, l, l.name, pend, true); } catch (e) { box = null; }
+        if (!box) return;
+        box.className = 'card fxp-mycup fxp-fixcup';
+        main.insertBefore(box, main.firstElementChild);
+      });
+    }).catch(function () {});
+  }
+  function kick() { fixPlace(); showCombined(); showChamps(); lockStandings(); showWall(); showCups(); showCupFix(); clearTimeout(t); t = setTimeout(enhance, 300); }
   window.addEventListener('hashchange', kick);
   function arm() { var m = document.querySelector('main'); if (m) new MutationObserver(kick).observe(m, { childList: true, subtree: true }); else setTimeout(arm, 500); }
   arm(); kick();
