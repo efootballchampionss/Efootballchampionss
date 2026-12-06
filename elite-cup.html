@@ -151,10 +151,17 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
   }
   function openDeep() {
     try {
-      var m = new URLSearchParams(location.search).get('m');
-      if (!m) return;
-      var mu = st.matchups.filter(function (x) { return x.id === +m; })[0];
-      if (mu) modal(mu);
+      var q = new URLSearchParams(location.search);
+      var m = q.get('m');
+      if (m) {
+        var mu = st.matchups.filter(function (x) { return x.id === +m; })[0];
+        if (mu) modal(mu);
+        return;
+      }
+      if (q.get('me') && st.me) {
+        var mine = st.matchups.filter(function (x) { return (x.home === st.me || x.away === st.me) && !x.winner; })[0];
+        if (mine) modal(mine);
+      }
     } catch (e) {}
   }
   function resolveMe() {
