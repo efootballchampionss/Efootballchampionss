@@ -69,8 +69,12 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
 .ss-sc-in label{flex:1;font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
 .ss-sc-in input{font:inherit;padding:10px;border-radius:10px;border:1px solid rgba(240,194,74,.5);background:#0B2349;color:#fff;text-align:center;font-weight:900}
 .ss-mb{max-height:86vh;overflow:auto}
+.ss-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0}
+.ss-home{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,var(--g2),var(--g1));color:var(--ink);font-weight:900;font-size:.9rem;padding:8px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(240,194,74,.28)}
+.ss-user{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--tx);font-family:inherit;font-weight:800;font-size:.82rem;padding:8px 14px;border-radius:999px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-user.on{border-color:var(--g1);color:var(--g1)}
 </style></head><body>
-<div class="ss-app">
+<div class="ss-app"><div class="ss-top"><a class="ss-home" href="index.html">الرئيسية</a><button class="ss-user" data-login type="button">تسجيل الدخول</button></div>
 <section class="ss-hero"><div class="ss-art"><svg viewBox="0 0 200 220"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#C9961A"/><stop offset="1" stop-color="#FFD670"/></linearGradient><linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1270D8"/><stop offset="1" stop-color="#031636"/></linearGradient></defs>
 <path d="M100 8l80 24v70c0 52-34 92-80 110C54 194 20 154 20 102V32z" fill="url(#sg)"/><path d="M100 24l64 19v59c0 42-27 74-64 89-37-15-64-47-64-89V43z" fill="url(#sn)" stroke="#8a6410" stroke-width="3"/>
 <path d="M100 44l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="url(#sg)"/><g fill="#FFF3C4"><circle cx="100" cy="14" r="4"/><circle cx="172" cy="38" r="4"/><circle cx="28" cy="38" r="4"/></g><path d="M100 24v178" stroke="#FFD670" stroke-opacity=".3"/></svg></div>
@@ -84,6 +88,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
 <div class="ss-pane" id="ss-stats" hidden><div class="ss-st"></div></div>
 <div class="ss-modal" hidden><div class="ss-mb-wrap" style="width:100%;max-width:400px"><div class="ss-mb"></div><button class="ss-btn" data-x style="width:100%;margin:8px 0 0">إغلاق</button></div></div>
 </div>
+<div class="ss-modal" id="ss-login" hidden><div class="ss-mb-wrap" style="width:100%;max-width:380px"><div class="ss-mb"><h3>تسجيل الدخول</h3><p class="mu">اكتب نفس الاسم والرقم والباسورد اللي بتدخل بيهم الموقع.</p><div class="ss-sc-in"><label>الاسم <input data-ln autocomplete="name"></label></div><div class="ss-sc-in"><label>الرقم <input data-lp inputmode="tel" autocomplete="tel"></label></div><div class="ss-sc-in"><label>الباسورد <input data-lk type="password" autocomplete="current-password"></label></div><button class="ss-btn" data-lgo type="button" style="width:100%;margin:8px 0">دخول</button><p class="mu" data-lmsg></p></div><button class="ss-btn o" data-lx type="button" style="width:100%;margin:8px 0 0">إغلاق</button></div></div>
 <script data-p="ss" data-slug="shield">
 /* ef cup pages: real data from the ef_ cup backend. Design stays as generated. */
 (function () {
@@ -98,7 +103,8 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
   var ltr = function (x) { return '<bdi dir="ltr" style="unicode-bidi:isolate">' + x + '</bdi>'; };
   var fmt = function (t) { return t ? new Date(t).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   function me() {
-    try { var c = JSON.parse(localStorage.getItem('cr') || 'null'); if (c && c.n) return c; } catch (e) {}
+    try { var c = JSON.parse(localStorage.getItem('cr') || 'null'); if (c && c.n) return { n: c.n, p: c.p || '' }; } catch (e) {}
+    try { var q = JSON.parse(localStorage.getItem('plc') || 'null'); if (q && q.name) return { n: q.name, p: q.ph || q.phone || '' }; } catch (e) {}
     return null;
   }
   function rpc(fn, body) {
@@ -231,7 +237,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         if (t2) t2.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       };
     });
-    stats(); scorers(); countdown(); bind();
+    stats(); scorers(); countdown(); bind(); chip();
   }
   function stats() {
     var done = st.matchups.filter(function (m) { return m.winner; }), goals = 0, best = null;
@@ -308,7 +314,12 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         h += '<p class="mu">رفعت النتيجة ومستنية تأكيد ' + esc(other || 'الخصم') + '.</p>';
       }
     } else if (!side && !mu.winner) {
-      h += '<p class="mu">الرفع متاح لطرفي المواجهة بس. سجّل دخولك من الصفحة الرئيسية بالاسم والرقم.</p>';
+      h += '<p class="mu">الرفع متاح لطرفي المواجهة بس.</p>' +
+        '<button class="' + P + '-btn" data-login type="button" style="width:100%;margin:4px 0">سجّل دخولك بالاسم والرقم</button>';
+    }
+    if (side && !pend && mu.status !== 'disputed' && mu.winner) {
+      var conf = (l2 && l2.status === 'confirmed') ? l2 : (l1 && l1.status === 'confirmed') ? l1 : null;
+      if (conf) h += '<button class="' + P + '-btn o" data-no="' + mu.id + '" data-leg="' + conf.leg + '" type="button" style="width:100%;margin:4px 0">اعتراض على النتيجة</button>';
     }
     if (mu.status === 'disputed') h += '<p class="mu">النتيجة عليها اعتراض ومستنية قرار الإدارة.</p>';
     h += '<p class="mu" data-msg></p>';
@@ -361,6 +372,28 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         .then(function (r) { if (r && r.ok) { msg.textContent = 'اتحولت للإدارة'; setTimeout(load, 1200); } else { no.disabled = false; msg.textContent = errMsg(r && r.error); } });
     };
   }
+
+  function loginUI(show) { var md = document.getElementById(P + '-login'); if (md) md.hidden = !show; }
+  function doLogin() {
+    var md = document.getElementById(P + '-login'); if (!md) return;
+    var n = $('[data-ln]', md).value.trim(), p = $('[data-lp]', md).value.trim(), k = $('[data-lk]', md).value;
+    var msg = $('[data-lmsg]', md);
+    if (!n || !p) { msg.textContent = 'اكتب الاسم والرقم'; return; }
+    msg.textContent = 'جاري الدخول...';
+    rpc('player_login', { p_name: n, p_phone: p, p_pin: k }).then(function (r) {
+      if (r && r.id) {
+        try { localStorage.setItem('cr', JSON.stringify({ n: r.name || n, p: p })); } catch (e) {}
+        msg.textContent = 'تم الدخول';
+        setTimeout(function () { location.reload(); }, 500);
+      } else { msg.textContent = 'الاسم أو الرقم مش مطابقين'; }
+    }).catch(function () { msg.textContent = 'حصل خطأ، جرب تاني'; });
+  }
+  function chip() {
+    var b = document.querySelector('.' + P + '-user'); if (!b) return;
+    if (M && st && st.me) { b.textContent = nm(st.me) || M.n; b.className = P + '-user on'; }
+    else if (M) { b.textContent = 'تأكيد الدخول'; b.className = P + '-user'; }
+    else { b.textContent = 'تسجيل الدخول'; b.className = P + '-user'; }
+  }
   function errMsg(e) {
     return ({ auth: 'سجّل دخولك تاني (الاسم والرقم)', not_yours: 'المواجهة دي مش بتاعتك', bad_score: 'النتيجة مش صحيحة', bad_pens: 'الترجيح لازم يكون محسوم', leg1_first: 'لازم نتيجة الذهاب الأول', already_confirmed: 'النتيجة متأكدة خلاص', own_result: 'مش تقدر تأكد نتيجتك', nothing_to_confirm: 'مفيش نتيجة مستنية', match_not_found: 'المواجهة مش موجودة' })[e] || ('حصل خطأ: ' + (e || 'جرب تاني'));
   }
@@ -387,6 +420,11 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
       };
     });
   }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-login]')) { loginUI(true); return; }
+    if (e.target.closest('[data-lgo]')) { doLogin(); return; }
+    if (e.target.closest('[data-lx]')) { loginUI(false); }
+  });
   document.addEventListener('DOMContentLoaded', function () {
     var box = $('.' + P + '-br');
     if (box) box.innerHTML = '<p style="padding:16px;color:#B9CDEE">بيتم التحميل...</p>';
