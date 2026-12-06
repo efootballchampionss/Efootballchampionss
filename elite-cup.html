@@ -165,7 +165,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
     } catch (e) {}
   }
   function resolveMe() {
-    if (!st.me || !M) return;
+    if (st.me || !M) return;
     var n = (M.n || '').trim().toLowerCase();
     var ids = Object.keys(st.players || {}).filter(function (k) { return ((st.players[k] || {}).name || '').trim().toLowerCase() === n; });
     if (ids.length === 1) st.me = +ids[0];
@@ -236,6 +236,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         cols.push({ o: ri, r: r, ms: ms2.slice(0, h) });
         cols.push({ o: 2 * rounds.length - ri, r: r, ms: ms2.slice(h) });
       }
+
     
     });
     cols.sort(function (x, y) { return x.o - y.o; });
