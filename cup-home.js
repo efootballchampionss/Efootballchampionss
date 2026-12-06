@@ -38,6 +38,13 @@
       '<p style="margin:0 0 8px;font-size:.9rem;color:#B9CDEE">' + esc(c.round) + ' · ضد ' + esc(c.opp) + '</p>' +
       '<a class="btn" href="' + c.file + '?m=' + c.mu + '" style="display:block;text-align:center;text-decoration:none">افتح ماتشك</a>';
     host.insertBefore(div, host.firstChild);
+    [250, 900, 2000, 3500].forEach(function (t) { setTimeout(top, t); });
+  }
+
+  function top() {
+    var host = app(), c = existing();
+    if (!host || !c) return;
+    if (host.firstElementChild !== c) host.insertBefore(c, host.firstElementChild);
   }
 
   function load() {
