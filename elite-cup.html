@@ -146,8 +146,16 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
   var st = null, M = me();
   function load() {
     return rpc('ef_cup_state', { p_slug: SLUG, p_name: M ? M.n : null, p_phone: M ? M.p : null })
-      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'state'); st = j; resolveMe(); build(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'state'); st = j; resolveMe(); build(); openDeep(); })
       .catch(function () { var br = $('.' + P + '-br'); if (br) br.innerHTML = '<p style="padding:16px;color:#B9CDEE">مش قادر أجيب بيانات البطولة دلوقتي. جرّب تحديث الصفحة.</p>'; });
+  }
+  function openDeep() {
+    try {
+      var m = new URLSearchParams(location.search).get('m');
+      if (!m) return;
+      var mu = st.matchups.filter(function (x) { return x.id === +m; })[0];
+      if (mu) modal(mu);
+    } catch (e) {}
   }
   function resolveMe() {
     if (!st.me || !M) return;
