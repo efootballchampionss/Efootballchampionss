@@ -237,6 +237,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         var h = Math.ceil(ms2.length / 2);
         cols.push({ o: ri, r: r, ms: ms2.slice(0, h) });
         cols.push({ o: 2 * rounds.length - ri, r: r, ms: ms2.slice(h) });
+      
       }
     });
     cols.sort(function (x, y) { return x.o - y.o; });
