@@ -238,6 +238,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
         cols.push({ o: ri, r: r, ms: ms2.slice(0, h) });
         cols.push({ o: 2 * rounds.length - ri, r: r, ms: ms2.slice(h) });
 
+
       
       }
     });
@@ -374,6 +375,7 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
     if (send) send.onclick = function () {
       var msg = $('[data-msg]', body), hg = $('[data-hg]', body).value, ag = $('[data-ag]', body).value;
       var hp = $('[data-hp]', body), ap = $('[data-ap]', body);
+      if (side === 'away') { var _th = hg; hg = ag; ag = _th; var _tp = hp; hp = ap; ap = _tp; }
       if (hg === '' || ag === '') { msg.textContent = 'اكتب النتيجة الأول'; return; }
       var file = f && f.files && f.files[0];
       if (!file) { msg.textContent = 'صورة الإثبات مطلوبة'; return; }
