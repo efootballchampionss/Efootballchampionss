@@ -465,6 +465,17 @@
     }
     return out;
   }
+(function(){var s=document.createElement('style');s.setAttribute('data-fxp-cupcard','1');s.textContent=
+'.fxp-mycup .fxp-btn{background:transparent;border:1px solid rgba(240,194,74,.85);color:#F0C24A;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;box-shadow:none}'+
+'.fxp-mycup .fxp-btn:active{background:rgba(240,194,74,.14)}'+
+'.fxp-mycup .fxp-btn.fxp-subbtn{display:block;width:100%;background:linear-gradient(180deg,#FFD24A,#F0C24A);border:0;color:#031636;border-radius:999px;padding:11px 16px;font-weight:900;box-shadow:0 4px 14px rgba(240,194,74,.28);margin-top:8px}'+
+'.fxp-mycup .fxp-btn.fxp-wa{background:transparent;border:1px solid rgba(37,211,102,.85);color:#37d67a;font-weight:800}'+
+
+
+'.fxp-mycup .fxp-file{display:none}'+
+'.fxp-mycup .fxp-flbl{display:block;text-align:center;border:1px dashed rgba(240,194,74,.7);color:#F0C24A;border-radius:12px;padding:9px;font-weight:800;font-size:13px;margin-top:8px;cursor:pointer}'+
+'.fxp-mycup .fxp-go{background:linear-gradient(180deg,#FFD24A,#F0C24A)!important;border:0!important;color:#031636!important;border-radius:999px!important;font-weight:900!important}';
+document.head.appendChild(s);})();
   /* cup cutover: home cup cards open the new cup page for the player's tie instead of the legacy upload form */
   function cupFileFor(lg) { return lg && lg.id === 25 ? 'elite-cup.html' : 'super-shield.html'; }
   function cupMyCard(d, lg, cupName, pendMap, onlyOpen) {
@@ -570,6 +581,7 @@
         a.target = '_blank'; a.rel = 'noopener';
       });
     });
+  
     return box;
   }
   /* ---- Cup result upload (season 47): the player sends the score + a screenshot from the match card,
