@@ -260,7 +260,19 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
   function scorers() {
     var box = $('.' + P + '-sc');
     if (!box) return;
-    box.innerHTML = '<div class="' + P + '-stc" style="text-align:center"><b>—</b><span>مفيش بيانات هدافين مسجلة للكؤوس لحد دلوقتي.</span></div>';
+    box.innerHTML = '<div class="' + P + '-stc" style="text-align:center"><b>—</b><span>بيتم التحميل...</span></div>';
+    rpc('ef_scorers', { p_slug: SLUG }).then(function (rows) {
+      rows = rows || [];
+      if (!rows.length) {
+        box.innerHTML = '<div class="' + P + '-stc" style="text-align:center"><b>—</b><span>مفيش بيانات هدافين مسجلة للكؤوس لحد دلوقتي.</span></div>';
+        return;
+      }
+      box.innerHTML = rows.map(function (r, i) {
+        return '<div class="' + P + '-stc"><b>' + (r.goals || 0) + '</b><span>' + (i + 1) + '. ' + esc(r.name || '') + '</span></div>';
+      }).join('');
+    }).catch(function () {
+      box.innerHTML = '<div class="' + P + '-stc" style="text-align:center"><b>—</b><span>مش قادر أجيب الهدافين دلوقتي.</span></div>';
+    });
   }
   function countdown() {
     var el = $('.' + P + '-cd'), lab = el && el.previousElementSibling, cur = null;
@@ -312,6 +324,9 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
           '<div class="' + P + '-sc-in"><label>أنت <input type="number" min="0" max="99" data-hg></label>' +
           '<label>' + esc(other || 'الخصم') + ' <input type="number" min="0" max="99" data-ag></label></div>' +
           (nextLeg === 2 ? '<div class="' + P + '-sc-in"><label>ترجيح أنت <input type="number" min="0" max="30" data-hp></label><label>ترجيح الخصم <input type="number" min="0" max="30" data-ap></label></div>' : '') +
+          '<button class="' + P + '-btn o" type="button" data-sctog style="width:100%;margin:2px 0 4px;font-size:.85rem">إضافة هدافين (اختياري)</button>' +
+          '<div data-scbox hidden><div class="' + P + '-sc-in"><label>أهدافك <input type="number" min="0" max="20" data-sh></label>' +
+          '<label>أهداف ' + esc(other || 'الخصم') + ' <input type="number" min="0" max="20" data-sa></label></div></div>' +
           '<button class="' + P + '-btn" data-send="' + mu.id + '" data-leg="' + nextLeg + '" style="width:100%;margin:6px 0">إرسال النتيجة</button>';
       } else if (lg.submitted_by === st.me) {
         h += '<p class="mu">رفعت النتيجة ومستنية تأكيد ' + esc(other || 'الخصم') + '.</p>';
@@ -328,6 +343,8 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
     h += '<p class="mu" data-msg></p>';
     body.innerHTML = h;
     md.hidden = false;
+    var tog = $('[data-sctog]', body), scbox = $('[data-scbox]', body);
+    if (tog && scbox) tog.onclick = function () { scbox.hidden = !scbox.hidden; };
     var f = $('[data-file]', body), box = $('[data-up]', body);
     if (box && f) {
       box.onclick = function () { f.click(); };
@@ -358,8 +375,15 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
           p_away_pen: ap && ap.value !== '' ? +ap.value : null
         });
       }).then(function (r) {
-        if (r && r.ok) { msg.textContent = 'تم الإرسال، مستني تأكيد الخصم'; setTimeout(load, 1200); }
-        else { send.disabled = false; msg.textContent = errMsg(r && r.error); }
+        if (!r || !r.ok) { send.disabled = false; msg.textContent = errMsg(r && r.error); return; }
+        var sh = $('[data-sh]', body), sa = $('[data-sa]', body);
+        var gh = sh && sh.value !== '' ? +sh.value : 0, ga = sa && sa.value !== '' ? +sa.value : 0;
+        if (!gh && !ga) { msg.textContent = 'تم الإرسال، مستني تأكيد الخصم'; setTimeout(load, 1200); return; }
+        var list = [];
+        if (gh) list.push({ player: st.me, goals: gh });
+        if (ga) { var oid = side === 'home' ? mu.away : mu.home; if (oid) list.push({ player: oid, goals: ga }); }
+        return rpc('ef_add_scorers', { p_matchup: +send.dataset.send, p_leg: +send.dataset.leg, p_name: M.n, p_phone: M.p, p_scorers: list })
+          .then(function (x) { msg.textContent = x && x.ok ? 'تم الإرسال، مستني تأكيد الخصم' : 'تم الإرسال، بس الهدافين مش اتسجلوا'; setTimeout(load, 1200); });
       }).catch(function () { send.disabled = false; msg.textContent = 'الصورة مش واصلة، جرب تاني'; });
     };
     var ok = $('[data-ok]', body);
