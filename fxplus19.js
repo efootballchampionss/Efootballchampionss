@@ -465,6 +465,8 @@
     }
     return out;
   }
+  /* cup cutover: home cup cards open the new cup page for the player's tie instead of the legacy upload form */
+  function cupFileFor(lg) { return lg && lg.id === 25 ? 'elite-cup.html' : 'super-shield.html'; }
   function cupMyCard(d, lg, cupName, pendMap, onlyOpen) {
     pendMap = pendMap || {};
     var myNames = {};
@@ -514,8 +516,8 @@
           (isL2 && a1v !== '' ? ' data-a1="' + a1v + '" data-b1="' + b1v + '"' : '') + '>' +
           (done ? '' : pend ? '<div class="fxp-pend">⏳ النتيجة مرفوعة، مستنية تأكيد الإدارة</div>'
             : (open ? '' : '<div class="fxp-l2lk">🔒 هتفتح بعد ماتش الذهاب</div>')) +
-          (open && !done && !pend ? '<button class="fxp-btn fxp-subbtn' + (isL2 ? ' fxp-big' : '') + '">' +
-            (isL2 ? '⚽ العب ماتش العودة — ارفع النتيجة' : '📤 ارفع نتيجة ماتش الذهاب') + '</button>' + cupSubForm(hh, aa, isL2) : '') +
+          (open && !done && !pend ? '<a class="fxp-btn fxp-subbtn' + (isL2 ? ' fxp-big' : '') + '" style="display:block;text-align:center;text-decoration:none" href="' + cupFileFor(lg) + '?me=1">' +
+            (isL2 ? '⚽ العب ماتش العودة — ارفع النتيجة' : '📤 ارفع نتيجة ماتش الذهاب') + '</a>' : '') +
           '</div>';
       }
       var agg = st.agg ? '<div class="fxp-agg">المجموع: <span dir="ltr" style="unicode-bidi:isolate"><bdi>أنت</bdi> <b>' + (meHome ? st.agg[0] + ' – ' + st.agg[1] : st.agg[1] + ' – ' + st.agg[0]) + '</b> <bdi>الخصم</bdi></span></div>' : '';
