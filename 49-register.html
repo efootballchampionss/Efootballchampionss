@@ -384,7 +384,11 @@ body{margin:0;background:#04122c;padding:12px}.s49{max-width:1120px;margin:0 aut
       }
     }).catch(function(e){
       if(btn){btn.disabled=false;btn.textContent='سجل في البطولة';}
-      showErr('التسجيل ما تمّش — '+(e&&e.message?e.message:'مشكلة في الشبكة')+'. جرّب تاني، ومفيش حاجة اتحفظت ناقصة.');
+      var mm=(e&&e.message)||'';
+      if(mm.indexOf('23505')>-1) mm='الرقم ده متسجل قبل كده في البطولة 49. لو ده مش انت، كلّم المنظمين.';
+      else if(mm.indexOf('upload')>-1) mm='صورة التشكيل ماترفعتش. جرّب صورة تانية (JPG أو PNG).';
+      else mm='مشكلة في الشبكة أو السيرفر. جرّب تاني.';
+      showErr('التسجيل ما تمّش — '+mm+' مفيش حاجة اتحفظت ناقصة.');
     });
   }
   document.addEventListener('DOMContentLoaded',function(){
