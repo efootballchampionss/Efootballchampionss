@@ -151,6 +151,19 @@
     });
   }
 
+  /* صفحة «الأفضل»: تتفرّغ من كل جوايز موسم ٤٧ وتفضل برسالة واحدة نظيفة */
+  function bestClean(app) {
+    each(app.children, function (c) { if (c.id !== 'h49-bestnotice') hide(c); });
+    if (document.getElementById('h49-bestnotice')) return;
+    var d = document.createElement('section');
+    d.id = 'h49-bestnotice';
+    d.setAttribute('dir', 'rtl');
+    d.style.cssText = 'margin:14px 0;padding:26px 16px;border-radius:18px;background:#0b2e63;' +
+      'border:2px solid #f0c24a;text-align:center;color:#f5e6b8;font-weight:800;font-size:17px;line-height:2';
+    d.textContent = 'جوائز الموسم هتتعلن بعد نهاية البطولة ٤٩';
+    app.insertBefore(d, app.firstElementChild || null);
+  }
+
   function apply() {
     var home = route() === 'home';
     document.body.classList.toggle('h49-home', home);
@@ -159,6 +172,7 @@
 
     styles();
     hideOld(app);
+    if (route() === 'thebest') { bestClean(app); return; }
     if (!home) return;
 
     hero(app);
