@@ -43,10 +43,10 @@
     fr.style.cssText = 'display:block;width:100%;border:0;height:1250px;background:#04122c';
     var inner = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}\u003c/style>' +
+      '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}.s49{min-height:0!important}\u003c/style>' +
       window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
       '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
-      '\u003cscript>function h(){try{var a=document.body,b=document.documentElement;var v=Math.max(a.scrollHeight,a.offsetHeight,b.scrollHeight,b.offsetHeight);parent.postMessage({h49:Math.ceil(v)},"*")}catch(e){}}' +
+      '\u003cscript>function h(){try{var sec=document.querySelector(".s49");var v=0;if(sec){var kids=sec.children;for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();if(r.height>0){var b=r.bottom+window.scrollY;if(b>v)v=b;}}}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}parent.postMessage({h49:Math.ceil(v)+8},"*")}catch(e){}}' +
       'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,900);setInterval(h,900);\u003c/script>' +
       '</body></html>';
     fr.srcdoc = inner;
@@ -106,6 +106,25 @@
       if (card) card.style.setProperty('display', 'none', 'important');
       el.style.setProperty('display', 'none', 'important');
     });
+    Array.prototype.forEach.call(app.querySelectorAll('a[href]'), function (a) {
+      var h = (a.getAttribute('href') || '').toLowerCase();
+      if (/(elite-cup|super-shield)/.test(h)) {
+        var card = a.closest ? a.closest('.card') : null;
+        if (card) card.style.setProperty('display', 'none', 'important');
+        a.style.setProperty('display', 'none', 'important');
+      }
+    });
+    // أي كارت فيه كلام عن «ده أنا» / ربط لاعب قديم / رفض الطلب يتشال بالكامل
+    var RE_CLAIM = /ده أنا|لاعب قديم|اربط حسابك|تم رفض الطلب|رفض الطلب/;
+    Array.prototype.forEach.call(app.querySelectorAll('.card, .jok, .jf, section, div'), function (el) {
+      if (el.hasAttribute('data-h49-claim')) return;
+      var txt = (el.innerText || '').replace(/\s+/g, ' ');
+      if (!txt || txt.length > 400) return;
+      if (!RE_CLAIM.test(txt)) return;
+      if (el.querySelector('.card')) return; // سيب الأب، اخفي الكارت نفسه
+      el.setAttribute('data-h49-claim', '1');
+      el.style.setProperty('display', 'none', 'important');
+    });
     Array.prototype.forEach.call(app.querySelectorAll('p, div, span, small'), function (el) {
       if (el.children.length) return;
       var txt = el.textContent || '';
@@ -154,7 +173,17 @@
     t = setTimeout(apply, 50);
   }
 
+  function oldPageRedirect() {
+    var p = (location.pathname || '').toLowerCase();
+    if (/(elite-cup|super-shield|builds|changelog|release-check|templates-preview|admin-candidate|admin-preview|2-idx-fix|rollback-)/.test(p)) {
+      try { location.replace('index.html'); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+
   function boot() {
+    if (oldPageRedirect()) return;
     if (/^#\/?claim/.test(location.hash || '')) {
       try { location.replace(location.pathname + location.search + '#/'); } catch (e) {}
     }
