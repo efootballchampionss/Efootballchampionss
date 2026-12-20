@@ -122,7 +122,7 @@
     each(app.querySelectorAll('.tt, .chips, .fxp-homelock, .fxp-champs'), kill);
 
     /* «ده أنا» + أي لينك/زرار للكؤوس القديمة أو للجوايز اللي اتشالت */
-    each(app.querySelectorAll('a[href="#claim"], #claim, [data-claim], a[href*="elite-cup"], a[href*="super-shield"], a[href="#puskas"], a[href="#elo"]'), function (el) {
+    each(app.querySelectorAll('a[href="#claim"], #claim, [data-claim], a[href*="elite-cup"], a[href*="super-shield"], a[href*="puskas"], #pkHome, a[href="#elo"]'), function (el) {
       killUp(el);
     });
 
@@ -178,10 +178,13 @@
     }
     schedule();
     window.addEventListener('hashchange', schedule);
-    var app = document.getElementById('app');
-    if (app && window.MutationObserver) {
-      new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
+    window.addEventListener('load', schedule);
+    /* app.js بيعيد رسم #app أكتر من مرة، فبنراقب الصفحة كلها مش #app بس */
+    if (window.MutationObserver) {
+      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     }
+    /* شبكة أمان: مراجعة دورية خفيفة */
+    setInterval(function () { if (!document.hidden) schedule(); }, 1500);
   }
 
   if (document.readyState === 'loading') {
