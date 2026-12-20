@@ -46,7 +46,7 @@
       '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}\u003c/style>' +
       window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
       '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
-      '\u003cscript>function h(){try{parent.postMessage({h49:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}catch(e){}}' +
+      '\u003cscript>function h(){try{var a=document.body,b=document.documentElement;var v=Math.max(a.scrollHeight,a.offsetHeight,b.scrollHeight,b.offsetHeight);parent.postMessage({h49:Math.ceil(v)},"*")}catch(e){}}' +
       'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,900);setInterval(h,900);\u003c/script>' +
       '</body></html>';
     fr.srcdoc = inner;
