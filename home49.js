@@ -24,6 +24,7 @@
       'body.h49-home #app .fxp-homelock,' +
       'body.h49-home #app .tt,' +
       '#app .chips,' +
+      '#app .tt,' +
       'body.h49-home #app .chips,' +
       'body.h49-home #app .hero,' +
       'body.h49-home #app div:has(> #rgw){display:none!important}';
