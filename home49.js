@@ -22,6 +22,7 @@
       '#h49 picture,#h49 img{display:block;width:100%;height:auto}' +
       '@media (max-width:600px){#h49{margin:8px 0 12px;border-radius:16px}}' +
       /* إخفاء فوري للحظات اللي قبل الشيل النهائي (منع الوميض) */
+      '#app,#app>*,main.w.pg,.w.pg{min-height:0!important}' +
       '#app .chips,' +
       '#app .tt,' +
       '#app .fxp-homelock,' +
@@ -105,6 +106,7 @@
   var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|الكأس\s*والسوبر|elite-?cup|super-?shield/i;
   var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين/;
   var BLOCK_RE = /متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
+  var OLD48_RE = /موسم\s*(٤٨|48)/;
 
   function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
 
@@ -142,6 +144,7 @@
       if (!t || t.length > 400) return;
       if (CUP_RE.test(t)) { hideUp(el); return; }
       if (BLOCK_RE.test(t)) { hideUp(el); return; }
+      if (OLD48_RE.test(t)) { hideUp(el); return; }
       if (home && AWARD_RE.test(t)) hideUp(el);
     });
 
@@ -164,6 +167,28 @@
     app.insertBefore(d, app.firstElementChild || null);
   }
 
+  /* رسالة واضحة بدل الصفحة البيضاء */
+  function notice(app, id, text) {
+    if (document.getElementById(id)) return;
+    var d = document.createElement('section');
+    d.id = id;
+    d.setAttribute('dir', 'rtl');
+    d.style.cssText = 'margin:14px 0;padding:26px 16px;border-radius:18px;background:#0b2e63;' +
+      'border:2px solid #f0c24a;text-align:center;color:#f5e6b8;font-weight:800;font-size:17px;line-height:2';
+    d.textContent = text;
+    app.insertBefore(d, app.firstElementChild || null);
+  }
+
+  function standingsClean(app) {
+    var visible = 0;
+    each(app.children, function (c) {
+      if (c.id === 'h49-standnotice') return;
+      if (getComputedStyle(c).display !== 'none') visible++;
+    });
+    if (visible > 0) return;
+    notice(app, 'h49-standnotice', 'الترتيب هيفتح مع بداية البطولة ٤٩');
+  }
+
   function apply() {
     var home = route() === 'home';
     document.body.classList.toggle('h49-home', home);
@@ -173,6 +198,7 @@
     styles();
     hideOld(app);
     if (route() === 'thebest') { bestClean(app); return; }
+    if (route() === 'standings') { standingsClean(app); return; }
     if (!home) return;
 
     hero(app);
