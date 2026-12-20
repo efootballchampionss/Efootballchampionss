@@ -26,6 +26,12 @@
       '#app .tt,' +
       '#app .fxp-homelock,' +
       '#app .fxp-champs,' +
+      '#app #pkHome,' +
+      '#app #claim,' +
+      '#app a[href*="puskas"],' +
+      '#app a[href="#elo"],' +
+      '#app a[href*="elite-cup"],' +
+      '#app a[href*="super-shield"],' +
       'body.h49-home #app .hero{display:none!important}' +
       /* أي حاجة اتشالت بالـ JS بتتشال من الـ DOM خلاص */
     document.head.appendChild(st);
@@ -99,46 +105,42 @@
   var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|elite-?cup|super-?shield/i;
   var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين|متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
 
-  function kill(el) {
-    try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+  function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
+
+  function hide(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.getAttribute('data-h49-off') === '1') return;
+    el.setAttribute('data-h49-off', '1');
+    el.style.setProperty('display', 'none', 'important');
   }
 
-  /* يشيل العنصر، ولو هو جزء من كارت صغير يشيل الكارت كله */
-  function killUp(el, maxLen) {
+  /* يخفي العنصر، ولو هو جزء من كارت صغير يخفي الكارت كله */
+  function hideUp(el, maxLen) {
     if (!el || !el.parentNode) return;
     var c = el.closest ? el.closest('.card, details.ux-acc, li') : null;
     if (c && c !== document.getElementById('app') && !c.querySelector('#h49') &&
-        ((c.innerText || '').length <= (maxLen || 600))) { kill(c); return; }
-    kill(el);
+        ((c.innerText || '').length <= (maxLen || 600))) { hide(c); return; }
+    hide(el);
   }
 
-  function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
-
-  /* شيل أي أثر للموسم القديم من الواجهة (remove من الـ DOM، مش إخفاء) */
-  function purge(app) {
+  /* إخفاء كل أثر للموسم القديم — بالستايل مش بحذف النود، لأن app.js بيعيد رسم
+     نفس العناصر وده كان بيعمل لوب إعادة رسم لا نهائي. مفيش أي حاجة بتظهر للمستخدم. */
+  function hideOld(app) {
     var home = route() === 'home';
 
-    /* تبويبات الموسم القديم + شارات + كارت القفل */
-    each(app.querySelectorAll('.tt, .chips, .fxp-homelock, .fxp-champs'), kill);
+    each(app.querySelectorAll('.tt, .chips, .fxp-homelock, .fxp-champs, #pkHome, #claim, [data-claim], a[href="#claim"], a[href*="puskas"], a[href="#elo"], a[href*="elite-cup"], a[href*="super-shield"]'), hide);
 
-    /* «ده أنا» + أي لينك/زرار للكؤوس القديمة أو للجوايز اللي اتشالت */
-    each(app.querySelectorAll('a[href="#claim"], #claim, [data-claim], a[href*="elite-cup"], a[href*="super-shield"], a[href*="puskas"], #pkHome, a[href="#elo"]'), function (el) {
-      killUp(el);
-    });
-
-    /* أي كارت/سطر فيه كلام عن كأس النخبة أو درع السوبر */
     each(app.querySelectorAll('.card, details, a, button, section, p, li, span, h1, h2, h3, div'), function (el) {
       if (!el.isConnected || !el.parentNode) return;
       var t = (el.innerText || '').replace(/\s+/g, ' ').trim();
       if (!t || t.length > 400) return;
-      if (CUP_RE.test(t)) { killUp(el); return; }
-      if (home && AWARD_RE.test(t)) killUp(el);
+      if (CUP_RE.test(t)) { hideUp(el); return; }
+      if (home && AWARD_RE.test(t)) hideUp(el);
     });
 
-    /* «ده أنا» لو ظهر في نص لوحده */
     each(app.querySelectorAll('p, div, span, small, b'), function (el) {
       if (el.children.length || !el.isConnected) return;
-      if ((el.textContent || '').indexOf('ده أنا') > -1) killUp(el, 400);
+      if ((el.textContent || '').indexOf('ده أنا') > -1) hideUp(el, 400);
     });
   }
 
@@ -149,7 +151,7 @@
     if (!app || !app.children.length) return;
 
     styles();
-    purge(app);
+    hideOld(app);
     if (!home) return;
 
     hero(app);
