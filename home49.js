@@ -102,7 +102,7 @@
     else app.insertBefore(d, app.firstElementChild || null);
   }
 
-  var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|elite-?cup|super-?shield/i;
+  var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|الكأس\s*والسوبر|elite-?cup|super-?shield/i;
   var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين|متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
 
   function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
@@ -129,6 +129,11 @@
     var home = route() === 'home';
 
     each(app.querySelectorAll('.tt, .chips, .fxp-homelock, .fxp-champs, #pkHome, #claim, [data-claim], a[href="#claim"], a[href*="puskas"], a[href="#elo"], a[href*="elite-cup"], a[href*="super-shield"]'), hide);
+    each(app.querySelectorAll('details.ux-acc'), function (d) {
+      var sm = d.querySelector('summary');
+      var st = ((sm ? sm.innerText : d.innerText) || '').replace(/\s+/g, ' ').trim();
+      if (st.length <= 60 && CUP_RE.test(st)) hide(d);
+    });
 
     each(app.querySelectorAll('.card, details, a, button, section, p, li, span, h1, h2, h3, div'), function (el) {
       if (!el.isConnected || !el.parentNode) return;
