@@ -52,7 +52,13 @@
   }
 
   function hero(app) {
-    if (interactive(app)) return;
+    if (interactive(app)) {
+      var ex = document.getElementById('h49');
+      if (ex && app.firstElementChild !== ex) app.insertBefore(ex, app.firstElementChild || null);
+      var c = document.getElementById('h49-cta');
+      if (c && ex && c.previousSibling !== ex) ex.parentNode.insertBefore(c, ex.nextSibling);
+      return;
+    }
     var existing = document.getElementById('h49');
     if (existing) {
       if (app.firstElementChild !== existing) app.insertBefore(existing, app.firstElementChild);
