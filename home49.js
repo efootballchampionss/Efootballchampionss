@@ -38,7 +38,11 @@
   }
 
   function hero(app) {
-    if (document.getElementById('h49')) return;
+    var existing = document.getElementById('h49');
+    if (existing) {
+      if (app.firstElementChild !== existing) app.insertBefore(existing, app.firstElementChild);
+      return;
+    }
     var sec = document.createElement('section');
     sec.id = 'h49';
     sec.innerHTML =
