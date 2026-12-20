@@ -185,6 +185,8 @@
     each(app.querySelectorAll('table, .lgc-pn, .tabs, .card'), function (el) {
       if (hasContent) return;
       if (getComputedStyle(el).display === 'none') return;
+      var r = el.getBoundingClientRect();
+      if (r.height < 5 || r.width < 5) return;
       if ((el.innerText || '').replace(/\s+/g, '').length < 10) return;
       hasContent = true;
     });
