@@ -103,7 +103,8 @@
   }
 
   var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|الكأس\s*والسوبر|elite-?cup|super-?shield/i;
-  var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين|متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
+  var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين/;
+  var BLOCK_RE = /متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
 
   function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
 
@@ -140,6 +141,7 @@
       var t = (el.innerText || '').replace(/\s+/g, ' ').trim();
       if (!t || t.length > 400) return;
       if (CUP_RE.test(t)) { hideUp(el); return; }
+      if (BLOCK_RE.test(t)) { hideUp(el); return; }
       if (home && AWARD_RE.test(t)) hideUp(el);
     });
 
