@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>محرك السويسري — اختبار على الداتابيز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0b2e63;--b:#1270d8;--g:#f0c24a;--m:#16407f;--t:#e8f0fc;--dim:#b9cdee;--ok:#38d39f;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Alexandria,Tahoma,Arial,sans-serif;background:var(--n);color:var(--t);line-height:1.6;padding-bottom:40px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+header{background:linear-gradient(180deg,#0d3d8f,#0b2e63);border-bottom:2px solid var(--g);padding:16px 0 12px;margin-bottom:14px}
+h1{margin:0;font-size:1.35rem;font-weight:900}
+.kicker{color:var(--g);font-size:.78rem;letter-spacing:1px;font-weight:700}
+.sub{color:var(--dim);font-size:.84rem;margin:4px 0 0}
+.card{background:var(--m);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 6px #0b234914}
+.card h2{margin:0 0 10px;font-size:1rem;color:var(--g)}
+button{font:inherit;font-weight:700;border:0;border-radius:11px;padding:9px 14px;cursor:pointer;margin:3px 3px 3px 0}
+.primary{background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700}
+.ghost{background:#0d3d8f;color:var(--t);border:1px solid #2a5fa8}
+.danger{background:#5a1626;color:#ffd7d7;border:1px solid #a33}
+button:disabled{opacity:.45;cursor:not-allowed}
+.log{background:#081f45;border-radius:12px;padding:10px;font-size:.78rem;max-height:220px;overflow:auto;white-space:pre-wrap;font-family:ui-monospace,monospace;direction:ltr;text-align:left}
+ul.checks{list-style:none;margin:0;padding:0}
+ul.checks li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #ffffff14;font-size:.85rem}
+ul.checks li:last-child{border:0}
+.ok .ic{color:var(--ok)}.bad .ic{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:10px 0}
+.stat{background:#0d3d8f;border-radius:12px;padding:9px 6px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:#fff}
+.stat span{font-size:.7rem;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th,td{padding:5px 3px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
+th{color:var(--dim);font-size:.7rem}
+td.nm{text-align:right;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+tr.q td{background:#f0c24a12}tr.q td.rk{color:var(--g);font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.match{display:flex;align-items:center;gap:6px;background:#0d3d8f;border-radius:9px;padding:6px 8px;font-size:.76rem}
+.match .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .n.l{text-align:left}
+.match .sc{flex:0 0 auto;direction:rtl;background:#0b2e63;border-radius:7px;padding:1px 7px;font-weight:800;color:var(--g);display:inline-flex;gap:4px}
+.match .sc i{font-style:normal;opacity:.55}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.brk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.tie{background:#0d3d8f;border-radius:9px;padding:7px 9px;font-size:.78rem;display:flex;gap:6px;align-items:center}
+.tie .sl{color:var(--g);font-weight:900;font-size:.7rem}
+.err{background:#4a1020;border:1px solid var(--bad);color:#ffd7d7}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">أبطال إيفوتبول · نسخة تجريبية</div>
+  <h1>محرك السويسري — الاختبار الكامل على الداتابيز</h1>
+  <p class="sub">الصفحة دي بتنشئ بطولة ٦٤ لاعب في جداول swiss_*، تولّد ٥ جولات، تسجّل النتايج، وتطلع الترتيب والتأهل والبراكيت — كله من صفوف حقيقية.</p>
+</div></header>
+
+<div class="wrap">
+  <div id="err" class="card err" hidden></div>
+
+  <div class="card">
+    <h2>الخطوات</h2>
+    <button class="primary" id="b1">١. أنشئ بطولة ٦٤ لاعب</button>
+    <button class="ghost" id="b2">٢. ولّد الجولة التالية</button>
+    <button class="ghost" id="b3">٣. سجّل نتايج الجولة (محاكاة)</button>
+    <button class="ghost" id="b4">٤. اقرأ من الداتابيز واعرض</button>
+    <button class="danger" id="b0">امسح بطولة الاختبار</button>
+    <div class="log" id="log">جاهز.</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2>الفحوصات</h2>
+    <ul class="checks" id="checks"><li class="bad"><span class="ic">…</span><span>لسه مفيش بطولة</span></li></ul>
+  </div>
+
+  <div class="card">
+    <h2>الترتيب (من صفوف الداتابيز)</h2>
+    <div style="overflow:auto;max-height:420px">
+      <table id="table"><thead><tr>
+        <th>#</th><th style="text-align:right">اللاعب</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th>
+        <th>نقاط</th><th>فارق</th><th>نقاط الخصوم</th><th>الـview</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>دور الـ١٦</h2>
+    <div class="brk" id="bracket"></div>
+  </div>
+
+  <div id="rounds"></div>
+</div>
+
+<script src="./swiss-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.SwissEngine;
+  var URL_BASE = 'https://vivlrocmcjbjakbdoubs.supabase.co';
+  var KEY = 'sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
+  var N = 64, ROUNDS = 5;
+  var logEl = document.getElementById('log');
+
+  function log(msg) {
+    logEl.textContent = (logEl.textContent === 'جاهز.' ? '' : logEl.textContent + '\n') + msg;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function fail(msg) {
+    var e = document.getElementById('err');
+    e.hidden = false;
+    e.textContent = msg;
+    log('ERROR: ' + msg);
+  }
+  function clearErr() { document.getElementById('err').hidden = true; }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({
+      apikey: KEY,
+      Authorization: 'Bearer ' + KEY,
+      'Content-Type': 'application/json'
+    }, opts.headers || {});
+    return fetch(URL_BASE + '/rest/v1/' + path, Object.assign({}, opts, { headers: headers }))
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          if (!r.ok) throw new Error(r.status + ' ' + txt.slice(0, 300));
+          return txt ? JSON.parse(txt) : null;
+        });
+      });
+  }
+
+  function players64() {
+    var out = [];
+    for (var i = 1; i <= N; i++) {
+      out.push({
+        id: 'p' + i,
+        name: 'لاعب ' + (i < 10 ? '0' + i : i),
+        rating: 1000 + Math.round(400 * Math.cos(i * 1.7) + (i % 7) * 11)
+      });
+    }
+    return out;
+  }
+
+  function tid() { return localStorage.getItem('swiss_test_tid'); }
+
+  /* ---------- 1: create ---------- */
+  function create() {
+    clearErr();
+    return api('swiss_tournaments', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        name: 'بطولة اختبار — ٦٤ لاعب',
+        season: 'test',
+        players_count: N,
+        rounds_total: ROUNDS,
+        qualify_count: 16,
+        seed_mode: 'rating',
+        first_round: 'fold',
+        status: 'running'
+      })
+    }).then(function (rows) {
+      var id = rows[0].id;
+      localStorage.setItem('swiss_test_tid', id);
+      log('tournament ' + id);
+      var ps = players64();
+      var order = ps.map(function (_, i) { return i; });
+      order.forEach(function (idx, pos) { ps[idx].seed = pos + 1; });
+      return api('swiss_players', {
+        method: 'POST',
+        body: JSON.stringify(ps.map(function (p) {
+          return { tournament_id: id, player_key: p.id, name: p.name, rating: p.rating, seed: p.seed };
+        }))
+      }).then(function () {
+        log('64 player rows inserted');
+        return load();
+      });
+    });
+  }
+
+  /* ---------- load ---------- */
+  function load() {
+    var id = tid();
+    if (!id) return Promise.reject(new Error('مفيش بطولة — اضغط ١ الأول'));
+    return Promise.all([
+      api('swiss_players?tournament_id=eq.' + id + '&select=id,player_key,name,seed,rating&order=seed'),
+      api('swiss_rounds?tournament_id=eq.' + id + '&select=id,number,floats&order=number'),
+      api('swiss_matches?select=id,round_id,board,player_a,player_b,score_a,score_b,is_bye&order=board'),
+      api('swiss_standings?tournament_id=eq.' + id + '&select=*')
+    ]).then(function (r) {
+      return { id: id, players: r[0], rounds: r[1], matches: r[2], view: r[3] };
+    });
+  }
+
+  /* rows -> engine state */
+  function toState(d) {
+    var byDbId = {};
+    d.players.forEach(function (p) { byDbId[p.id] = p; });
+    var state = { players: [], rounds: [], firstRoundPairing: 'fold', seedMode: 'rating' };
+    d.players.forEach(function (p) {
+      state.players.push({ id: p.player_key, name: p.name, rating: p.rating, seed: p.seed });
+    });
+    var roundIds = {};
+    d.rounds.forEach(function (r) { roundIds[r.id] = r.number; });
+    d.rounds.forEach(function (r) {
+      state.rounds.push({
+        number: r.number,
+        matches: d.matches.filter(function (m) { return m.round_id === r.id; })
+          .sort(function (a, b) { return a.board - b.board; })
+          .map(function (m) {
+            return {
+              dbId: m.id,
+              board: m.board,
+              a: m.player_a ? byDbId[m.player_a].player_key : null,
+              b: m.player_b ? byDbId[m.player_b].player_key : null,
+              sa: m.score_a, sb: m.score_b, bye: m.is_bye
+            };
+          }),
+        floats: 0
+      });
+    });
+    return state;
+  }
+
+  /* ---------- 2: next round ---------- */
+  function nextRound() {
+    clearErr();
+    return load().then(function (d) {
+      var state = toState(d);
+      if (state.rounds.length >= ROUNDS) { log('خلصت الـ٥ جولات'); return render(d); }
+      var round = E.nextRound(state);
+      log('engine round ' + round.number + ' floats=' + round.floats);
+      var dbId = {};
+      d.players.forEach(function (p) { dbId[p.player_key] = p.id; });
+      return api('swiss_rounds', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ tournament_id: d.id, number: round.number, floats: round.floats })
+      }).then(function (rows) {
+        var rid = rows[0].id;
+        var rowsIn = round.matches.map(function (m) {
+          return {
+            round_id: rid, board: m.board,
+            player_a: dbId[m.a],
+            player_b: m.b ? dbId[m.b] : null,
+            is_bye: !!m.bye
+          };
+        });
+        return api('swiss_matches', { method: 'POST', body: JSON.stringify(rowsIn) })
+          .then(function () { log('round ' + round.number + ': ' + rowsIn.length + ' match rows'); return load(); })
+          .then(render);
+      });
+    });
+  }
+
+  /* ---------- 3: results ---------- */
+  function results() {
+    clearErr();
+    return load().then(function (d) {
+      var state = toState(d);
+      var open = state.rounds.filter(function (r) {
+        return r.matches.some(function (m) { return !m.bye && m.sa == null; });
+      });
+      if (!open.length) { log('مفيش جولة مفتوحة'); return render(d); }
+      var round = open[open.length - 1];
+      var rand = E.mulberry32(1000 + round.number);
+      var rating = {};
+      state.players.forEach(function (p) { rating[p.id] = p.rating; });
+      var jobs = [];
+      round.matches.forEach(function (m) {
+        if (m.bye) return;
+        var pa = 1 / (1 + Math.pow(10, (rating[m.b] - rating[m.a]) / 400));
+        var roll = rand(), dr = rand(), sa, sb;
+        if (dr < 0.22) { sa = sb = (rand() < 0.5 ? 1 : 0) + (rand() < 0.25 ? 1 : 0); }
+        else if (roll < pa) { sa = 1 + Math.floor(rand() * 3); sb = Math.floor(rand() * Math.min(sa, 2)); }
+        else { sb = 1 + Math.floor(rand() * 3); sa = Math.floor(rand() * Math.min(sb, 2)); }
+        jobs.push(api('swiss_matches?id=eq.' + m.dbId, {
+          method: 'PATCH',
+          body: JSON.stringify({ score_a: sa, score_b: sb, entered_by: 'test-sim', entered_at: new Date().toISOString() })
+        }));
+      });
+      return Promise.all(jobs).then(function () {
+        log('round ' + round.number + ': ' + jobs.length + ' results written');
+        return load();
+      }).then(render);
+    });
+  }
+
+  /* ---------- render + checks ---------- */
+  function render(d) {
+    var state = toState(d);
+    var st = E.standings(state);
+    var q = E.qualify(state, 16);
+    var inv = E.invariants(state);
+
+    var played = d.matches.filter(function (m) { return m.score_a != null || m.is_bye; }).length;
+    var repeats = inv.repeatPairs;
+    var viewById = {};
+    (d.view || []).forEach(function (v) { viewById[v.player_id] = v; });
+    var dbId = {};
+    d.players.forEach(function (p) { dbId[p.player_key] = p.id; });
+
+    var viewOk = 0, viewBad = 0, mismatch = [];
+    st.forEach(function (p) {
+      var v = viewById[dbId[p.id]];
+      if (!v) { viewBad++; return; }
+      if (v.points === p.points && v.goal_diff === p.gd && v.buchholz === p.buchholz && v.played === p.played) viewOk++;
+      else { viewBad++; mismatch.push(p.name); }
+    });
+
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><b>' + d.players.length + '</b><span>لاعب في الداتابيز</span></div>' +
+      '<div class="stat"><b>' + d.rounds.length + '</b><span>جولة</span></div>' +
+      '<div class="stat"><b>' + played + '</b><span>مباراة مسجّلة</span></div>' +
+      '<div class="stat"><b>' + repeats.length + '</b><span>مواجهة مكررة</span></div>' +
+      '<div class="stat"><b>' + inv.minPlayed + '/' + inv.maxPlayed + '</b><span>مباريات لكل لاعب</span></div>';
+
+    var rows = [];
+    function row(ok, text) {
+      rows.push('<li class="' + (ok ? 'ok' : 'bad') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span>' + text + '</span></li>');
+    }
+    row(d.players.length === 64, '٦٤ صف لاعب في الداتابيز (' + d.players.length + ')');
+    row(repeats.length === 0, repeats.length === 0 ? 'مفيش مواجهة مكررة في الـ' + played + ' مباراة' : repeats.length + ' مواجهة مكررة');
+    row(inv.minPlayed === d.rounds.length && inv.maxPlayed === d.rounds.length,
+        'كل لاعب لعب ' + d.rounds.length + ' مباريات (أقل ' + inv.minPlayed + ' · أكتر ' + inv.maxPlayed + ')');
+    row(inv.totalPoints === inv.expectedPoints, 'النقاط متسقة: ' + inv.totalPoints + ' = ٣×' + inv.decisive + ' + ٢×' + inv.drawn);
+    row(inv.gdSum === 0, 'مجموع فارق الأهداف = ' + inv.gdSum);
+    row(viewBad === 0, 'الـview في الداتابيز = حساب المحرك لكل الـ٦٤ لاعب (' + viewOk + '/' + d.players.length + ')' + (mismatch.length ? ' — مختلفين: ' + mismatch.slice(0, 3).join(', ') : ''));
+    var fl = d.rounds.map(function (r) { return r.floats || 0; });
+    row(true, 'floats (مواجهات بره مجموعة النقاط): ' + fl.join(' · ') + ' = ' + fl.reduce(function (a, b) { return a + b; }, 0));
+    document.getElementById('checks').innerHTML = rows.join('');
+
+    var tbody = document.querySelector('#table tbody');
+    tbody.innerHTML = st.map(function (p) {
+      var v = viewById[dbId[p.id]];
+      var cls = p.rank <= 16 ? 'q' : '';
+      return '<tr class="' + cls + '"><td class="rk">' + p.rank + '</td><td class="nm">' + p.name + '</td>' +
+        '<td>' + p.played + '</td><td>' + p.wins + '</td><td>' + p.draws + '</td><td>' + p.losses + '</td>' +
+        '<td><b>' + p.points + '</b></td><td class="num">' + (p.gd > 0 ? '+' : '') + p.gd + '</td><td>' + p.buchholz + '</td>' +
+        '<td>' + (v ? v.points + '/' + v.goal_diff + '/' + v.buchholz : '—') + '</td></tr>';
+    }).join('');
+
+    document.getElementById('bracket').innerHTML = q.bracket.map(function (b) {
+      return '<div class="tie"><span class="sl">' + b.slot + '</span><span>' + b.a.rank + '. ' + b.a.name + '</span><span>×</span><span>' + b.b.rank + '. ' + b.b.name + '</span></div>';
+    }).join('');
+
+    var byId = {};
+    st.forEach(function (p) { byId[p.id] = p; });
+    document.getElementById('rounds').innerHTML = state.rounds.map(function (r) {
+      return '<div class="card"><h2>الجولة ' + r.number + '</h2><div class="grid">' + r.matches.map(function (m) {
+        if (m.bye) return '<div class="match"><span class="n">' + byId[m.a].name + '</span><span class="sc"><i>باي</i></span></div>';
+        return '<div class="match"><span class="n">' + byId[m.a].name + '</span>' +
+          '<span class="sc"><b>' + (m.sa == null ? '-' : m.sa) + '</b><i>-</i><b>' + (m.sb == null ? '-' : m.sb) + '</b></span>' +
+          '<span class="n l">' + byId[m.b].name + '</span></div>';
+      }).join('') + '</div></div>';
+    }).join('');
+
+    window.__last = { state: state, inv: inv, q: q };
+    return d;
+  }
+
+  function wipe() {
+    var id = tid();
+    if (!id) { log('مفيش بطولة'); return; }
+    api('swiss_tournaments?id=eq.' + id, { method: 'DELETE' }).then(function () {
+      localStorage.removeItem('swiss_test_tid');
+      log('اتمسحت البطولة ' + id);
+      document.getElementById('checks').innerHTML = '<li class="bad"><span class="ic">…</span><span>مفيش بطولة</span></li>';
+    });
+  }
+
+  function wire(id, fn) {
+    document.getElementById(id).addEventListener('click', function () {
+      var b = document.getElementById(id);
+      b.disabled = true;
+      Promise.resolve().then(fn).catch(function (e) { fail(e.message || String(e)); })
+        .then(function () { b.disabled = false; });
+    });
+  }
+  wire('b1', create);
+  wire('b2', nextRound);
+  wire('b3', results);
+  wire('b4', function () { clearErr(); return load().then(render); });
+  wire('b0', wipe);
+
+  // auto-load if a tournament exists
+  if (tid()) load().then(render).catch(function (e) { log('load: ' + e.message); });
+})();
+</script>
+</body>
+</html>
