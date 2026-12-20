@@ -1,7 +1,9 @@
 /* home49.js — الرئيسية = إعلان البطولة 49 (النظام السويسري)
-   بيشتغل بعد ما app.js يرسم الرئيسية: بيحط البوستر فوق، وبيخفي كروت موسم 47
-   و الكأس و السوبر من الرئيسية بس (hide مش delete). الصفحات القديمة
-   (elite-cup.html / super-shield.html) شغالة زي ما هي باللينك المباشر. */
+   بيشتغل بعد ما app.js يرسم أي صفحة: بيحط البوستر فوق على الرئيسية، وبيشيل
+   من الواجهة نهائيًا (remove من الـ DOM، من غير أي لمس للداتا) كل أثر لموسم 47
+   القديم: كأس النخبة، درع السوبر، تبويبات الموسم، كارت القفل، جوايز بوشكاش،
+   أقوى اللاعبين، متصدرين المستويات، وقسم «ده أنا».
+   الصفحات القديمة (elite-cup.html / super-shield.html) بتحوّل على index.html. */
 (function () {
   'use strict';
 
@@ -19,15 +21,13 @@
       'background:#0b2e63;box-shadow:0 8px 26px #00000066}' +
       '#h49 picture,#h49 img{display:block;width:100%;height:auto}' +
       '@media (max-width:600px){#h49{margin:8px 0 12px;border-radius:16px}}' +
-      /* كل اللي بيتشال من الرئيسية — على الرئيسية بس */
-      'body.h49-home #app .fxp-champs,' +
-      'body.h49-home #app .fxp-homelock,' +
-      'body.h49-home #app .tt,' +
+      /* إخفاء فوري للحظات اللي قبل الشيل النهائي (منع الوميض) */
       '#app .chips,' +
       '#app .tt,' +
-      'body.h49-home #app .chips,' +
-      'body.h49-home #app .hero,' +
-      'body.h49-home #app div:has(> #rgw){display:none!important}';
+      '#app .fxp-homelock,' +
+      '#app .fxp-champs,' +
+      'body.h49-home #app .hero{display:none!important}' +
+      /* أي حاجة اتشالت بالـ JS بتتشال من الـ DOM خلاص */
     document.head.appendChild(st);
   }
 
@@ -96,48 +96,49 @@
     else app.insertBefore(d, app.firstElementChild || null);
   }
 
-  function accIsOld(el) {
-    var s = el.querySelector('summary');
-    var t = ((s ? s.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim();
-    return /^(التسجيل والموسم الجاي|نظام الدوري والنقط|مواعيد الجولات|الكأس والسوبر)/.test(t);
+  var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|elite-?cup|super-?shield/i;
+  var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين|متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
+
+  function kill(el) {
+    try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
   }
 
-  function hideClaim(app) {
-    Array.prototype.forEach.call(app.querySelectorAll('a[href="#claim"], #claim, [data-claim]'), function (el) {
-      var card = el.closest ? el.closest('.card') : null;
-      if (card) card.style.setProperty('display', 'none', 'important');
-      el.style.setProperty('display', 'none', 'important');
+  /* يشيل العنصر، ولو هو جزء من كارت صغير يشيل الكارت كله */
+  function killUp(el, maxLen) {
+    if (!el || !el.parentNode) return;
+    var c = el.closest ? el.closest('.card, details.ux-acc, li') : null;
+    if (c && c !== document.getElementById('app') && !c.querySelector('#h49') &&
+        ((c.innerText || '').length <= (maxLen || 600))) { kill(c); return; }
+    kill(el);
+  }
+
+  function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
+
+  /* شيل أي أثر للموسم القديم من الواجهة (remove من الـ DOM، مش إخفاء) */
+  function purge(app) {
+    var home = route() === 'home';
+
+    /* تبويبات الموسم القديم + شارات + كارت القفل */
+    each(app.querySelectorAll('.tt, .chips, .fxp-homelock, .fxp-champs'), kill);
+
+    /* «ده أنا» + أي لينك/زرار للكؤوس القديمة أو للجوايز اللي اتشالت */
+    each(app.querySelectorAll('a[href="#claim"], #claim, [data-claim], a[href*="elite-cup"], a[href*="super-shield"], a[href="#puskas"], a[href="#elo"]'), function (el) {
+      killUp(el);
     });
-    Array.prototype.forEach.call(app.querySelectorAll('a[href]'), function (a) {
-      var h = (a.getAttribute('href') || '').toLowerCase();
-      if (/(elite-cup|super-shield)/.test(h)) {
-        var card = a.closest ? a.closest('.card') : null;
-        if (card) card.style.setProperty('display', 'none', 'important');
-        a.style.setProperty('display', 'none', 'important');
-      }
+
+    /* أي كارت/سطر فيه كلام عن كأس النخبة أو درع السوبر */
+    each(app.querySelectorAll('.card, details, a, button, section, p, li, span, h1, h2, h3, div'), function (el) {
+      if (!el.isConnected || !el.parentNode) return;
+      var t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!t || t.length > 400) return;
+      if (CUP_RE.test(t)) { killUp(el); return; }
+      if (home && AWARD_RE.test(t)) killUp(el);
     });
-    // أي كارت/تفاصيل فيه كلام عن «ده أنا» أو ربط لاعب قديم أو رفض الطلب يتشال
-    var RE_CLAIM = /ده أنا|لاعب قديم|اربط حسابك|تم رفض الطلب|رفض الطلب/;
-    Array.prototype.forEach.call(app.querySelectorAll('details, .card, .jok, .jf, section'), function (el) {
-      if (el.hasAttribute('data-h49-claim')) return;
-      var txt = (el.innerText || '').replace(/\s+/g, ' ');
-      if (!txt || txt.length > 400) return;
-      if (!RE_CLAIM.test(txt)) return;
-      if (/دخول|ادخل|اعمل حساب|تسجيل الدخول/.test(txt)) return;
-      if (el.querySelector('.card') && !el.classList.contains('card')) return;
-      el.setAttribute('data-h49-claim', '1');
-      el.style.setProperty('display', 'none', 'important');
-    });
-    Array.prototype.forEach.call(app.querySelectorAll('p, div, span, small'), function (el) {
-      if (el.children.length) return;
-      var txt = el.textContent || '';
-      if (txt.indexOf('ده أنا') > -1) {
-        el.textContent = 'أول مرة؟ اعمل حساب، وبعدها سجّل في البطولة وتابع نتايجك من حسابك.';
-      }
-    });
-    Array.prototype.forEach.call(app.querySelectorAll('a, button, div'), function (el) {
-      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^انت لاعب قديم/.test(t) || /^ده أنا/.test(t)) el.style.setProperty('display', 'none', 'important');
+
+    /* «ده أنا» لو ظهر في نص لوحده */
+    each(app.querySelectorAll('p, div, span, small, b'), function (el) {
+      if (el.children.length || !el.isConnected) return;
+      if ((el.textContent || '').indexOf('ده أنا') > -1) killUp(el, 400);
     });
   }
 
@@ -147,27 +148,12 @@
     var app = document.getElementById('app');
     if (!app || !app.children.length) return;
 
-    hideClaim(app);
     styles();
+    purge(app);
     if (!home) return;
 
     hero(app);
     cta(app);
-
-    Array.prototype.forEach.call(app.querySelectorAll('details.ux-acc'), function (d) {
-      if (accIsOld(d) && !d.hasAttribute('data-h49')) {
-        d.setAttribute('data-h49', '1');
-        d.style.setProperty('display', 'none', 'important');
-      }
-    });
-
-    Array.prototype.forEach.call(app.querySelectorAll('.card'), function (c) {
-      var h = c.querySelector('h2');
-      if (h && /متصدرين كل دوري/.test(h.textContent) && !c.hasAttribute('data-h49')) {
-        c.setAttribute('data-h49', '1');
-        c.style.setProperty('display', 'none', 'important');
-      }
-    });
   }
 
   var t = null;
