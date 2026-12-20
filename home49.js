@@ -107,6 +107,7 @@
   var AWARD_RE = /جايزة\s*بوشكاش|جائزة\s*بوشكاش|أقوى\s*اللاعبين/;
   var BLOCK_RE = /متصدرين\s*المستويات|متصدرين\s*كل\s*دوري/;
   var OLD48_RE = /موسم\s*(٤٨|48)/;
+  var OLD47_RE = /موسم\s*(٤٧|47)/;
 
   function each(list, fn) { Array.prototype.slice.call(list).forEach(fn); }
 
@@ -145,6 +146,7 @@
       if (CUP_RE.test(t)) { hideUp(el); return; }
       if (BLOCK_RE.test(t)) { hideUp(el); return; }
       if (OLD48_RE.test(t)) { hideUp(el); return; }
+      if (t.length <= 120 && OLD47_RE.test(t)) { hideUp(el, 400); return; }
       if (home && AWARD_RE.test(t)) hideUp(el);
     });
 
@@ -205,6 +207,8 @@
 
     styles();
     hideOld(app);
+    var standNotice = document.getElementById('h49-standnotice');
+    if (standNotice && route() !== 'standings') standNotice.parentNode.removeChild(standNotice);
     if (route() === 'thebest') { bestClean(app); return; }
     if (route() === 'standings') { standingsClean(app); return; }
     if (!home) return;
