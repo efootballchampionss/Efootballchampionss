@@ -29,7 +29,31 @@
     document.head.appendChild(st);
   }
 
+  function interactive(app) {
+    if (!window.S49_HERO) return false;
+    if (document.getElementById('h49')) return true;
+    var st = document.createElement('style');
+    st.textContent = window.S49_HERO.css;
+    document.head.appendChild(st);
+    var sec = document.createElement('section');
+    sec.id = 'h49';
+    sec.className = 'h49';
+    sec.style.border = '0';
+    sec.style.background = 'transparent';
+    sec.style.boxShadow = 'none';
+    sec.innerHTML = window.S49_HERO.html;
+    app.insertBefore(sec, app.firstElementChild || null);
+    if (window.S49_HERO.js) {
+      var sc = document.createElement('script');
+      sc.textContent = window.S49_HERO.js;
+      document.body.appendChild(sc);
+    }
+    return true;
+  }
+
   function hero(app) {
+    var preview = /(^|[?&])preview=49(&|$)/.test(location.search);
+    if (preview && interactive(app)) return;
     var existing = document.getElementById('h49');
     if (existing) {
       if (app.firstElementChild !== existing) app.insertBefore(existing, app.firstElementChild);
@@ -51,7 +75,18 @@
     return /^(التسجيل والموسم الجاي|نظام الدوري والنقط|مواعيد الجولات|الكأس والسوبر)/.test(t);
   }
 
+  function hideClaim(app) {
+    Array.prototype.forEach.call(app.querySelectorAll('a[href="#claim"], #claim, [data-claim]'), function (el) {
+      el.style.setProperty('display', 'none', 'important');
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('a, button, div'), function (el) {
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^انت لاعب قديم/.test(t) || /^ده أنا/.test(t)) el.style.setProperty('display', 'none', 'important');
+    });
+  }
+
   function apply() {
+    var preview = /(^|[?&])preview=49(&|$)/.test(location.search);
     var home = route() === 'home';
     document.body.classList.toggle('h49-home', home);
     if (!home) return;
@@ -61,6 +96,7 @@
 
     styles();
     hero(app);
+    if (preview) hideClaim(app);
 
     Array.prototype.forEach.call(app.querySelectorAll('details.ux-acc'), function (d) {
       if (accIsOld(d) && !d.hasAttribute('data-h49')) {
