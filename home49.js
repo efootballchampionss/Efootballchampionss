@@ -23,6 +23,7 @@
       'body.h49-home #app .fxp-champs,' +
       'body.h49-home #app .fxp-homelock,' +
       'body.h49-home #app .tt,' +
+      '#app .chips,' +
       'body.h49-home #app .chips,' +
       'body.h49-home #app .hero,' +
       'body.h49-home #app div:has(> #rgw){display:none!important}';
@@ -146,9 +147,9 @@
     if (!app || !app.children.length) return;
 
     hideClaim(app);
+    styles();
     if (!home) return;
 
-    styles();
     hero(app);
     cta(app);
 
