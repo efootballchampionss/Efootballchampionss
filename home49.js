@@ -121,6 +121,7 @@
       var txt = (el.innerText || '').replace(/\s+/g, ' ');
       if (!txt || txt.length > 400) return;
       if (!RE_CLAIM.test(txt)) return;
+      if (/دخول|ادخل|اعمل حساب|تسجيل الدخول/.test(txt)) return; // كارت الدخول يفضل
       if (el.querySelector('.card')) return; // سيب الأب، اخفي الكارت نفسه
       el.setAttribute('data-h49-claim', '1');
       el.style.setProperty('display', 'none', 'important');
