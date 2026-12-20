@@ -69,6 +69,10 @@
       hide
     );
 
+    // كارت تسجيل موسم 48 (التسجيل مقفول أصلاً) — بيتشال من الرئيسية
+    var rgw = document.getElementById('rgw');
+    if (rgw) hide(rgw.parentElement || rgw);
+
     Array.prototype.forEach.call(app.querySelectorAll('details.ux-acc'), function (d) {
       if (accIsOld(d)) hide(d);
     });
