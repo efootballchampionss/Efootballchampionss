@@ -52,8 +52,7 @@
   }
 
   function hero(app) {
-    var preview = /(^|[?&])preview=49(&|$)/.test(location.search);
-    if (preview && interactive(app)) return;
+    if (interactive(app)) return;
     var existing = document.getElementById('h49');
     if (existing) {
       if (app.firstElementChild !== existing) app.insertBefore(existing, app.firstElementChild);
@@ -67,6 +66,18 @@
       '<img src="49-square.png" alt="البطولة 49 — النظام السويسري · ٦٤ لاعب · ٥ جولات">' +
       '</picture>';
     app.insertBefore(sec, app.firstElementChild || null);
+  }
+
+  function cta(app) {
+    if (document.getElementById('h49-cta')) return;
+    var d = document.createElement('div');
+    d.id = 'h49-cta';
+    d.innerHTML = '<a href="49-register.html" style="display:block;text-align:center;margin:12px 0 18px;' +
+      'padding:15px 12px;border-radius:16px;background:#f0c24a;color:#08122a;font-weight:900;font-size:17px;' +
+      'text-decoration:none;box-shadow:0 6px 18px #00000055">سجّل في البطولة 49</a>';
+    var h = document.getElementById('h49');
+    if (h && h.parentNode) h.parentNode.insertBefore(d, h.nextSibling);
+    else app.insertBefore(d, app.firstElementChild || null);
   }
 
   function accIsOld(el) {
@@ -86,17 +97,17 @@
   }
 
   function apply() {
-    var preview = /(^|[?&])preview=49(&|$)/.test(location.search);
     var home = route() === 'home';
     document.body.classList.toggle('h49-home', home);
-    if (!home) return;
-
     var app = document.getElementById('app');
     if (!app || !app.children.length) return;
 
+    hideClaim(app);
+    if (!home) return;
+
     styles();
     hero(app);
-    if (preview) hideClaim(app);
+    cta(app);
 
     Array.prototype.forEach.call(app.querySelectorAll('details.ux-acc'), function (d) {
       if (accIsOld(d) && !d.hasAttribute('data-h49')) {
@@ -121,6 +132,9 @@
   }
 
   function boot() {
+    if (/^#\/?claim/.test(location.hash || '')) {
+      try { location.replace(location.pathname + location.search + '#/'); } catch (e) {}
+    }
     schedule();
     window.addEventListener('hashchange', schedule);
     var app = document.getElementById('app');

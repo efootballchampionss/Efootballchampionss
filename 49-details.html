@@ -110,7 +110,7 @@ li{margin:3px 0}
   var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
   var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
   var H={apikey:KEY,Authorization:'Bearer '+KEY};
-  var ST={pending:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',withdrawn:'منسحب'};
+  var ST={pending:'قيد المراجعة',accepted:'مقبول',approved:'مقبول',rejected:'مرفوض',withdrawn:'منسحب'};
   function show(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
   function gate(){document.getElementById('gate').hidden=false;}
   var raw=null; try{raw=localStorage.getItem('s49_reg');}catch(e){}
@@ -126,7 +126,7 @@ li{margin:3px 0}
       var x=rows[rows.length-1];
       show('m-player',x.player_name); show('m-team',x.team_name); show('m-phone',x.whatsapp);
       show('m-status',ST[x.status]||x.status);
-      try{show('m-time',new Date(x.created_at).toLocaleString('ar-EG'));}catch(e){}
+      try{var dt=new Date(x.created_at);show('m-time',dt.toLocaleDateString('ar-EG')+' · '+dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}));}catch(e){}
     }).catch(function(){});
 })();
 </script>

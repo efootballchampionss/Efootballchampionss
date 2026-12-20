@@ -431,4 +431,20 @@ window.sendSub=async function(){
 #nav #ind{display:none!important}
 @media (max-width:420px){#nav a>span{font-size:9.5px!important}}
 @media (max-width:380px){#nav{padding:6px 6px calc(4px + env(safe-area-inset-bottom))!important}#nav a{min-height:48px!important}#nav a svg{width:19px!important;height:19px!important}#nav a>.st-navic{font-size:14px!important}}
-</style><script src="trophies.js?v=1" defer></script><script src="49-hero.js?v=1" defer></script><script src="home49.js?v=3" defer></script></body></html>
+</style><script src="trophies.js?v=1" defer></script><script src="49-hero.js?v=1" defer></script><script src="home49.js?v=4" defer></script><script>(function(){
+  try{
+    var p=new URLSearchParams(location.search);
+    if(p.get('login')!=='1') return;
+    var back=p.get('back');
+    var had=!!(localStorage.getItem('as')||sessionStorage.getItem('as'));
+    var t=setInterval(function(){ if(window.openLogin){ clearInterval(t); try{openLogin();}catch(e){} } },250);
+    setTimeout(function(){clearInterval(t)},10000);
+    if(back){
+      var w=setInterval(function(){
+        if(!had && (localStorage.getItem('as')||sessionStorage.getItem('as'))){ clearInterval(w); location.href=back; }
+      },700);
+      setTimeout(function(){clearInterval(w)},300000);
+    }
+  }catch(e){}
+})();</script>
+</body></html>

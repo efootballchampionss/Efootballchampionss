@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المنظم · البطولة 49</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#04122c;color:#eaf1ff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:12px}
+.a49{max-width:1000px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:10px;background:#0b2e63;border:2px solid #f0c24a;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.hd .big{background:#f0c24a;color:#08122a;font-weight:900;border-radius:12px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.hd h1{font-size:17px;margin:0}
+.hd p{margin:2px 0 0;font-size:12px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.st{background:#0b2e63;border-radius:12px;padding:10px;text-align:center}
+.st b{display:block;font-size:20px;color:#f0c24a}
+.st span{font-size:11px;opacity:.85}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;background:#f0c24a;color:#08122a}
+.btn.gh{background:#123a75;color:#eaf1ff;border:1px solid #2a5290}
+.btn.ok{background:#1f9d55;color:#fff}
+.btn.no{background:#a12a2a;color:#fff}
+.btn.sm{padding:7px 10px;font-size:12.5px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{background:#0b2e63;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.row img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#061a3a;flex:0 0 auto;cursor:zoom-in}
+.row .in{flex:1;min-width:0}
+.row .nm{font-weight:900;font-size:15.5px}
+.row .tm{font-size:13px;opacity:.9;margin-top:2px}
+.row .ph{font-size:12.5px;direction:ltr;text-align:right;opacity:.9;margin-top:4px}
+.row .dt{font-size:11px;opacity:.65;margin-top:4px}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle}
+.b-pending{background:#8a6a12;color:#ffe9a8}
+.b-accepted{background:#1f9d55;color:#fff}
+.b-rejected{background:#a12a2a;color:#fff}
+.gate{background:#0b2e63;border:2px solid #f0c24a;border-radius:16px;padding:16px}
+.gate h2{margin:0 0 6px;font-size:16px;color:#f0c24a}
+.gate p{margin:0 0 12px;font-size:13.5px;line-height:1.7}
+.empty{opacity:.7;text-align:center;padding:24px;font-size:14px}
+.msg{font-size:13px;margin:8px 0;min-height:18px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.row img{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<section class="a49">
+  <div class="hd">
+    <div class="big">49</div>
+    <div>
+      <h1>لوحة المنظم · التسجيل المسبق</h1>
+      <p>البطولة 49 · النظام السويسري</p>
+    </div>
+  </div>
+
+  <div id="gate" class="gate" hidden>
+    <h2>الصفحة دي للمنظمين</h2>
+    <p>ادخل بحساب المنظم الأول عشان تشوف قايمة المسجلين وتقبلهم.</p>
+    <a class="btn" href="index.html?login=1&back=49-admin.html" style="display:inline-block;text-decoration:none">دخول</a>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="stats">
+      <div class="st"><b id="c-all">0</b><span>إجمالي المسجلين</span></div>
+      <div class="st"><b id="c-pending">0</b><span>قيد المراجعة</span></div>
+      <div class="st"><b id="c-accepted">0</b><span>مقبول</span></div>
+      <div class="st"><b id="c-incomplete">0</b><span>ناقص بيانات</span></div>
+    </div>
+    <div class="bar">
+      <button class="btn gh" id="f-all">الكل</button>
+      <button class="btn gh" id="f-pending">قيد المراجعة</button>
+      <button class="btn gh" id="f-accepted">مقبول</button>
+      <button class="btn gh" id="f-rejected">مرفوض</button>
+      <button class="btn ok" id="approve-all">قبول الكل</button>
+      <button class="btn gh" id="refresh">تحديث</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div id="list"></div>
+  </div>
+</section>
+<script>
+(function(){
+  var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
+  var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
+  var H={apikey:KEY,Authorization:'Bearer '+KEY};
+  var ST={pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض',approved:'مقبول'};
+  var CLS={pending:'b-pending',accepted:'b-accepted',rejected:'b-rejected',approved:'b-accepted'};
+  var rows=[],filter='all',cap=64;
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function sess(){try{var s=JSON.parse(localStorage.getItem('as')||sessionStorage.getItem('as')||'null');return s&&s.a?s:null}catch(e){return null}}
+  function showMsg(t){$('msg').textContent=t||'';}
+
+  function boot(){
+    var s=sess();
+    if(!s){$('gate').hidden=false;return;}
+    fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+s.a}})
+      .then(function(r){if(!r.ok)throw new Error('auth');return r.json()})
+      .then(function(u){
+        var email=(u&&u.email)||'';
+        var meta=(u&&u.user_metadata)||{};
+        var isOrg=/@organizers\.example\.com$/i.test(email)||/organizer|admin/i.test(String(meta.role||''));
+        if(!isOrg){$('gate').hidden=false;return;}
+        $('panel').hidden=false;
+        load();
+      })
+      .catch(function(){$('gate').hidden=false;});
+  }
+
+  function load(){
+    showMsg('بنحمّل القايمة…');
+    Promise.all([
+      fetch(SB+'/rest/v1/swiss_registrations?select=id,player_name,team_name,whatsapp,lineup_url,status,created_at&order=created_at.desc',{headers:H}).then(function(r){return r.json()}),
+      fetch(SB+'/rest/v1/swiss_tournaments?select=players_count&name=eq.'+encodeURIComponent('البطولة 49'),{headers:H}).then(function(r){return r.json()}).catch(function(){return []})
+    ]).then(function(res){
+      rows=Array.isArray(res[0])?res[0]:[];
+      var tr=Array.isArray(res[1])&&res[1][0];
+      if(tr&&tr.players_count)cap=tr.players_count;
+      showMsg('');
+      render();
+    }).catch(function(e){showMsg('مش قادر أجيب القايمة: '+(e&&e.message||'مشكلة شبكة'));});
+  }
+
+  function render(){
+    var all=rows.length,pend=0,acc=0,inc=0;
+    rows.forEach(function(r){ if(r.status==='accepted'||r.status==='approved')acc++; else if(r.status==='pending'||!r.status)pend++; if(!complete(r))inc++; });
+    $('c-all').textContent=all;$('c-pending').textContent=pend;$('c-accepted').textContent=acc;$('c-incomplete').textContent=inc;
+    var list=rows.filter(function(r){ if(filter==='all')return true; if(filter==='accepted')return r.status==='accepted'||r.status==='approved'; return (r.status||'pending')===filter; });
+    var incRows=rows.filter(function(r){return !complete(r)&&(r.status||'pending')==='pending';});
+    var out='';
+    if(incRows.length){
+      out+='<div style="margin:4px 0 10px;font-size:13px;color:#ffd7d7;background:#4a1020;border:1px solid #ff6b6b;border-radius:12px;padding:10px 12px">'
+        +'فيه '+incRows.length+' تسجيل ناقص بيانات — دول مش هيتقبلوا من زرار «اقبل الكل»، بص عليهم تحت.</div>';
+    }
+    if(!list.length){out+='<div class="empty">مفيش تسجيلات في القسم ده لحد دلوقتي.</div>';}
+    list.forEach(function(r){
+      var st=r.status||'pending';
+      var miss=missing(r);
+      out+='<div class="row">'
+        +(r.lineup_url?'<a href="'+esc(r.lineup_url)+'" target="_blank" rel="noopener"><img src="'+esc(r.lineup_url)+'" alt="تشكيلة '+esc(r.player_name||'')+'" loading="lazy"></a>':'')
+        +'<div class="in">'
+        +'<div class="nm">'+esc(r.player_name||'— بدون اسم')+'<span class="badge '+(CLS[st]||'b-pending')+'">'+(ST[st]||st)+'</span></div>'
+        +'<div class="tm">الفريق: '+esc(r.team_name||'—')+'</div>'
+        +'<div class="ph">'+(r.whatsapp?('+'+esc(r.whatsapp)+' · <a href="https://wa.me/'+esc(r.whatsapp)+'" target="_blank" rel="noopener" style="color:#f0c24a">واتساب</a>'):'رقم الواتساب ناقص')+'</div>'
+        +'<div class="dt">'+esc(fmt(r.created_at))+'</div>'
+        +(miss.length?'<div class="dt" style="color:#ffb4b4">ناقص: '+esc(miss.join(' · '))+'</div>':'')
+        +'<div class="acts">'
+        +'<button class="btn ok sm" data-set="accepted" data-id="'+esc(r.id)+'"'+(miss.length?' disabled title="بياناته ناقصة"':'')+'>قبول</button>'
+        +'<button class="btn no sm" data-set="rejected" data-id="'+esc(r.id)+'">رفض</button>'
+        +'<button class="btn gh sm" data-set="pending" data-id="'+esc(r.id)+'">رجوع لقيد المراجعة</button>'
+        +'</div></div></div>';
+    });
+    $('list').innerHTML=out;
+  }
+
+  function missing(r){
+    var m=[];
+    if(!r.player_name||!String(r.player_name).trim())m.push('اسم اللعبة');
+    if(!r.team_name||!String(r.team_name).trim())m.push('اسم الفريق');
+    if(!r.whatsapp||!String(r.whatsapp).replace(/\D/g,''))m.push('رقم الواتساب');
+    if(!r.lineup_url)m.push('صورة التشكيل');
+    if(r.consent!==true)m.push('الموافقة');
+    return m;
+  }
+  function complete(r){return missing(r).length===0;}
+
+  function fmt(iso){
+    if(!iso)return '';
+    try{var d=new Date(iso);return d.toLocaleDateString('ar-EG')+' · '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}
+  }
+
+  function setStatus(ids,status){
+    if(!ids.length)return Promise.resolve();
+    var url=SB+'/rest/v1/swiss_registrations?id=in.('+ids.join(',')+')';
+    return fetch(url,{method:'PATCH',headers:Object.assign({'Content-Type':'application/json','Prefer':'return=minimal'},H),body:JSON.stringify({status:status})})
+      .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,160))}); });
+  }
+
+  $('list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-set]');if(!b)return;
+    var id=b.getAttribute('data-id'),st=b.getAttribute('data-set');
+    if(st==='accepted'){
+      var r0=rows.filter(function(x){return String(x.id)===String(id)})[0];
+      if(r0&&!complete(r0)){showMsg('مينفعش تقبل ده — ناقص: '+missing(r0).join(' · '));return;}
+    }
+    b.disabled=true;showMsg('بنحدّث الحالة…');
+    setStatus([id],st).then(function(){
+      rows.forEach(function(r){if(String(r.id)===String(id))r.status=st;});
+      showMsg('اتحدّثت الحالة.');render();
+    }).catch(function(err){showMsg('مش قادر أحدّث: '+(err&&err.message||'خطأ'));b.disabled=false;});
+  });
+
+  $('approve-all').addEventListener('click',function(){
+    var pend=rows.filter(function(r){return (r.status||'pending')==='pending';});
+    var ids=pend.filter(complete).map(function(r){return r.id;});
+    var skip=pend.length-ids.length;
+    if(!ids.length){showMsg(skip?('مفيش حد جاهز للقبول — '+skip+' تسجيل ناقص بيانات.'):'مفيش حد قيد المراجعة.');return;}
+    if(!confirm('تقبل '+ids.length+' تسجيل كامل البيانات؟'+(skip?(' و '+skip+' ناقص هيفضل قيد المراجعة.'):'')))return;
+    showMsg('بنقبل '+ids.length+'…');
+    setStatus(ids,'accepted').then(function(){
+      rows.forEach(function(r){if(ids.indexOf(r.id)>-1)r.status='accepted';});
+      showMsg('اتقبل '+ids.length+' تسجيل.'+(skip?(' و '+skip+' ناقص فضل قيد المراجعة.'):''));render();
+    }).catch(function(err){showMsg('مش قادر: '+(err&&err.message||'خطأ'));});
+  });
+
+  $('f-all').addEventListener('click',function(){filter='all';render()});
+  $('f-pending').addEventListener('click',function(){filter='pending';render()});
+  $('f-accepted').addEventListener('click',function(){filter='accepted';render()});
+  $('f-rejected').addEventListener('click',function(){filter='rejected';render()});
+  $('refresh').addEventListener('click',load);
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+</body>
+</html>
