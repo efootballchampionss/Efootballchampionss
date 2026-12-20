@@ -176,7 +176,10 @@
     d.style.cssText = 'margin:14px 0;padding:26px 16px;border-radius:18px;background:#0b2e63;' +
       'border:2px solid #f0c24a;text-align:center;color:#f5e6b8;font-weight:800;font-size:17px;line-height:2';
     d.textContent = text;
-    app.insertBefore(d, app.firstElementChild || null);
+    /* برّه #app: الموقع بيخفي كل ولاد #app لما الصفحة تبقى فاضية */
+    var host = app.parentElement || app;
+    if (host === app) app.insertBefore(d, app.firstElementChild || null);
+    else app.parentNode.insertBefore(d, app.nextSibling);
   }
 
   function standingsClean(app) {
