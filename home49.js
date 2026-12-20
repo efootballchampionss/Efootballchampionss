@@ -114,15 +114,15 @@
         a.style.setProperty('display', 'none', 'important');
       }
     });
-    // أي كارت فيه كلام عن «ده أنا» / ربط لاعب قديم / رفض الطلب يتشال بالكامل
+    // أي كارت/تفاصيل فيه كلام عن «ده أنا» أو ربط لاعب قديم أو رفض الطلب يتشال
     var RE_CLAIM = /ده أنا|لاعب قديم|اربط حسابك|تم رفض الطلب|رفض الطلب/;
-    Array.prototype.forEach.call(app.querySelectorAll('.card, .jok, .jf, section, div'), function (el) {
+    Array.prototype.forEach.call(app.querySelectorAll('details, .card, .jok, .jf, section'), function (el) {
       if (el.hasAttribute('data-h49-claim')) return;
       var txt = (el.innerText || '').replace(/\s+/g, ' ');
       if (!txt || txt.length > 400) return;
       if (!RE_CLAIM.test(txt)) return;
-      if (/دخول|ادخل|اعمل حساب|تسجيل الدخول/.test(txt)) return; // كارت الدخول يفضل
-      if (el.querySelector('.card')) return; // سيب الأب، اخفي الكارت نفسه
+      if (/دخول|ادخل|اعمل حساب|تسجيل الدخول/.test(txt)) return;
+      if (el.querySelector('.card') && !el.classList.contains('card')) return;
       el.setAttribute('data-h49-claim', '1');
       el.style.setProperty('display', 'none', 'important');
     });
