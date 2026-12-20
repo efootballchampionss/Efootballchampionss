@@ -32,22 +32,30 @@
   function interactive(app) {
     if (!window.S49_HERO) return false;
     if (document.getElementById('h49')) return true;
-    var st = document.createElement('style');
-    st.textContent = window.S49_HERO.css;
-    document.head.appendChild(st);
     var sec = document.createElement('section');
     sec.id = 'h49';
-    sec.className = 'h49';
-    sec.style.border = '0';
-    sec.style.background = 'transparent';
-    sec.style.boxShadow = 'none';
-    sec.innerHTML = window.S49_HERO.html;
+    sec.style.cssText = 'margin:10px 0 14px;border-radius:20px;overflow:hidden;background:#04122c;' +
+      'border:2px solid #f0c24a;box-shadow:0 8px 26px #00000066';
+    var fr = document.createElement('iframe');
+    fr.id = 'h49-frame';
+    fr.setAttribute('title', 'البطولة 49 · النظام السويسري');
+    fr.setAttribute('scrolling', 'no');
+    fr.style.cssText = 'display:block;width:100%;border:0;height:1250px;background:#04122c';
+    var inner = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}\u003c/style>' +
+      window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
+      '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
+      '\u003cscript>function h(){try{parent.postMessage({h49:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}catch(e){}}' +
+      'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,900);setInterval(h,900);\u003c/script>' +
+      '</body></html>';
+    fr.srcdoc = inner;
+    sec.appendChild(fr);
     app.insertBefore(sec, app.firstElementChild || null);
-    if (window.S49_HERO.js) {
-      var sc = document.createElement('script');
-      sc.textContent = window.S49_HERO.js;
-      document.body.appendChild(sc);
-    }
+    window.addEventListener('message', function (e) {
+      if (!e.data || typeof e.data.h49 !== 'number') return;
+      fr.style.height = Math.max(420, Math.ceil(e.data.h49) + 4) + 'px';
+    });
     return true;
   }
 
@@ -94,7 +102,16 @@
 
   function hideClaim(app) {
     Array.prototype.forEach.call(app.querySelectorAll('a[href="#claim"], #claim, [data-claim]'), function (el) {
+      var card = el.closest ? el.closest('.card') : null;
+      if (card) card.style.setProperty('display', 'none', 'important');
       el.style.setProperty('display', 'none', 'important');
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('p, div, span, small'), function (el) {
+      if (el.children.length) return;
+      var txt = el.textContent || '';
+      if (txt.indexOf('ده أنا') > -1) {
+        el.textContent = 'أول مرة؟ اعمل حساب، وبعدها سجّل في البطولة وتابع نتايجك من حسابك.';
+      }
     });
     Array.prototype.forEach.call(app.querySelectorAll('a, button, div'), function (el) {
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
