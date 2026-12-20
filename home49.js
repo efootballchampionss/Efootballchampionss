@@ -157,9 +157,11 @@
   }
 
   var t = null;
+  /* مفيش إعادة جدولة للطلب المعلّق — لو الصفحة بتتغير باستمرار الطلب القديم بيلغي
+     نفسه وما بيتنفذش أبدًا، فبنخلي أول طلب هو اللي ينفّذ. */
   function schedule() {
-    clearTimeout(t);
-    t = setTimeout(apply, 50);
+    if (t) return;
+    t = setTimeout(function () { t = null; apply(); }, 120);
   }
 
   function oldPageRedirect() {
