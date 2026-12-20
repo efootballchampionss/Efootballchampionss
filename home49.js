@@ -46,7 +46,7 @@
       '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}.s49{min-height:0!important}\u003c/style>' +
       window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
       '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
-      '\u003cscript>function h(){try{var sec=document.querySelector(".s49");var v=0;if(sec){var kids=sec.children;for(var i=0;i<kids.length;i++){var r=kids[i].getBoundingClientRect();if(r.height>0){var b=r.bottom+window.scrollY;if(b>v)v=b;}}}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}parent.postMessage({h49:Math.ceil(v)+8},"*")}catch(e){}}' +
+      '\u003cscript>function h(){try{var sec=document.querySelector(".s49");var v=0;if(sec){var kids=sec.children;for(var i=0;i<kids.length;i++){var k=kids[i];var cs=window.getComputedStyle(k);if(cs.position===\"fixed\"||cs.position===\"absolute\")continue;if(/modal|overlay|backdrop/.test(k.className))continue;var r=k.getBoundingClientRect();if(r.height>0){var b=r.bottom+window.scrollY;if(b>v)v=b;}}}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}parent.postMessage({h49:Math.ceil(v)+8},"*")}catch(e){}}' +
       'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,900);setInterval(h,900);\u003c/script>' +
       '</body></html>';
     fr.srcdoc = inner;
