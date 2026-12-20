@@ -183,7 +183,9 @@
     var visible = 0;
     each(app.children, function (c) {
       if (c.id === 'h49-standnotice') return;
-      if (getComputedStyle(c).display !== 'none') visible++;
+      if (getComputedStyle(c).display === 'none') return;
+      if ((c.innerText || '').replace(/\s+/g, '').length === 0) return;
+      visible++;
     });
     if (visible > 0) return;
     notice(app, 'h49-standnotice', 'الترتيب هيفتح مع بداية البطولة ٤٩');
