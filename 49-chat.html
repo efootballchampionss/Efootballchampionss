@@ -52,6 +52,19 @@
   select.mt{background:#06214a;border:1px solid #24518f;color:#cfe0f6;border-radius:10px;padding:5px 8px;font:inherit;font-size:11px;display:none}
   .toast{position:fixed;bottom:78px;right:50%;transform:translateX(50%);background:#123a78;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:11px;opacity:0;transition:.25s;pointer-events:none}
   .toast.on{opacity:1}
+
+  .quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+  .quick::-webkit-scrollbar{display:none}
+  .qchip{flex:0 0 auto;background:#ffffff14;border:1px solid #ffffff2b;color:#cfe0ff;font:inherit;font-size:.76rem;font-weight:800;padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .qchip:active{background:#f0c24a;color:#08213f}
+  .pmem{margin:8px 12px 0;background:#0d2444;border:1px solid #ffffff1f;border-radius:14px;padding:10px 12px;font-size:.76rem;color:#cfe0ff;display:none}
+  .pmem b{color:#eaf1ff}
+  .pmem .row2{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+  .pmem .k{color:#9fb3d9;font-weight:800}
+  .st{display:block;margin-top:6px;font-size:.68rem;font-weight:800;color:#9fb3d9}
+  .st.wait{color:#f0c24a}
+  .st.late{color:#ff9f9f}
+  .st.done{color:#8ef0b4}
 </style>
 </head>
 <body>
@@ -68,8 +81,15 @@
     <select class="mt" id="mtsel"><option value="">مش عن ماتش معين</option></select>
   </div>
 
+  <div class="pmem" id="pmem" style="display:none"></div>
   <div id="thread"></div>
 
+  <div class="quick" id="quick" style="display:none">
+    <button class="qchip" data-q="نتيجتي غلط — عايز أراجع الماتش">نتيجتي غلط</button>
+    <button class="qchip" data-q="مش لاقي ماتشي في الجولات">مش لاقي ماتشي</button>
+    <button class="qchip" data-q="عايز أعرف ترتيبي ونقطي">ترتيبي ونقطي</button>
+    <button class="qchip" data-q="مشكلة في اختيارات الفانتازي">مشكلة فانتاسي</button>
+  </div>
   <div class="composer" id="composer" style="display:none">
     <button class="iconbtn" id="pickimg" title="صورة">🖼️</button>
     <input type="file" id="img" accept="image/*" hidden>
@@ -117,11 +137,43 @@ function bubble(m){
   } else if(img){
     out+='<div class="row '+(me?'me':'bot')+'"><div class="bub">'+cap+img+'<span class="t">'+fmt(m.created_at)+'</span></div></div>';
   }
+  if(!hasReply&&m.body&&String(m.body).trim()){
+    out+='<div class="row '+(me?'me':'bot')+'"><div class="bub" style="background:transparent;border:0;padding:0 6px">'+statusLine(m)+'</div></div>';
+  }
   if(hasReply){
     out+='<div class="row bot"><div class="av">🤖</div><div class="bub">'+esc(m.reply)+
       '<span class="t">'+fmt(m.replied_at||m.created_at)+' · فريق البطولة</span></div></div>';
   }
   return out;
+}
+
+function statusLine(m){
+  var st=String(m.status||'new');
+  var t=m.created_at?new Date(m.created_at).getTime():0;
+  var mins=t?Math.round((Date.now()-t)/60000):0;
+  if(st==='new'||st==='answering'){
+    if(mins>=15) return '<span class="st late">لسه مفيش رد — عدّى '+mins+' دقيقة. لو مستعجل اكتب «مستعجل» في الرسالة.</span>';
+    return '<span class="st wait">وصلنا سؤالك — مستني رد · قبل '+mins+' دقيقة</span>';
+  }
+  if(st==='answered') return '<span class="st done">اترد عليه</span>';
+  if(st==='closed') return '<span class="st">السؤال اتقفل</span>';
+  return '<span class="st">حالة: '+esc(st)+'</span>';
+}
+
+function memory(){
+  var el=document.getElementById('pmem');
+  if(!el) return;
+  if(!MSGS.length){ el.style.display='none'; return; }
+  var mine=MSGS.filter(function(m){return String(m.account_ref||'')===String(ME.ref)});
+  var answered=mine.filter(function(m){return m.reply&&String(m.reply).trim()});
+  var lastAsk=mine.length?mine[mine.length-1]:null;
+  var lastRep=answered.length?answered[answered.length-1]:null;
+  var withMatch=mine.filter(function(m){return m.match_id});
+  var html='<div class="row2"><span class="k">ذاكرتك عندنا</span><b>'+mine.length+' سؤال · '+answered.length+' اترد عليه</b></div>';
+  if(lastAsk) html+='<div class="row2"><span class="k">آخر سؤال</span><span>'+esc(String(lastAsk.body||'').slice(0,60))+'</span></div>';
+  if(lastRep) html+='<div class="row2"><span class="k">آخر رد</span><span>'+esc(String(lastRep.reply||'').slice(0,60))+'</span></div>';
+  html+='<div class="row2"><span class="k">ماتشات مرتبطة</span><span>'+(withMatch.length?withMatch.length+' رسالة':'مفيش')+'</span></div>';
+  el.innerHTML=html; el.style.display='block';
 }
 
 function render(){
@@ -133,9 +185,9 @@ function render(){
     try{var dt=new Date(m.created_at);var k=dt.toDateString();if(k!==lastDay){lastDay=k;d='<div class="day">'+dt.getDate()+'/'+(dt.getMonth()+1)+'</div>'}}catch(e){}
     return d+bubble(m);
   }).join('');
-  var waiting=MSGS.some(function(m){return !m.reply&&(m.status==='new'||m.status==='answering')});
-  if(waiting) html+='<div class="typing"><i></i><i></i><i></i></div>';
+  /* مفيش نقط «بيكتب» وهمية — الحالة بتتكتب بصراحة تحت كل رسالة */
   box.innerHTML=html;
+  memory();
   [].forEach.call(box.querySelectorAll('[data-img]'),function(a){signImg(a.getAttribute('data-img'),a)});
   box.scrollTop=box.scrollHeight;
 }
@@ -204,12 +256,20 @@ function boot(){
     if(!phone){ document.getElementById('gate').style.display='block'; return; }
     ME={ref:phone,name:(u.user_metadata&&u.user_metadata.name)||''};
     document.getElementById('composer').style.display='flex';
+    document.getElementById('quick').style.display='flex';
     document.getElementById('matchbar').style.display='flex';
     load(); loadMatches();
     TIMER=setInterval(load,15000);
   }).catch(function(){ document.getElementById('gate').style.display='block'; });
 }
 
+[].forEach.call(document.querySelectorAll('.qchip'),function(b){
+  b.addEventListener('click',function(){
+    var bd=document.getElementById('bd');
+    bd.value=b.getAttribute('data-q');
+    send();
+  });
+});
 document.getElementById('send').addEventListener('click',send);
 document.getElementById('bd').addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
 document.getElementById('bd').addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,96)+'px'; });
