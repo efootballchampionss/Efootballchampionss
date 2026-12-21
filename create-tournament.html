@@ -260,7 +260,7 @@ a{color:var(--gold)}
     var st = toState();
     var round;
     try { round = E.nextRound(st); }
-    catch (e) { throw new Error(e.message || 'المحرك رفض التوليد'); }
+    catch (e) { return Promise.reject(new Error(e.message || 'المحرك رفض التوليد')); }
     var byId = {};
     D.players.forEach(function (p) { byId[String(p.id)] = p.id; });
     return api('swiss_rounds', {
