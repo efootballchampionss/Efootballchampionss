@@ -118,8 +118,9 @@ function acct(){
     var email=((u&&u.email)||'').toLowerCase();
     if(!email) return null;
     var phone=(email.split('@')[0]||'').replace(/^p/,'').replace(/\D/g,'');
-    ME.ref=email; ME.phone=phone; ME.name=email.split('@')[0];
-    return email;
+    /* الحساب = رقم الموبايل (نفس دخول الموقع)، مش الإيميل */
+    ME.phone=phone; ME.ref=phone||email; ME.name=phone||email.split('@')[0];
+    return ME.ref;
   }).catch(function(){return null;});
 }
 
@@ -191,15 +192,17 @@ function renderPick(){
     head='<h2>الاختيار مقفول</h2><p class="note">آخر جولة ('+last.number+') قفلت '+esc(fmt(last.closes_at))+'</p>';
   }
   if(!ME.ref){
-    box.innerHTML=head+'<p class="note">ادخل بحسابك عشان تختار. <a class="btn gh" style="padding:6px 12px;font-size:.8rem;text-decoration:none" href="index.html?login=1&back=49-fantasy.html">دخول</a></p>';
+    box.innerHTML=head+'<p class="note">ادخل برقمك عشان تختار. <a class="btn gh" style="padding:6px 12px;font-size:.8rem;text-decoration:none" href="index.html?login=1&back=49-fantasy.html">دخول</a></p>';
     return;
   }
+  var who='<div class="row"><span>بتلعب باسم</span><b>'+esc(myName())+'</b></div>'+
+    '<p class="note">أي حساب على الموقع يقدر يلعب فانتاسي، حتى لو مش مسجل في البطولة — بس مينفعش تختار نفسك لو انت لاعب.</p>';
   if(!r){
     var mine=nx?myPickFor(nx.id):null;
-    box.innerHTML=head+(mine?pickSummary(mine):'<p class="note">مفيش اختيارات لسه.</p>');
+    box.innerHTML=head+who+(mine?pickSummary(mine):'<p class="note">مفيش اختيارات لسه.</p>');
     return;
   }
-  box.innerHTML=head+pickForm(r);
+  box.innerHTML=head+who+pickForm(r);
   bindForm(r);
 }
 
@@ -285,7 +288,13 @@ function label(ref){
   var digits=String(ref||'').split('@')[0].replace(/^p/,'').replace(/\D/g,'');
   var p=PLAYERS.filter(function(x){return String(x.player_key)===digits;})[0];
   if(p) return p.name;
-  return String(ref||'').split('@')[0];
+  if(digits.length>=6) return '•••• '+digits.slice(-4);
+  return String(ref||'');
+}
+function myName(){
+  if(!ME.ref) return '';
+  var p=PLAYERS.filter(function(x){return String(x.player_key)===String(ME.phone);})[0];
+  return p?p.name:label(ME.ref);
 }
 
 function renderBoard(){
