@@ -67,6 +67,9 @@ body{padding-bottom:96px}
       <select id="mt"><option value="">مش عن ماتش معين</option></select>
       <label for="bd">اكتب رسالتك</label>
       <textarea id="bd" placeholder="اكتب هنا…"></textarea>
+      <label for="img">صورة مع الرسالة (اختياري)</label>
+      <input id="img" type="file" accept="image/*" capture="environment">
+      <div id="iprev" class="note"></div>
       <div id="smsg"></div>
       <div style="text-align:center;margin-top:8px"><button class="btn" id="send" type="button">ابعت</button></div>
     </div>
@@ -140,7 +143,7 @@ function loadMatches(pl){
 }
 
 function loadMsgs(){
-  return get('support_messages?account_ref=eq.'+encodeURIComponent(ME.ref)+'&select=id,body,status,reply,replied_at,match_id,created_at&order=created_at.asc&limit=100')
+  return get('support_messages?account_ref=eq.'+encodeURIComponent(ME.ref)+'&select=id,body,status,reply,replied_at,match_id,created_at,image_url&order=created_at.asc&limit=100')
     .then(function(rows){
       MSGS=rows||[];
       var box=document.getElementById('thread');
@@ -149,6 +152,7 @@ function loadMsgs(){
         var p=m.status==='answered'?'<span class="pill a">تم الرد</span>':(m.status==='closed'?'<span class="pill r">مقفول</span>':'<span class="pill p">مستنية رد</span>');
         return '<div class="msg"><div class="hd"><span>'+esc(fmt(m.created_at))+(m.match_id?(' · ماتش #'+esc(m.match_id)):'')+'</span>'+p+'</div>'+
           '<div class="bd">'+esc(m.body)+'</div>'+
+          (m.image_url?('<div style="margin-top:8px"><a href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img src="'+esc(m.image_url)+'" alt="صورة" style="max-width:100%;border-radius:10px;display:block"></a></div>'):'')+
           (m.reply?('<div class="rep">رد الفريق: '+esc(m.reply)+'<div class="hd" style="margin:4px 0 0"><span>'+esc(fmt(m.replied_at))+'</span></div></div>'):'')+
           '</div>';
       }).join('');
@@ -160,24 +164,58 @@ function loadMsgs(){
 
 function msg(t,ok){var d=document.getElementById('smsg');d.className=ok?'okmsg':'err';d.textContent=t;}
 
+var MAX_IMG=5*1024*1024;
+
+function uploadImage(file){
+  if(!file) return Promise.resolve({url:null});
+  if(!/^image\//.test(file.type||'')) return Promise.resolve({url:null,err:'الملف لازم يكون صورة (JPG أو PNG).'});
+  if(file.size>MAX_IMG) return Promise.resolve({url:null,err:'الصورة كبيرة — الحد الأقصى 5 ميجا.'});
+  var s=sess();
+  var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  var path='t49-support/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  return fetch(SB+'/storage/v1/object/formations/'+path,{method:'POST',
+    headers:{apikey:KEY,Authorization:'Bearer '+(s?s.a:KEY),'Content-Type':file.type||'image/jpeg'},body:file})
+    .then(function(r){
+      if(!r.ok) return r.text().then(function(){ return {url:null,err:'مش قادرين نرفع الصورة — الرسالة هتتبعت من غيرها.'}; });
+      return {url:SB+'/storage/v1/object/public/formations/'+path};
+    })
+    .catch(function(){ return {url:null,err:'مش قادرين نرفع الصورة — الرسالة هتتبعت من غيرها.'}; });
+}
+
 document.getElementById('send').addEventListener('click',function(){
   var body=document.getElementById('bd').value.trim();
   var mid=document.getElementById('mt').value;
-  if(!body){ msg('اكتب رسالتك الأول.',false); return; }
+  var file=document.getElementById('img').files[0];
+  if(!body && !file){ msg('اكتب رسالتك الأول.',false); return; }
   var b=this; b.disabled=true; b.textContent='بنبعت…';
-  fetch(SB+'/rest/v1/support_messages',{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),
-    body:JSON.stringify([{tournament_id:TID,account_ref:ME.ref,player_name:ME.name,body:body,status:'new',match_id:mid?Number(mid):null}])})
-    .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,160));}); return r.json(); })
-    .then(function(){
+  uploadImage(file).then(function(up){
+    if(up.err) msg(up.err,false);
+    var payload={tournament_id:TID,account_ref:ME.ref,player_name:ME.name,
+      body:body||(up.url?'(صورة)':'') ,status:'new',match_id:mid?Number(mid):null,image_url:up.url||null};
+    return fetch(SB+'/rest/v1/support_messages',{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),
+      body:JSON.stringify([payload])})
+      .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,160));}); return r.json(); });
+  }).then(function(){
       document.getElementById('bd').value='';
-      msg('وصلت ✓ هنرد عليك هنا.',true);
+      document.getElementById('img').value='';
+      document.getElementById('iprev').textContent='';
+      if(!document.getElementById('smsg').textContent) msg('وصلت ✓ هنرد عليك هنا.',true);
+      else msg('وصلت ✓ (من غير الصورة) — هنرد عليك هنا.',true);
       b.disabled=false; b.textContent='ابعت';
       loadMsgs();
     })
-    .catch(function(e){
+    .catch(function(){
       b.disabled=false; b.textContent='ابعت';
       msg('ماحصلش الإرسال. جرّب تاني.',false);
     });
+});
+
+document.getElementById('img').addEventListener('change',function(){
+  var f=this.files[0], box=document.getElementById('iprev');
+  if(!f){ box.textContent=''; return; }
+  if(!/^image\//.test(f.type||'')){ box.textContent='الملف لازم يكون صورة.'; this.value=''; return; }
+  if(f.size>MAX_IMG){ box.textContent='الصورة كبيرة — الحد الأقصى 5 ميجا.'; this.value=''; return; }
+  box.textContent='اتختارت: '+f.name+' ('+Math.round(f.size/1024)+' كيلو)';
 });
 
 boot();
