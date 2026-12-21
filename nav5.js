@@ -8,7 +8,8 @@
   var I_ACC='<circle cx="12" cy="9.4" r="3.3"/><path d="M5.6 18.4c1.3-2.7 3.6-4 6.4-4s5.1 1.3 6.4 4"/><circle cx="12" cy="12" r="9.2"/>';
   var I_HOME='<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10v9.5h13V10"/>';
   var I_TOUR='<rect x="3.2" y="12" width="5.2" height="8" rx="1.3"/><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3"/><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3"/>';
-  var CSS='#nav a[href="49-fantasy.html"],#nav a[href="#standings"],#nav a[href="#fixtures"],#nav a[href="#wall"],#nav a[href="#thebest"],#nav a[href="#guides"],#nav a[href="#mymatches"]{display:none!important}'+'#nav a[href="#account"]{display:flex!important}'+'#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#031636f2;border-top:1px solid #ffffff1c;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}'+'#nav a{flex:1 1 0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9db6dd;text-decoration:none;font-size:10px;font-weight:600;border-radius:14px;border:1px solid transparent}'+'#nav a.on{color:#f0c24a;background:rgba(240,194,74,.13);border-color:rgba(240,194,74,.4)}'+'#nav a svg{width:23px;height:23px}'+'#moresheet{position:fixed;inset:0;z-index:80;display:none;background:rgba(2,10,25,.72)}'
+  var CSS='#innerbar{position:sticky;top:0;z-index:55;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#08213f;border-bottom:1px solid #f0c24a33}'+'#innerbar .bk{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:#f0c24a;border:1px solid #f0c24a66;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;background:#0b2e63}'+'#innerbar .ttl{font-size:.95rem;font-weight:800;color:#eaf1ff}'+'body.scrolled #innerbar{padding:4px 12px}body.scrolled #innerbar .ttl{font-size:.82rem}'+'body.scrolled header{padding:6px 12px}body.scrolled header .who span{display:none}body.scrolled header .badge49{width:30px;height:30px;font-size:14px;border-radius:10px}'+'body.scrolled #h49,body.scrolled #h49-cta{display:none!important}'
+   +'#nav a[href="49-fantasy.html"],#nav a[href="#standings"],#nav a[href="#fixtures"],#nav a[href="#wall"],#nav a[href="#thebest"],#nav a[href="#guides"],#nav a[href="#mymatches"]{display:none!important}'+'#nav a[href="index.html#account"]{display:flex!important}#nav a[href="#account"],#nav a[href="#home"]:not(:first-child){display:none!important}'+'#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#031636f2;border-top:1px solid #ffffff1c;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}'+'#nav a{flex:1 1 0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9db6dd;text-decoration:none;font-size:10px;font-weight:600;border-radius:14px;border:1px solid transparent}'+'#nav a.on{color:#f0c24a;background:rgba(240,194,74,.13);border-color:rgba(240,194,74,.4)}'+'#nav a svg{width:23px;height:23px}'+'#moresheet{position:fixed;inset:0;z-index:80;display:none;background:rgba(2,10,25,.72)}'
     +'#moresheet.on{display:block}'
     +'#moresheet .sh{position:absolute;left:0;right:0;bottom:0;background:#08213f;border-top:1px solid #f0c24a66;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -12px 30px rgba(0,0,0,.45)}'
     +'#moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}'
@@ -32,6 +33,17 @@
     [].forEach.call(d.querySelectorAll('.sh a'),function(a){ a.addEventListener('click',function(){ d.classList.remove('on'); }); });
     return d;
   }
+
+  function innerBar(){
+    var here=location.pathname.split('/').pop()||'index.html';
+    if(/^index\.html$|^$/.test(here)) return;
+    if(document.getElementById('innerbar')) return;
+    var t=(document.title||'').split('·')[0].trim()||'البطولة 49';
+    var d=document.createElement('div'); d.id='innerbar';
+    d.innerHTML='<a class="bk" href="index.html#home">‹ الرئيسية</a><span class="ttl">'+t+'</span>';
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+  function onScroll(){ document.body.classList.toggle('scrolled', (window.scrollY||0)>40); }
   function build(){
     style();
     var n=document.getElementById('nav'); if(!n) return;
@@ -49,8 +61,10 @@
     var m=link('#more','المزيد',I_MORE,false);
     m.onclick=function(e){ if(e){e.preventDefault();e.stopPropagation();} sheet().classList.add('on'); return false; };
     n.appendChild(m);
+    innerBar();
   }
   if(document.readyState!=='loading') setTimeout(build,30); else document.addEventListener('DOMContentLoaded',function(){setTimeout(build,30);});
   setTimeout(build,600); setTimeout(build,1600); setTimeout(build,3200); setTimeout(build,5200);
   addEventListener('hashchange',function(){ setTimeout(build,60); });
+  addEventListener('scroll',onScroll,{passive:true}); setTimeout(onScroll,400);
 })();
