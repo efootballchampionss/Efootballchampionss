@@ -89,7 +89,8 @@ tr.q td{background:#0f3a2a}
       <button class="tab on" data-t="reg">التسجيل المسبق</button>
       <button class="tab" data-t="players">اللاعبون</button>
       <button class="tab" data-t="tour">البطولة</button>
-      <button class="tab" data-t="subs">النتايج المرفوعة</button>
+      <button class="tab" data-t="subs">اعتماد النتايج</button>
+      <button class="tab" data-t="chat">الشات</button>
       <button class="tab" data-t="stand">الترتيب والتأهل</button>
       <button class="tab" data-t="set">الإعدادات</button>
     </div>
@@ -161,6 +162,23 @@ tr.q td{background:#0f3a2a}
       <div id="subslist"></div>
     </div>
 
+    <div class="panel" id="p-chat">
+      <div class="stats">
+        <div class="st"><b id="ch-new">0</b><span>جديد</span></div>
+        <div class="st"><b id="ch-ans">0</b><span>تم الرد</span></div>
+        <div class="st"><b id="ch-closed">0</b><span>مقفول</span></div>
+        <div class="st"><b id="ch-all">0</b><span>الإجمالي</span></div>
+      </div>
+      <div class="bar">
+        <button class="btn gh" data-cf="all">الكل</button>
+        <button class="btn gh" data-cf="new">جديد</button>
+        <button class="btn gh" data-cf="answered">تم الرد</button>
+        <button class="btn gh" data-cf="closed">مقفول</button>
+        <button class="btn gh" id="reload-chat">تحديث</button>
+      </div>
+      <div id="chatlist"></div>
+    </div>
+
     <div class="panel" id="p-stand">
       <div class="bar">
         <button class="btn gh" id="reload-s">تحديث</button>
@@ -194,7 +212,7 @@ tr.q td{background:#0f3a2a}
   var H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   var E = window.SwissEngine;
   var TNAME = (function(){ try { var v=new URLSearchParams(location.search).get('tour'); return v ? v : 'البطولة 49'; } catch(e){ return 'البطولة 49'; } })();
-  var D = { tid: null, players: [], rounds: [], matches: [], regs: [], view: [], cap: 64, open: true, filter: 'all', subs: [], subsReady: false, subsErr: '', sfilter: 'all', org: '' };
+  var D = { tid: null, players: [], rounds: [], matches: [], regs: [], view: [], cap: 64, open: true, filter: 'all', subs: [], subsReady: false, subsErr: '', sfilter: 'all', org: '', chat: [], cfilter: 'all', chatReady: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -227,7 +245,7 @@ tr.q td{background:#0f3a2a}
         if (!isOrg) { $('gate').hidden = false; return; }
         D.org = email;
         $('panel').hidden = false;
-        loadAll().then(function () { return loadSubs(); }).then(renderAll).catch(function (e) { msg('مشكلة في التحميل: ' + (e.message || e)); });
+        loadAll().then(function () { return loadSubs(); }).then(function () { return loadChat(); }).then(renderAll).catch(function (e) { msg('مشكلة في التحميل: ' + (e.message || e)); });
       })
       .catch(function () { $('gate').hidden = false; });
   }
@@ -290,7 +308,7 @@ tr.q td{background:#0f3a2a}
   }
 
   /* ---------- rendering ---------- */
-  function renderAll() { renderReg(); renderPlayers(); renderTour(); renderSubs(); renderStand(); renderSet(); }
+  function renderAll() { renderReg(); renderPlayers(); renderTour(); renderSubs(); renderChat(); renderStand(); renderSet(); }
 
   function missing(r) {
     var m = [];
@@ -429,6 +447,53 @@ tr.q td{background:#0f3a2a}
 
   function reload() { return loadAll().then(renderAll); }
 
+  /* ---------- الشات ---------- */
+  function loadChat() {
+    return api('support_messages?select=id,account_ref,player_name,body,status,reply,replied_by,replied_at,match_id,created_at&order=created_at.desc&limit=200')
+      .then(function (r) { D.chat = r || []; D.chatReady = true; })
+      .catch(function () { D.chat = []; D.chatReady = false; });
+  }
+
+  function renderChat() {
+    var box = $('chatlist');
+    var n = { new: 0, answered: 0, closed: 0 };
+    D.chat.forEach(function (m) { n[m.status] = (n[m.status] || 0) + 1; });
+    $('ch-new').textContent = n.new || 0;
+    $('ch-ans').textContent = n.answered || 0;
+    $('ch-closed').textContent = n.closed || 0;
+    $('ch-all').textContent = D.chat.length;
+    if (!D.chatReady) { box.innerHTML = '<div class="empty">جدول الشات لسه مش متفعّل.</div>'; return; }
+    var list = D.chat.filter(function (m) { return D.cfilter === 'all' || m.status === D.cfilter; });
+    if (!list.length) { box.innerHTML = '<div class="empty">مفيش رسايل في الفلتر ده.</div>'; return; }
+    box.innerHTML = list.map(function (m) {
+      var badge = m.status === 'answered' ? '<span class="badge b-accepted">تم الرد</span>'
+        : m.status === 'closed' ? '<span class="badge b-out">مقفول</span>'
+          : '<span class="badge b-pending">جديد</span>';
+      return '<div class="row" style="display:block"><div class="nm">' + esc(m.player_name || m.account_ref) + ' ' + badge + '</div>' +
+        '<div class="dt">' + esc(m.account_ref) + (m.match_id ? (' · ماتش #' + esc(m.match_id)) : '') + ' · ' + esc(fmt(m.created_at)) + '</div>' +
+        '<div class="sub" style="margin-top:6px;white-space:pre-wrap">' + esc(m.body) + '</div>' +
+        (m.reply ? ('<div class="sub" style="margin-top:8px;color:#9fe8c6;white-space:pre-wrap">ردك: ' + esc(m.reply) + '</div><div class="dt">' + esc(m.replied_by || '') + ' · ' + esc(fmt(m.replied_at)) + '</div>') : '') +
+        '<div class="acts"><input data-reply="' + m.id + '" placeholder="اكتب الرد…" style="flex:1;min-width:160px;padding:8px;border-radius:9px;border:1px solid #2a5290;background:#061a3a;color:#fff;font:inherit">' +
+        '<button class="btn ok sm" data-chat-send="' + m.id + '">رد</button>' +
+        '<button class="btn gh sm" data-chat-close="' + m.id + '">قفل</button></div></div>';
+    }).join('');
+  }
+
+  function chatSend(id) {
+    var inp = document.querySelector('[data-reply="' + id + '"]');
+    var v = inp ? inp.value.trim() : '';
+    if (!v) { msg('اكتب الرد الأول.'); return; }
+    api('support_messages?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ reply: v, status: 'answered', replied_by: D.org || 'organizer', replied_at: new Date().toISOString() }) })
+      .then(function () { msg('اترد.'); return loadChat().then(renderChat); })
+      .catch(function (e) { msg('مش قادر: ' + e.message); });
+  }
+
+  function chatClose(id) {
+    api('support_messages?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'closed', replied_by: D.org || 'organizer', replied_at: new Date().toISOString() }) })
+      .then(function () { msg('اتقفلت.'); return loadChat().then(renderChat); })
+      .catch(function (e) { msg('مش قادر: ' + e.message); });
+  }
+
   /* ---------- نتايج اللاعبين المرفوعة ---------- */
   function loadSubs() {
     return api('swiss_result_submissions?tournament_id=eq.' + D.tid + '&select=id,tournament_id,match_id,player_id,score_a,score_b,screenshot_url,status,submitted_by,reviewed_by,reviewed_at,created_at,note&order=created_at.asc')
@@ -526,6 +591,14 @@ tr.q td{background:#0f3a2a}
       if (p) p.classList.add('on');
       return;
     }
+
+    var cf = t.closest && t.closest('[data-cf]');
+    if (cf) { D.cfilter = cf.getAttribute('data-cf'); renderChat(); return; }
+    if (t.id === 'reload-chat') { loadChat().then(renderChat); msg('اتحدّث.'); return; }
+    var cs = t.closest && t.closest('[data-chat-send]');
+    if (cs) { chatSend(cs.getAttribute('data-chat-send')); return; }
+    var cc = t.closest && t.closest('[data-chat-close]');
+    if (cc) { chatClose(cc.getAttribute('data-chat-close')); return; }
 
     var sf = t.closest && t.closest('[data-sf]');
     if (sf) { D.sfilter = sf.getAttribute('data-sf'); renderSubs(); return; }
