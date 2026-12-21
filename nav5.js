@@ -1,0 +1,55 @@
+
+/* nav5.js — شريط موحّد: الرئيسية · البطولة · فانتاسي · اسأل · المزيد */
+(function(){
+  if(window.__nav5) return; window.__nav5=1;
+  var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
+  var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
+  var I_MORE='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
+  var I_HOME='<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10v9.5h13V10"/>';
+  var I_TOUR='<rect x="3.2" y="12" width="5.2" height="8" rx="1.3"/><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3"/><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3"/>';
+  var CSS='#moresheet{position:fixed;inset:0;z-index:80;display:none;background:rgba(2,10,25,.72)}'
+    +'#moresheet.on{display:block}'
+    +'#moresheet .sh{position:absolute;left:0;right:0;bottom:0;background:#08213f;border-top:1px solid #f0c24a66;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -12px 30px rgba(0,0,0,.45)}'
+    +'#moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}'
+    +'#moresheet a{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border-radius:12px;background:#0b2e63;color:#eaf1ff;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:8px;border:1px solid #ffffff14}'
+    +'#moresheet .x{position:absolute;top:-40px;left:12px;background:#0b2e63;border:1px solid #f0c24a66;color:#f0c24a;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:700}';
+  function style(){ if(document.getElementById('nav5css'))return; var s=document.createElement('style'); s.id='nav5css'; s.textContent=CSS; document.head.appendChild(s); }
+  function link(href,text,icon,on){
+    var a=document.createElement('a'); a.setAttribute('href',href); if(on) a.className='on';
+    a.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+text+'</span>';
+    return a;
+  }
+  function sheet(){
+    var d=document.getElementById('moresheet');
+    if(d) return d;
+    d=document.createElement('div'); d.id='moresheet';
+    var items=[['index.html#guides','🛍️','المتجر'],['index.html#account','👤','حسابي'],['index.html#thebest','🏅','الأفضل'],['index.html#mymatches','📋','مبارياتي']];
+    var h='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
+    items.forEach(function(it){ h+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
+    h+='</div>'; d.innerHTML=h; document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d||e.target.id==='morex') d.classList.remove('on'); });
+    [].forEach.call(d.querySelectorAll('.sh a'),function(a){ a.addEventListener('click',function(){ d.classList.remove('on'); }); });
+    return d;
+  }
+  function build(){
+    style();
+    var n=document.getElementById('nav'); if(!n) return;
+    var here=location.pathname.split('/').pop()||'index.html';
+    var hash=location.hash||'';
+    var isHome = /index\.html$|^$/.test(here) && (hash===''||hash==='#home');
+    var isTour = /index\.html$|^$/.test(here) && ['#standings','#fixtures','#wall','#thebest'].indexOf(hash)>=0;
+    var isFant = /49-fantasy/.test(here);
+    var isChat = /49-chat/.test(here);
+    n.innerHTML='';
+    n.appendChild(link('index.html#home','الرئيسية',I_HOME,isHome));
+    n.appendChild(link('index.html#standings','البطولة',I_TOUR,isTour));
+    n.appendChild(link('49-fantasy.html','فانتاسي',I_FANT,isFant));
+    n.appendChild(link('49-chat.html','اسأل',I_CHAT,isChat));
+    var m=link('#more','المزيد',I_MORE,false);
+    m.onclick=function(e){ if(e){e.preventDefault();e.stopPropagation();} sheet().classList.add('on'); return false; };
+    n.appendChild(m);
+  }
+  if(document.readyState!=='loading') setTimeout(build,30); else document.addEventListener('DOMContentLoaded',function(){setTimeout(build,30);});
+  setTimeout(build,600); setTimeout(build,1600);
+  addEventListener('hashchange',function(){ setTimeout(build,60); });
+})();
