@@ -447,4 +447,44 @@ window.sendSub=async function(){
     }
   }catch(e){}
 })();</script>
+
+<style id="navmerge-css">
+#nav a[href="#fixtures"],#nav a[href="#thebest"]{display:none!important}
+#tabstrip{display:flex;gap:8px;padding:8px 12px 2px;max-width:720px;margin:0 auto}
+#tabstrip a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#0b2e63;color:#b9cdee;font-weight:700;font-size:.86rem;text-decoration:none;border:1px solid #ffffff1a}
+#tabstrip a.on{background:#f0c24a;color:#08213f;border-color:#f0c24a}
+</style>
+<script id="navmerge">
+(function(){
+  function label(a,t){var s=a&&a.querySelector('span');if(s&&s.textContent.trim()!==t)s.textContent=t;}
+  function fix(){
+    var n=document.getElementById('nav'); if(!n) return;
+    label(n.querySelector('a[href="#standings"]'),'البطولة');
+    label(n.querySelector('a[href="#wall"]'),'الأبطال');
+    var h=location.hash||'#home';
+    if(h==='#fixtures'||h==='#thebest'){
+      var target=h==='#fixtures'?'#standings':'#wall';
+      [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')===target);});
+      var ind=document.getElementById('ind');
+      if(ind) ind.style.display='none';
+    }
+  }
+  function strip(){
+    var old=document.getElementById('tabstrip'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var h=location.hash||'#home';
+    var g=(h==='#standings'||h==='#fixtures')?[['#standings','الترتيب'],['#fixtures','المباريات']]
+        :(h==='#wall'||h==='#thebest')?[['#wall','هال أوف فيم'],['#thebest','الأفضل']]:null;
+    if(!g) return;
+    var d=document.createElement('div'); d.id='tabstrip';
+    g.forEach(function(t){var a=document.createElement('a');a.setAttribute('href',t[0]);a.textContent=t[1];if(h===t[0])a.className='on';d.appendChild(a);});
+    var app=document.getElementById('app');
+    if(app&&app.parentNode) app.parentNode.insertBefore(d,app); else document.body.appendChild(d);
+  }
+  function run(){try{fix();strip();}catch(e){}}
+  addEventListener('hashchange',function(){setTimeout(run,80);});
+  addEventListener('load',function(){setTimeout(run,300);});
+  setTimeout(run,700); setTimeout(run,1800);
+})();
+</script>
+
 </body></html>
