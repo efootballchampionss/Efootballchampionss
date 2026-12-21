@@ -142,6 +142,18 @@ function loadMatches(pl){
   });
 }
 
+function signImg(id,a){
+  var s=sess(); if(!s||!s.a) return;
+  var base=SB.replace('/rest/v1','');
+  fetch(base+'/functions/v1/support-image?id='+encodeURIComponent(id),{headers:{apikey:KEY,Authorization:'Bearer '+s.a}})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){
+      if(!j||!j.url) return;
+      var im=a.querySelector('img'); if(!im) return;
+      a.href=j.url; im.src=j.url; im.style.display='block';
+    }).catch(function(){});
+}
+
 function loadMsgs(){
   return get('support_messages?account_ref=eq.'+encodeURIComponent(ME.ref)+'&select=id,body,status,reply,replied_at,match_id,created_at,image_url&order=created_at.asc&limit=100')
     .then(function(rows){
@@ -152,10 +164,11 @@ function loadMsgs(){
         var p=m.status==='answered'?'<span class="pill a">تم الرد</span>':(m.status==='closed'?'<span class="pill r">مقفول</span>':'<span class="pill p">مستنية رد</span>');
         return '<div class="msg"><div class="hd"><span>'+esc(fmt(m.created_at))+(m.match_id?(' · ماتش #'+esc(m.match_id)):'')+'</span>'+p+'</div>'+
           '<div class="bd">'+esc(m.body)+'</div>'+
-          (m.image_url?('<div style="margin-top:8px"><a href="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img src="'+esc(m.image_url)+'" alt="صورة" style="max-width:100%;border-radius:10px;display:block"></a></div>'):'')+
+          (m.image_url?('<div style="margin-top:8px"><a href="#" data-img="'+m.id+'" target="_blank" rel="noopener"><img alt="صورة" style="max-width:100%;border-radius:10px;display:none"></a></div>'):'')+
           (m.reply?('<div class="rep">رد الفريق: '+esc(m.reply)+'<div class="hd" style="margin:4px 0 0"><span>'+esc(fmt(m.replied_at))+'</span></div></div>'):'')+
           '</div>';
       }).join('');
+      [].forEach.call(box.querySelectorAll('[data-img]'),function(a){ signImg(a.getAttribute('data-img'),a); });
       box.scrollTop=box.scrollHeight;
     }).catch(function(){
       document.getElementById('thread').innerHTML='<p class="note">مش قادرين نحمّل محادثتك دلوقتي.</p>';
@@ -173,11 +186,11 @@ function uploadImage(file){
   var s=sess();
   var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
   var rb=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(rb);var rnd=Array.prototype.map.call(rb,function(b){return ('0'+b.toString(16)).slice(-2)}).join('');var path='t49-support/'+Date.now()+'-'+rnd+'.'+ext;
-  return fetch(SB+'/storage/v1/object/formations/'+path,{method:'POST',
+  return fetch(SB+'/storage/v1/object/support-images/'+path,{method:'POST',
     headers:{apikey:KEY,Authorization:'Bearer '+(s?s.a:KEY),'Content-Type':file.type||'image/jpeg'},body:file})
     .then(function(r){
       if(!r.ok) return r.text().then(function(){ return {url:null,err:'مش قادرين نرفع الصورة — الرسالة هتتبعت من غيرها.'}; });
-      return {url:SB+'/storage/v1/object/public/formations/'+path};
+      return {url:path};
     })
     .catch(function(){ return {url:null,err:'مش قادرين نرفع الصورة — الرسالة هتتبعت من غيرها.'}; });
 }
