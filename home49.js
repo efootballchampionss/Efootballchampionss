@@ -18,7 +18,8 @@
     st.id = 'h49-css';
     st.textContent =
       '#h49{margin:10px 0 14px;border-radius:20px;overflow:hidden;border:2px solid #f0c24a;' +
-      'background:#0b2e63;box-shadow:0 8px 26px #00000066}' +
+      'background:#0b2e63;box-shadow:0 8px 26px #00000066;overflow-anchor:none}' +
+      '#h49-frame,#h49-cta,#app{overflow-anchor:none}' +
       '#h49 picture,#h49 img{display:block;width:100%;height:auto}' +
       '@media (max-width:600px){#h49{margin:8px 0 12px;border-radius:16px}}' +
       /* إخفاء فوري للحظات اللي قبل الشيل النهائي (منع الوميض) */
@@ -56,29 +57,40 @@
       window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
       '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
       '\u003cscript>function h(){try{var sec=document.querySelector(".s49");var v=0;if(sec){var kids=sec.children;for(var i=0;i<kids.length;i++){var k=kids[i];var cs=window.getComputedStyle(k);if(cs.position===\"fixed\"||cs.position===\"absolute\")continue;if(/modal|overlay|backdrop/.test(k.className))continue;var r=k.getBoundingClientRect();if(r.height>0){var b=r.bottom+window.scrollY;if(b>v)v=b;}}}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}parent.postMessage({h49:Math.ceil(v)+8},"*")}catch(e){}}' +
-      'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,900);setInterval(h,900);\u003c/script>' +
+      'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,700);setTimeout(h,1500);' +
+      'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(h).catch(function(){});}' +
+      'document.addEventListener("click",function(){setTimeout(h,60);setTimeout(h,380);},true);' +
+      'window.addEventListener("transitionend",function(){setTimeout(h,30);},true);\u003c/script>' +
       '</body></html>';
     fr.srcdoc = inner;
     sec.appendChild(fr);
-    app.insertBefore(sec, app.firstElementChild || null);
+    /* الإعلان بيتحط برّه #app: app.js بيعيد رسم #app باستمرار، وكل إعادة رسم كانت
+       بتشيل الإطار وتعيد إدخاله (reload) فيرجع ارتفاعه 1250px من جديد = رعشة مستمرة. */
+    sec.className = 'w';
+    var host = app.parentNode || app;
+    host.insertBefore(sec, app);
     window.addEventListener('message', function (e) {
       if (!e.data || typeof e.data.h49 !== 'number') return;
-      fr.style.height = Math.max(420, Math.ceil(e.data.h49) + 4) + 'px';
+      var want = Math.max(420, Math.ceil(e.data.h49) + 4);
+      var cur = parseFloat(fr.style.height) || 0;
+      if (Math.abs(want - cur) < 3) return;  /* نفس الارتفاع: مفيش أي لمس للـ DOM */
+      fr.style.height = want + 'px';
     });
     return true;
   }
 
   function hero(app) {
+    var host = app.parentNode || app;
     if (interactive(app)) {
       var ex = document.getElementById('h49');
-      if (ex && app.firstElementChild !== ex) app.insertBefore(ex, app.firstElementChild || null);
+      if (ex && ex.parentNode !== host) host.insertBefore(ex, app);
       var c = document.getElementById('h49-cta');
-      if (c && ex && c.previousSibling !== ex) ex.parentNode.insertBefore(c, ex.nextSibling);
+      if (c && ex && c.parentNode !== host) host.insertBefore(c, ex.nextSibling);
       return;
     }
     var existing = document.getElementById('h49');
     if (existing) {
-      if (app.firstElementChild !== existing) app.insertBefore(existing, app.firstElementChild);
+      if (existing.parentNode !== host) host.insertBefore(existing, app);
       return;
     }
     var sec = document.createElement('section');
@@ -88,19 +100,23 @@
       '<source media="(max-width:600px)" srcset="49-story.png">' +
       '<img src="49-square.png" alt="البطولة 49 — النظام السويسري · ٦٤ لاعب · ٥ جولات">' +
       '</picture>';
-    app.insertBefore(sec, app.firstElementChild || null);
+    sec.className = 'w';
+    host.insertBefore(sec, app);
   }
 
   function cta(app) {
-    if (document.getElementById('h49-cta')) return;
+    var host = app.parentNode || app;
+    var have = document.getElementById('h49-cta');
+    if (have) { if (have.parentNode !== host) host.insertBefore(have, app); return; }
     var d = document.createElement('div');
     d.id = 'h49-cta';
+    d.className = 'w';
     d.innerHTML = '<a href="49-register.html" style="display:block;text-align:center;margin:12px 0 18px;' +
       'padding:15px 12px;border-radius:16px;background:#f0c24a;color:#08122a;font-weight:900;font-size:17px;' +
       'text-decoration:none;box-shadow:0 6px 18px #00000055">سجّل في البطولة 49</a>';
     var h = document.getElementById('h49');
-    if (h && h.parentNode) h.parentNode.insertBefore(d, h.nextSibling);
-    else app.insertBefore(d, app.firstElementChild || null);
+    if (h && h.parentNode === host) host.insertBefore(d, h.nextSibling);
+    else host.insertBefore(d, app);
   }
 
   var CUP_RE = /كأس\s*النخبة|درع\s*السوبر|كأس\s*السوبر|الكأس\s*والسوبر|elite-?cup|super-?shield/i;
@@ -244,7 +260,17 @@
     window.addEventListener('load', schedule);
     /* app.js بيعيد رسم #app أكتر من مرة، فبنراقب الصفحة كلها مش #app بس */
     if (window.MutationObserver) {
-      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+      var mine = function (n) { return n && n.nodeType === 1 && (n.id === 'h49' || n.id === 'h49-cta'); };
+      new MutationObserver(function (recs) {
+        for (var i = 0; i < recs.length; i++) {
+          var r = recs[i], skip = true;
+          if (r.target && (r.target.id === 'h49' || r.target.id === 'h49-cta')) continue;
+          for (var j = 0; j < r.addedNodes.length; j++) if (!mine(r.addedNodes[j])) skip = false;
+          for (var k = 0; k < r.removedNodes.length; k++) if (!mine(r.removedNodes[k])) skip = false;
+          if (skip) continue;
+          schedule(); return;
+        }
+      }).observe(document.body, { childList: true, subtree: true });
     }
     /* شبكة أمان: مراجعة دورية خفيفة */
     setInterval(function () { if (!document.hidden) schedule(); }, 1500);
