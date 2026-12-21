@@ -532,10 +532,21 @@ window.sendSub=async function(){
     function ins(el){ if(app&&app.parentNode) app.parentNode.insertBefore(el,app); else document.body.appendChild(el); }
     ins(d); if(d2) ins(d2);
   }
-  function run(){try{fix();strip();}catch(e){}}
+  function heroToggle(){
+    var h=location.hash||'#home';
+    var on=(h==='#home'||h==='');
+    ['h49','h49-cta'].forEach(function(id){
+      var e=document.getElementById(id);
+      if(e) e.style.setProperty('display', on?'':'none','important');
+    });
+  }
+  function run(){try{fix();strip();heroToggle();}catch(e){}}
   addEventListener('hashchange',function(){setTimeout(run,80);});
   addEventListener('load',function(){setTimeout(run,300);});
-  setTimeout(run,700); setTimeout(run,1800);
+  setTimeout(run,700); setTimeout(run,1800); setTimeout(run,3000);
+  try{
+    new MutationObserver(function(){heroToggle();}).observe(document.body,{childList:true,subtree:false});
+  }catch(e){}
 })();
 </script>
 
