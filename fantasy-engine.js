@@ -18,7 +18,7 @@
  hatTrickBonus: 2, /* قيمة بونص الهاتريك */
  cleanSheet: 2,    /* نظافة الشباك (الدفاع والوسط بس · المهاجم لأ) */
  captain: 2,        /* مضاعف الكابتن */
- positionSource: 'player' /* منين ناخد مركز اللاعب: 'player' = من بياناته (عمود position) · 'slot' = من الخانة اللي هو فيها */
+ positionSource: 'slot' /* منين ناخد مركز اللاعب: 'slot' = من الخانة (١ هجوم · ٢ وسط · ٣ دفاع) · 'player' = من بيانات اللاعب */
  };
  /* الخانة 1 هجوم · 2 وسط · 3 دفاع — بتتحسب بس لما positionSource = 'slot' */
  var SLOT_POS = ['att', 'mid', 'def'];

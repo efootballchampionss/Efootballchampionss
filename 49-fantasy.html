@@ -272,13 +272,13 @@ function pickForm(r){
   SEL={slot:1,cap:mine?Number(mine.captain_slot):1,pick:{}};
   if(mine){ SEL.pick={1:mine.p1,2:mine.p2,3:mine.p3}; }
   var out='<div class="pitch" id="pitch">'+
-    '<div class="pslot" data-slot="1"><div class="role">'+(isFirst?'اختيار ١':'النجم')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
-    '<div class="pslot" data-slot="2"><div class="role">'+(isFirst?'اختيار ٢':'الوسط')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
-    '<div class="pslot" data-slot="3"><div class="role">'+(isFirst?'اختيار ٣':'المفاجأة')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
+    '<div class="pslot" data-slot="1"><div class="role">'+(isFirst?'اختيار ١':'النجم')+' · مهاجم</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
+    '<div class="pslot" data-slot="2"><div class="role">'+(isFirst?'اختيار ٢':'الوسط')+' · وسط</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
+    '<div class="pslot" data-slot="3"><div class="role">'+(isFirst?'اختيار ٣':'المفاجأة')+' · دفاع</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
     '<div class="capflag" id="capflag">⭐ الكابتن: —</div></div>'+
     '<div class="srch"><input id="q" type="search" placeholder="ابحث باسم اللاعب…"><span id="qn"></span></div>'+
     '<div class="cards" id="cards"></div>'+
-    '<div class="rules"><b>قواعد النقط</b><span>مهاجم: أهدافه بس (١ لكل هدف)</span><span>وسط: أهدافه + نظافة الشباك</span><span>دفاع: نظافة الشباك بس</span><span>فوز = ٣ · تعادل = ١</span><span>نظافة شباك = +٢</span><span>٣ أهداف أو أكتر = +٢</span><span>الكابتن ×٢</span><span>مفيش نقاط سالبة</span></div>'+
+    '<div class="rules"><b>قواعد النقط</b><span>الخانة هي مركزك: ١ مهاجم · ٢ وسط · ٣ دفاع</span><span>مهاجم: أهدافه بس</span><span>وسط: أهدافه + نظافة الشباك</span><span>دفاع: نظافة الشباك بس</span><span>فوز ٣ · تعادل ١</span><span>هدف = ١ · نظافة شباك = +٢</span><span>٣ أهداف أو أكتر = +٢</span><span>الكابتن ×٢</span><span>مفيش نقاط سالبة</span></div>'+
     '<div id="pmsg"></div><div class="center" style="margin-top:10px"><button class="btn" id="savePick" type="button">احفظ الاختيار</button></div>';
   return out;
 }
