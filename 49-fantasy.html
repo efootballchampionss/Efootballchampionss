@@ -125,7 +125,7 @@ body{padding-bottom:96px}
       <div id="roundBoard"><p class="note">لسه مفيش جولات مقفولة.</p></div>
     </div>
     <div class="card">
-      <h2>الترتيب العام · 5 جولات</h2>
+      <h2 id="ovTitle">الترتيب العام</h2>
       <div id="overallBoard"><p class="note">لسه مفيش اختيارات.</p></div>
     </div>
   </div>
@@ -418,6 +418,8 @@ function renderBoard(){
   var selEl=document.getElementById('roundSel');
   if(selEl) selEl.addEventListener('change',function(){ drawRound(this.value); });
 
+  var ovt=document.getElementById('ovTitle');
+  if(ovt){ var nR=ROUNDS.length||5; ovt.textContent='الترتيب العام · '+nR+' '+(nR===1?'جولة':'جولات'); }
   var ov=FantasyEngine.overallTable(ctx,all);
   var ob=document.getElementById('overallBoard');
   if(!ov.length){ ob.innerHTML='<p class="note">لسه مفيش اختيارات.</p>'; return; }
