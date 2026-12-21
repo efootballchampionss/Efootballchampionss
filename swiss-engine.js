@@ -108,12 +108,24 @@
         else { A.draws++; B.draws++; A.points += DRAW; B.points += DRAW; }
       });
     });
+    /* الباي: خصم وهمي بنقطة = متوسط نقط خصومه الحقيقيين (أو متوسط البطولة لو مفيش خصوم)،
+       عشان اللاعب اللي خد باي ما يتظلمش في البوكهولز بسبب إنه لعب ماتش أقل. */
+    var tourSum = 0, tourCnt = 0;
+    Object.keys(stats).forEach(function (k) { tourSum += stats[k].points; tourCnt++; });
+    var tourAvg = tourCnt ? (tourSum / tourCnt) : 0;
     Object.keys(stats).forEach(function (id) {
       var s = stats[id];
       s.gd = s.gf - s.ga;
-      s.buchholz = s.opponents.reduce(function (total, oid) {
+      var realSum = s.opponents.reduce(function (total, oid) {
         return total + (stats[oid] ? stats[oid].points : 0);
       }, 0);
+      s.buchholzReal = realSum;
+      s.virtualOpponentPoints = 0;
+      if (s.byes) {
+        var avg = s.opponents.length ? (realSum / s.opponents.length) : tourAvg;
+        s.virtualOpponentPoints = avg * s.byes;
+      }
+      s.buchholz = realSum + s.virtualOpponentPoints;
     });
     return stats;
   }
