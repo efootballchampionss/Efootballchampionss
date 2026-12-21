@@ -133,7 +133,7 @@
         (g.agreeScore ? ('<div class="dt">النتيجة المتفق عليها: <b dir="ltr">' + esc(g.agreeScore) + '</b></div>') : '') +
         '</div>';
 
-      var body = '<div class="subgrid">' + g.rows.map(function (r) { return rowBlock(g, r); }).join('') + '</div>';
+      var body = '<div class="subgrid' + (g.rows.length === 1 ? ' one' : '') + '">' + g.rows.map(function (r) { return rowBlock(g, r); }).join('') + '</div>';
 
       var acts = '';
       if (g.match && g.pending.length) {
