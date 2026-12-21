@@ -56,11 +56,7 @@
       '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}.s49{min-height:0!important}\u003c/style>' +
       window.S49_HERO.css + '</head><body>' + window.S49_HERO.html +
       '\u003cscript>' + (window.S49_HERO.js || '') + '\u003c/script>' +
-      '\u003cscript>function h(){try{var sec=document.querySelector(".s49");var v=0;if(sec){var kids=sec.children;for(var i=0;i<kids.length;i++){var k=kids[i];var cs=window.getComputedStyle(k);if(cs.position===\"fixed\"||cs.position===\"absolute\")continue;if(/modal|overlay|backdrop/.test(k.className))continue;var r=k.getBoundingClientRect();if(r.height>0){var b=r.bottom+window.scrollY;if(b>v)v=b;}}}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}parent.postMessage({h49:Math.ceil(v)+8},"*")}catch(e){}}' +
-      'window.addEventListener("load",h);setTimeout(h,250);setTimeout(h,700);setTimeout(h,1500);' +
-      'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(h).catch(function(){});}' +
-      'document.addEventListener("click",function(){setTimeout(h,60);setTimeout(h,380);},true);' +
-      'window.addEventListener("transitionend",function(){setTimeout(h,30);},true);\u003c/script>' +
+      '\u003cscript>function h(){try{var s=document.querySelector(".s49");var v=0;if(s){v=s.getBoundingClientRect().bottom+window.scrollY;}if(!v){v=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);}else{v+=(parseFloat(window.getComputedStyle(document.body).paddingBottom)||0);}parent.postMessage({h49:Math.ceil(v)+6},"*")}catch(e){}}\u003c/script>' +
       '</body></html>';
     fr.srcdoc = inner;
     sec.appendChild(fr);
