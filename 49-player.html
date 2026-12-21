@@ -49,6 +49,7 @@ label{font-size:.8rem;color:var(--dim)}
 .pill.p{background:#8a6a12;color:#ffe9a8}
 .pill.a{background:#0f3b2c;color:#c8ffe9;border:1px solid var(--ok)}
 .pill.r{background:#4a1020;color:#ffd7d7;border:1px solid var(--bad)}
+.pill.f{background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700}
 .lineup{width:100%;border-radius:14px;display:block;margin-top:8px}
 .center{text-align:center}
 .srch{position:relative}
@@ -139,6 +140,7 @@ body{padding-bottom:96px}
   </div>
 </div>
 
+<script src="fantasy-engine.js"></script>
 <script>
 var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
 var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
@@ -179,6 +181,7 @@ function load(){
   }).then(function(ms){
     ALLM=ms||[];
     render();
+    loadFantasyBadge();
   }).catch(function(e){
     document.getElementById('loading').innerHTML='<p class="err">مش قادرين نحمّل بيانات اللاعب دلوقتي.</p>';
     console.error(e);
@@ -311,6 +314,28 @@ function upsert(url,a,b,mid){
         body:JSON.stringify([{tournament_id:TID,match_id:Number(mid),player_id:Number(P.id),score_a:a,score_b:b,screenshot_url:url,status:'pending',submitted_by:P.player_key}])})
         .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,200));}); return r.json(); });
     });
+}
+
+/* بادج «ملك الفانتاسي العام» — من اختيارات الجولات المقفولة بس */
+function loadFantasyBadge(){
+  if(!window.FantasyEngine||!P) return;
+  get('fantasy_picks_public?tournament_id=eq.'+TID+'&select=*').then(function(rows){
+    if(!rows||!rows.length) return;
+    var players=Object.keys(PLAYERS).map(function(k){return PLAYERS[k];});
+    var ctx={players:players,matches:ALLM};
+    var t=FantasyEngine.overallTable(ctx,rows);
+    if(!t.length) return;
+    if(String(t[0].account_ref)!==String(P.player_key)) return;
+    var ttl=document.getElementById('ttl');
+    if(!ttl||ttl.querySelector('.pill.f')) return;
+    var b=document.createElement('span');
+    b.className='pill f';
+    b.textContent='ملك الفانتاسي العام';
+    b.style.marginInlineStart='8px';
+    b.style.verticalAlign='middle';
+    b.style.fontSize='.62em';
+    ttl.appendChild(b);
+  }).catch(function(){});
 }
 
 function setupSubmit(upcoming){
