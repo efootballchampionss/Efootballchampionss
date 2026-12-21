@@ -106,7 +106,7 @@ function boot(){
 }
 
 function loadAll(){
-  return get('swiss_tournaments?select=id&order=created_at.desc&limit=1').then(function(ts){
+  return get('swiss_tournaments?select=id&name=eq.'+encodeURIComponent('البطولة 49')+'&limit=1').then(function(ts){
     TID=ts&&ts.length?ts[0].id:null;
     if(!TID) return [];
     return get('swiss_players?tournament_id=eq.'+TID+'&select=id,name,player_key');
