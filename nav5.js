@@ -1,7 +1,7 @@
 
 /* nav5.js — شريط موحّد: الرئيسية · البطولة · فانتاسي · اسأل · المزيد */
 (function(){
-  if(window.__nav5) return; window.__nav5=1;
+  if(window.__nav5bar) return; window.__nav5bar=1;
   var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
   var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
   var I_MORE='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
