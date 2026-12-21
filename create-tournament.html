@@ -335,10 +335,29 @@ a{color:var(--gold)}
 
   if (!sess()) {
     document.querySelector('.wrap').innerHTML =
-      '<div class="card" style="margin-top:40px"><h1>لازم تدخل كمنظم الأول</h1>' +
-      '<div class="note">إنشاء بطولة بيكتب في قاعدة البيانات، فلازم جلسة منظّم.</div>' +
-      '<div class="actions"><a class="btn" href="index.html?login=1&back=create-tournament.html" ' +
-      'style="flex:1;text-align:center;text-decoration:none;background:#f0c24a;color:#08122a;border-radius:12px;padding:11px 15px;font-weight:900">دخول</a></div></div>';
+      '<div class="card" style="margin-top:24px"><h1>دخول المنظّم</h1>' +
+      '<div class="note">إنشاء بطولة بيكتب في قاعدة البيانات، فلازم جلسة منظّم (إيميل + باسورد).</div>' +
+      '<label>الإيميل</label><input id="lg-email" type="email" autocomplete="username">' +
+      '<label>الباسورد</label><input id="lg-pass" type="password" autocomplete="current-password">' +
+      '<div class="actions"><button id="lg-go">دخول</button></div>' +
+      '<div class="msg" id="lg-m"></div>' +
+      '<div class="note">لو بتدخل برقم تليفون بدل الإيميل: <a href="index.html?login=1&back=create-tournament.html">دخول اللاعبين من هنا</a>.</div></div>';
+    document.getElementById('lg-go').onclick = function () {
+      var em = (document.getElementById('lg-email').value || '').trim();
+      var pw = document.getElementById('lg-pass').value || '';
+      var el = document.getElementById('lg-m');
+      if (!em || !pw) { el.className = 'msg err'; el.textContent = 'اكتب الإيميل والباسورد.'; return; }
+      el.className = 'msg ok'; el.textContent = 'بندخل…';
+      fetch(SB.replace('/rest/v1/', '/auth/v1/token?grant_type=password'), {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: em, password: pw })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.access_token) throw new Error((j.error_description || j.msg || 'بيانات غلط'));
+        localStorage.setItem('as', JSON.stringify({ a: j.access_token, r: j.refresh_token }));
+        location.reload();
+      }).catch(function (e) { el.className = 'msg err'; el.textContent = 'مش قادر: ' + (e.message || e); });
+    };
     return;
   }
 
