@@ -22,3 +22,62 @@ var t=0,iv=setInterval(function(){apply();if(++t>40)clearInterval(iv)},250);appl
 try{new MutationObserver(function(){apply()}).observe(document.getElementById("nav")||document.body,{childList:true})}catch(e){}
 window.addEventListener("hashchange",tr);
 })();
+
+/* ===== شريط ٥ خانات: الرئيسية · البطولة · الفانتاسي · اسأل · المزيد ===== */
+;(function(){
+  if(window.__nav5) return; window.__nav5=1;
+  var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
+  var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
+  var I_MORE='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
+  function mk(href,text,icon){
+    var a=document.createElement('a'); a.setAttribute('href',href);
+    a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+text+'</span>';
+    return a;
+  }
+  function sheet(){
+    if(document.getElementById('moresheet')) return document.getElementById('moresheet');
+    var d=document.createElement('div'); d.id='moresheet';
+    var items=[['#guides','🛍️','المتجر'],['#account','👤','حسابي'],['#thebest','🏅','الأفضل']];
+    if(document.querySelector('#nav a[href="#mymatches"]')) items.push(['#mymatches','📋','مبارياتي']);
+    var h='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
+    items.forEach(function(it){ h+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
+    h+='</div>'; d.innerHTML=h;
+    document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d||e.target.id==='morex') d.classList.remove('on'); });
+    [].forEach.call(d.querySelectorAll('.sh a'),function(a){ a.addEventListener('click',function(){ d.classList.remove('on'); }); });
+    return d;
+  }
+
+  var CSS='#nav a[href="#guides"],#nav a[href="#account"],#nav a[href="#mymatches"],#nav a[href="#wall"],#nav a[href="#fixtures"],#nav a[href="#thebest"]{display:none!important}'
+   +'#nav a[href="49-fantasy.html"],#nav a[href="49-chat.html"],#nav a[href="#more"]{display:flex!important}'
+   +'#moresheet{position:fixed;inset:0;z-index:60;display:none;background:rgba(2,10,25,.72)}'
+   +'#moresheet.on{display:block}'
+   +'#moresheet .sh{position:absolute;left:0;right:0;bottom:0;background:#08213f;border-top:1px solid #f0c24a66;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -12px 30px rgba(0,0,0,.45)}'
+   +'#moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}'
+   +'#moresheet a{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border-radius:12px;background:#0b2e63;color:#eaf1ff;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:8px;border:1px solid #ffffff14}'
+   +'#moresheet a:active{background:#123a78}'
+   +'#moresheet .x{position:absolute;top:-40px;left:12px;background:#0b2e63;border:1px solid #f0c24a66;color:#f0c24a;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:700}';
+  function style(){ if(document.getElementById('nav5css')) return; var st=document.createElement('style'); st.id='nav5css'; st.textContent=CSS; document.head.appendChild(st); }
+
+  function run(){
+    style();
+    var n=document.getElementById('nav'); if(!n) return;
+    var home=n.querySelector('a[href="#home"]');
+    var st=n.querySelector('a[href="#standings"]');
+    if(st){ var sp=st.querySelector('span'); if(sp&&sp.textContent.trim()!=='البطولة') sp.textContent='البطولة'; }
+    var fant=n.querySelector('a[href="49-fantasy.html"]'); if(!fant){ fant=mk('49-fantasy.html','فانتاسي',I_FANT); }
+    var chat=n.querySelector('a[href="49-chat.html"]'); if(!chat){ chat=mk('49-chat.html','اسأل',I_CHAT); }
+    var more=n.querySelector('a[href="#more"]'); if(!more){ more=mk('#more','المزيد',I_MORE); }
+    if(home) n.appendChild(home);
+    if(st) n.appendChild(st);
+    n.appendChild(fant); n.appendChild(chat); n.appendChild(more);
+    if(!more.__b){ more.__b=1; more.addEventListener('click',function(e){ e.preventDefault(); sheet().classList.add('on'); }); }
+    var h=location.hash||'#home';
+    if(h==='#fixtures'||h==='#wall'||h==='#thebest'){
+      [].forEach.call(n.querySelectorAll('a'),function(a){ a.classList.toggle('on', a.getAttribute('href')==='#standings'); });
+    }
+  }
+  if(document.readyState!=='loading'){ setTimeout(run,50); } else { document.addEventListener('DOMContentLoaded',function(){setTimeout(run,50);}); }
+  setTimeout(run,1200); setTimeout(run,2600);
+  addEventListener('hashchange',function(){ setTimeout(run,120); });
+})();
