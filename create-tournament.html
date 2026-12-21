@@ -272,7 +272,13 @@ a{color:var(--gold)}
         return { round_id: rid, board: m.board, player_a: byId[m.a], player_b: m.b ? byId[m.b] : null, is_bye: !!m.bye };
       });
       return api('swiss_matches', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(ins) })
-        .then(function () { return { number: round.number, matches: ins.length, floats: round.floats }; });
+        .then(function () { return { number: round.number, matches: ins.length, floats: round.floats }; })
+        .catch(function (e) {
+          /* مفيش معاملة عبر الـREST: لو الماتشات فشلت، نشيل صف الجولة اللي اتعمل */
+          return api('swiss_rounds?id=eq.' + rid, { method: 'DELETE' })
+            .catch(function () { })
+            .then(function () { throw e; });
+        });
     });
   }
 
@@ -305,8 +311,8 @@ a{color:var(--gold)}
     D.rounds.forEach(function (r) {
       var ms = D.matches.filter(function (m) { return m.round_id === r.id; });
       var open = ms.filter(function (m) { return !m.is_bye && m.player_b != null && (m.score_a == null || m.score_b == null); }).length;
-      html += '<tr><td>#' + r.number + '</td><td>' + ms.length + '</td><td>' + open + '</td><td>' +
-        (open ? '<span style="color:#ffb3b3">ناقصة</span>' : '<span style="color:#8ef0b4">مكتملة</span>') + '</td></tr>';
+      var state = !ms.length ? '<span style="color:#ffb3b3">فاضية</span>' : (open ? '<span style="color:#ffb3b3">ناقصة</span>' : '<span style="color:#8ef0b4">مكتملة</span>');
+      html += '<tr><td>#' + r.number + '</td><td>' + ms.length + '</td><td>' + open + '</td><td>' + state + '</td></tr>';
     });
     html += '</table>';
     var last = D.rounds[D.rounds.length - 1];
