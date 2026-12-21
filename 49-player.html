@@ -50,6 +50,23 @@ label{font-size:.8rem;color:var(--dim)}
 .pill.a{background:#0f3b2c;color:#c8ffe9;border:1px solid var(--ok)}
 .pill.r{background:#4a1020;color:#ffd7d7;border:1px solid var(--bad)}
 .pill.f{background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700}
+.nmx{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#123a75,#0b2a5a);border:1px solid rgba(240,194,74,.35);border-radius:16px;padding:12px;margin-bottom:10px}
+.nmx .av{width:44px;height:44px;border-radius:12px;background:#06173a;border:1px solid rgba(240,194,74,.4);display:flex;align-items:center;justify-content:center;font-family:Alexandria;font-weight:800;color:var(--g);font-size:18px;flex:0 0 auto}
+.nmx .t{flex:1;min-width:0}
+.nmx .t b{display:block;font-family:Alexandria;font-size:1.02rem;color:#fff;line-height:1.3}
+.nmx .t span{display:block;font-size:.75rem;color:var(--dim);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.cell{background:var(--c2);border-radius:12px;padding:9px;text-align:center}
+.cell small{display:block;font-size:.68rem;color:var(--dim)}
+.cell b{display:block;font-family:Alexandria;font-size:1rem;color:#fff}
+.stt{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800}
+.stt.open{background:#0f3b2c;color:#c8ffe9;border:1px solid var(--ok)}
+.stt.wait{background:#123a75;color:#cfe1ff;border:1px solid #2a5fa8}
+.stt.late{background:#4a1020;color:#ffd7d7;border:1px solid var(--bad)}
+.stt.done{background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700}
+.upseam{border-top:1px dashed var(--line);margin:10px 0 8px}
+#upBox label{display:block;margin-top:6px}
+#upBox input[type=file]{padding:7px}
 .lineup{width:100%;border-radius:14px;display:block;margin-top:8px}
 .center{text-align:center}
 .srch{position:relative}
@@ -93,7 +110,7 @@ body{padding-bottom:96px}
     </div>
 
     <div class="card" id="nextCard" hidden>
-      <h2>ماتشي الجاي</h2>
+      <h2>مباراتك الجاية</h2>
       <div id="nextBody"></div>
     </div>
 
@@ -116,21 +133,6 @@ body{padding-bottom:96px}
     <div class="card" id="mySubsCard" hidden>
       <h2>نتايجي المرفوعة</h2>
       <div id="mySubs"></div>
-    </div>
-
-    <div class="card" id="submitCard" hidden>
-      <h2>ارفع نتيجتك</h2>
-      <p class="note">اختار مباراتك، اكتب النتيجة، وارفع سكرين من اللعبة. النتيجة بتروح للمنظم يراجعها قبل ما تتحسب.</p>
-      <label for="sm">المباراة</label>
-      <select id="sm"></select>
-      <div style="display:flex;gap:8px">
-        <div style="flex:1"><label for="sa">نتيجتك</label><input id="sa" type="number" min="0" max="99" inputmode="numeric"></div>
-        <div style="flex:1"><label for="sb">نتيجة الخصم</label><input id="sb" type="number" min="0" max="99" inputmode="numeric"></div>
-      </div>
-      <label for="sf">سكرين النتيجة (PNG أو JPG)</label>
-      <input id="sf" type="file" accept="image/*">
-      <div id="smsg"></div>
-      <div class="center" style="margin-top:10px"><button class="btn" id="sbtn" type="button">ابعت النتيجة للمنظم</button></div>
     </div>
 
     <div class="center" style="margin:16px 0">
@@ -242,11 +244,7 @@ function render(){
     var rn=(ROUNDS[nx.round_id]||{}).number||'';
     var rd=ROUNDS[nx.round_id]||{};
     document.getElementById('nextCard').hidden=false;
-    document.getElementById('nextBody').innerHTML=
-      '<div class="mt next"><span class="rd">ج'+rn+'</span><span class="nm">'+esc(opp)+'</span><span class="sc">—</span></div>'+
-      '<div class="row"><span>الجولة</span><b>'+rn+'</b></div>'+
-      '<div class="row"><span>يفتح</span><b>'+fmt(rd.opens_at)+'</b></div>'+
-      '<div class="row"><span>يقفل</span><b>'+fmt(rd.closes_at)+'</b></div>';
+    document.getElementById('nextBody').innerHTML=nextCard(m,rd,opp,rn);
     document.getElementById('upCard').hidden=upcoming.length<2;
     if(upcoming.length>1){
       document.getElementById('upcoming').innerHTML=upcoming.slice(1).map(function(m){
@@ -286,8 +284,19 @@ function loadMySubs(){
           (x.screenshot_url?'<a class="btn gh" style="padding:4px 10px;font-size:.72rem" href="'+esc(x.screenshot_url)+'" target="_blank" rel="noopener">السكرين</a>':'')+'</div>';
       }).join('');
       markSubmitted();
+      upState();
     })
     .catch(function(){ card.hidden=true; });
+}
+
+function upState(){
+  var box=document.getElementById('upState');
+  if(!box||!NEXT_MATCH) return;
+  var sub=MYSUBS.filter(function(x){return String(x.match_id)===String(NEXT_MATCH.id);})[0];
+  if(!sub){ box.innerHTML=''; return; }
+  var t=sub.status==='approved'?'<span class="pill a">معتمدة</span>':(sub.status==='rejected'?'<span class="pill r">مرفوضة</span>':'<span class="pill p">مستنية اعتماد</span>');
+  box.innerHTML='<div class="row" style="border:0"><span>رفعتك الحالية '+sub.score_a+' - '+sub.score_b+'</span><b>'+t+'</b></div>'+
+    (sub.status==='rejected'?'<p class="note">المنظّم رفض الرفعة — تقدر ترفع تاني من الفورم فوق.</p>':'');
 }
 
 function markSubmitted(){
@@ -317,6 +326,42 @@ function upsert(url,a,b,mid){
 }
 
 /* بادج «ملك الفانتاسي العام» — من اختيارات الجولات المقفولة بس */
+/* كارت «مباراتك الجاية»: الخصم + الجولة + المرحلة + المدة المتاحة + الحالة */
+function matchState(m,rd){
+  if(m.score_a!=null&&m.score_b!=null) return {k:'done',t:'معتمد'};
+  var now=Date.now();
+  if(rd&&rd.opens_at&&now<new Date(rd.opens_at).getTime()) return {k:'wait',t:'لسه ما فتحتش'};
+  if(rd&&rd.closes_at&&now>new Date(rd.closes_at).getTime()) return {k:'late',t:'متأجل'};
+  return {k:'open',t:'مفتوح'};
+}
+function nextCard(m,rd,opp,rn){
+  var st=matchState(m,rd);
+  var win=(rd&&rd.opens_at&&rd.closes_at)
+    ? ('من '+fmt(rd.opens_at)+' لحد '+fmt(rd.closes_at))
+    : 'المدة بتتحدد مع فتح الجولة';
+  return '<div class="nmx"><div class="av">'+(rn||'—')+'</div>'+
+    '<div class="t"><b>ضد '+esc(opp)+'</b><span>البطولة 49 · النظام السويسري</span></div></div>'+
+    '<div class="grid2">'+
+      '<div class="cell"><small>الجولة</small><b>'+(rn||'—')+'</b></div>'+
+      '<div class="cell"><small>المرحلة</small><b>السويسري</b></div>'+
+    '</div>'+
+    '<div class="row"><span>المدة المتاحة</span><b style="font-size:.82rem">'+esc(win)+'</b></div>'+
+    '<div class="row"><span>حالة الماتش</span><b><span class="stt '+st.k+'">'+st.t+'</span></b></div>'+
+    '<div id="upBox" hidden>'+
+      '<div class="upseam"></div>'+
+      '<label for="sa">نتيجتك</label>'+
+      '<div style="display:flex;gap:8px">'+
+        '<div style="flex:1"><input id="sa" type="number" min="0" max="99" inputmode="numeric" placeholder="أنا"></div>'+
+        '<div style="flex:1"><input id="sb" type="number" min="0" max="99" inputmode="numeric" placeholder="الخصم"></div>'+
+      '</div>'+
+      '<label for="sf">سكرين النتيجة (PNG أو JPG)</label>'+
+      '<input id="sf" type="file" accept="image/*">'+
+      '<div id="smsg"></div>'+
+      '<div class="center" style="margin-top:10px"><button class="btn" id="sbtn" type="button">ارفع النتيجة للمنظم</button></div>'+
+    '</div>'+
+    '<div id="upState"></div>';
+}
+
 function loadFantasyBadge(){
   if(!window.FantasyEngine||!P) return;
   get('fantasy_picks_public?tournament_id=eq.'+TID+'&select=*').then(function(rows){
@@ -338,23 +383,18 @@ function loadFantasyBadge(){
   }).catch(function(){});
 }
 
+var NEXT_MATCH=null;
 function setupSubmit(upcoming){
-  var card=document.getElementById('submitCard');
+  var box=document.getElementById('upBox');
+  if(!box||!upcoming.length) return;
+  NEXT_MATCH=upcoming[0];
   var s=sess();
-  if(!s) return;
+  if(!s){ box.hidden=true; return; }
   fetch(SB+'/auth/v1/user',{headers:H({Authorization:'Bearer '+s.a})}).then(function(r){return r.json();}).then(function(u){
     var email=(u&&u.email)||'';
     var phone=(email.split('@')[0]||'').replace(/^p/,'').replace(/\D/g,'');
     if(!phone||phone!==String(P.player_key)) return;
-    if(!upcoming.length) return;
-    card.hidden=false;
-    var sel=document.getElementById('sm');
-    sel.innerHTML=upcoming.map(function(m){
-      var a=String(m.player_a)===String(P.id);
-      var o=(PLAYERS[a?m.player_b:m.player_a]||{}).name||'—';
-      var r=(ROUNDS[m.round_id]||{}).number||'';
-      return '<option value="'+m.id+'" data-a="'+m.player_a+'" data-b="'+m.player_b+'">ج'+r+' — ضد '+esc(o)+'</option>';
-    }).join('');
+    box.hidden=false;
     document.getElementById('sbtn').addEventListener('click',function(){sendResult();});
   }).catch(function(){});
 }
@@ -362,11 +402,10 @@ function setupSubmit(upcoming){
 function msg(t,ok){var d=document.getElementById('smsg');d.className=ok?'okmsg':'err';d.textContent=t;}
 
 function sendResult(){
-  var sel=document.getElementById('sm');
-  var mid=sel.value;
+  var mid=NEXT_MATCH?NEXT_MATCH.id:null;
   var a=Number(document.getElementById('sa').value), b=Number(document.getElementById('sb').value);
   var f=document.getElementById('sf').files[0];
-  if(!mid) return msg('اختار المباراة الأول.',false);
+  if(!mid) return msg('مفيش مباراة مفتوحة دلوقتي.',false);
   if(isNaN(a)||isNaN(b)||a<0||b<0) return msg('اكتب النتيجة صح.',false);
   if(!f) return msg('ارفع سكرين النتيجة.',false);
   var btn=document.getElementById('sbtn'); btn.disabled=true; btn.textContent='بنرفع…';
@@ -400,7 +439,7 @@ document.getElementById('share').addEventListener('click',function(){
 
 load();
 </script>
-<nav id="nav" aria-label="التنقل الرئيسي"><a href="index.html#home" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"></path><path d="M5.5 10v9.5h13V10" fill="currentColor" fill-opacity=".14"></path><path d="M10 19.5v-5.2a2 2 0 0 1 4 0v5.2"></path><circle cx="12" cy="9.6" r="1.1" fill="#f7ce58" stroke="none"></circle></svg><span>الرئيسية</span></a><a href="index.html#standings" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="12" width="5.2" height="8" rx="1.3" fill="currentColor" fill-opacity=".14"></rect><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3" fill="currentColor" fill-opacity=".26"></rect><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3" fill="currentColor" fill-opacity=".14"></rect><path d="m12 2.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#f7ce58" stroke="none"></path></svg><span>الترتيب</span></a><a href="index.html#fixtures" style="display: none;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>المباريات</span></a><a href="index.html#wall" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5 2.6 7.6l5.1 4.4L12 4.6l4.3 7.4 5.1-4.4-.9 10.9z" fill="currentColor" fill-opacity=".16"></path><path d="M5 21h14"></path><circle cx="12" cy="13.6" r="1.5" fill="#f7ce58" stroke="none"></circle><circle cx="2.6" cy="7.4" r="1" fill="#f7ce58" stroke="none"></circle><circle cx="21.4" cy="7.4" r="1" fill="#f7ce58" stroke="none"></circle></svg><span>الأبطال</span></a><a href="index.html#thebest" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5h9v6.2a4.5 4.5 0 0 1-9 0z" fill="currentColor" fill-opacity=".16"></path><path d="M7.5 5.5H4.4c0 3 1.4 4.6 3.4 4.9M16.5 5.5h3.1c0 3-1.4 4.6-3.4 4.9"></path><path d="M12 14.2v3.3M8.2 20.5h7.6M9.4 17.5h5.2"></path><path d="m12 5.6.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z" fill="#f7ce58" stroke="none"></path></svg><span>الأفضل</span></a><a href="index.html#guides" data-nfx="1" class="st-navstore"><span class="st-navic" style="font-size: 1.15rem;">🛍️</span><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;"><rect x="3" y="5.5" width="18" height="14" rx="3.2" fill="currentColor" fill-opacity=".14"></rect><path d="M3.4 9.2h17.2M7 5.5 5.2 9.2M12 5.5l-1.8 3.7M17 5.5l-1.8 3.7"></path><path d="m10.3 12.2 4 2.3-4 2.3z" fill="#f7ce58" stroke="none"></path></svg><span style="display: none;">شروحات</span><span class="st-navlbl">المتجر</span></a><a href="index.html#mymatches" style="display: none;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg><span>مبارياتي</span></a><a href="index.html#account" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity=".1"></circle><circle cx="12" cy="9.4" r="3.3" fill="currentColor" fill-opacity=".2"></circle><path d="M5.6 18.4c1.3-2.7 3.6-4 6.4-4s5.1 1.3 6.4 4"></path><circle cx="18.6" cy="5.4" r="1.2" fill="#f7ce58" stroke="none"></circle></svg><span>حسابي</span></a></nav>
+<nav id="nav" aria-label="التنقل الرئيسي"><a href="index.html#home" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"></path><path d="M5.5 10v9.5h13V10" fill="currentColor" fill-opacity=".14"></path><path d="M10 19.5v-5.2a2 2 0 0 1 4 0v5.2"></path><circle cx="12" cy="9.6" r="1.1" fill="#f7ce58" stroke="none"></circle></svg><span>الرئيسية</span></a><a href="index.html#standings" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="12" width="5.2" height="8" rx="1.3" fill="currentColor" fill-opacity=".14"></rect><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3" fill="currentColor" fill-opacity=".26"></rect><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3" fill="currentColor" fill-opacity=".14"></rect><path d="m12 2.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#f7ce58" stroke="none"></path></svg><span>الترتيب</span></a><a href="index.html#fixtures" style="display: none;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>المباريات</span></a><a href="index.html#wall" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 18.5 2.6 7.6l5.1 4.4L12 4.6l4.3 7.4 5.1-4.4-.9 10.9z" fill="currentColor" fill-opacity=".16"></path><path d="M5 21h14"></path><circle cx="12" cy="13.6" r="1.5" fill="#f7ce58" stroke="none"></circle><circle cx="2.6" cy="7.4" r="1" fill="#f7ce58" stroke="none"></circle><circle cx="21.4" cy="7.4" r="1" fill="#f7ce58" stroke="none"></circle></svg><span>الأبطال</span></a><a href="index.html#thebest" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5h9v6.2a4.5 4.5 0 0 1-9 0z" fill="currentColor" fill-opacity=".16"></path><path d="M7.5 5.5H4.4c0 3 1.4 4.6 3.4 4.9M16.5 5.5h3.1c0 3-1.4 4.6-3.4 4.9"></path><path d="M12 14.2v3.3M8.2 20.5h7.6M9.4 17.5h5.2"></path><path d="m12 5.6.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z" fill="#f7ce58" stroke="none"></path></svg><span>الأفضل</span></a><a href="index.html#guides" data-nfx="1" class="st-navstore"><span class="st-navic" style="font-size: 1.15rem;">🛍️</span><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;"><rect x="3" y="5.5" width="18" height="14" rx="3.2" fill="currentColor" fill-opacity=".14"></rect><path d="M3.4 9.2h17.2M7 5.5 5.2 9.2M12 5.5l-1.8 3.7M17 5.5l-1.8 3.7"></path><path d="m10.3 12.2 4 2.3-4 2.3z" fill="#f7ce58" stroke="none"></path></svg><span style="display: none;">شروحات</span><span class="st-navlbl">المتجر</span></a><a href="index.html#mymatches" style="display: none;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg><span>مبارياتي</span></a><a href="index.html#account" data-nfx="1"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="currentColor" fill-opacity=".1"></circle><circle cx="12" cy="9.4" r="3.3" fill="currentColor" fill-opacity=".2"></circle><path d="M5.6 18.4c1.3-2.7 3.6-4 6.4-4s5.1 1.3 6.4 4"></path><circle cx="18.6" cy="5.4" r="1.2" fill="#f7ce58" stroke="none"></circle></svg><span>حسابي</span></a><a href="49-chat.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.4-.7L3.5 21l1.7-5a8.2 8.2 0 0 1-.7-3.5A8.4 8.4 0 0 1 13 4.5a8.4 8.4 0 0 1 8 7z" fill="currentColor" fill-opacity=".12"></path></svg><span>اسأل</span></a></nav>
 
 </body>
 </html>
