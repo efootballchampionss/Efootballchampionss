@@ -474,7 +474,7 @@ tr.q td{background:#0f3a2a}
       return '<div class="row" style="display:block"><div class="nm">' + esc(m.player_name || m.account_ref) + ' ' + badge + '</div>' +
         '<div class="dt">' + esc(m.account_ref) + (m.match_id ? (' · ماتش #' + esc(m.match_id)) : '') + ' · ' + esc(fmt(m.created_at)) + '</div>' +
         '<div class="sub" style="margin-top:6px;white-space:pre-wrap">' + esc(m.body) + '</div>' +
-        (m.image_url ? ('<a href="#" data-img="' + m.id + '" target="_blank" rel="noopener"><img class="thumb" style="max-width:220px;max-height:160px;display:none" alt="صورة الرسالة"></a>') : '') +
+        (m.image_url ? ('<a href="#" data-img="' + esc(m.image_url) + '" target="_blank" rel="noopener"><img class="thumb" style="max-width:220px;max-height:160px;display:none" alt="صورة الرسالة"></a>') : '') +
         (m.reply ? ('<div class="sub" style="margin-top:8px;color:#9fe8c6;white-space:pre-wrap">ردك: ' + esc(m.reply) + '</div><div class="dt">' + esc(m.replied_by || '') + ' · ' + esc(fmt(m.replied_at)) + '</div>') : '') +
         '<div class="acts"><input data-reply="' + m.id + '" placeholder="اكتب الرد…" style="flex:1;min-width:160px;padding:8px;border-radius:9px;border:1px solid #2a5290;background:#061a3a;color:#fff;font:inherit">' +
         '<button class="btn ok sm" data-chat-send="' + m.id + '">رد</button>' +
@@ -483,15 +483,15 @@ tr.q td{background:#0f3a2a}
     [].forEach.call(box.querySelectorAll('[data-img]'), function (a) { signImg(a.getAttribute('data-img'), a); });
   }
 
-  function signImg(id, a) {
-    var s = sess(); if (!s || !s.a) return;
-    var base = SB.replace('/rest/v1', '');
-    fetch(base + '/functions/v1/support-image?id=' + encodeURIComponent(id), { headers: { apikey: KEY, Authorization: 'Bearer ' + s.a } })
+  function signImg(path, a) {
+    var s = sess(); if (!s || !s.a || !path) return;
+    fetch(SB + '/storage/v1/object/sign/support-images/' + path, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 120 }) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (!j || !j.url) return;
+        if (!j || !j.signedURL) return;
+        var u = SB + j.signedURL;
         var im = a.querySelector('img'); if (!im) return;
-        a.href = j.url; im.src = j.url; im.style.display = 'block';
+        a.href = u; im.src = u; im.style.display = 'block';
       }).catch(function () {});
   }
 

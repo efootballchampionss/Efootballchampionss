@@ -142,15 +142,15 @@ function loadMatches(pl){
   });
 }
 
-function signImg(id,a){
-  var s=sess(); if(!s||!s.a) return;
-  var base=SB.replace('/rest/v1','');
-  fetch(base+'/functions/v1/support-image?id='+encodeURIComponent(id),{headers:{apikey:KEY,Authorization:'Bearer '+s.a}})
+function signImg(path,a){
+  var s=sess(); if(!s||!s.a||!path) return;
+  fetch(SB+'/storage/v1/object/sign/support-images/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.a,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:120})})
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(j){
-      if(!j||!j.url) return;
+      if(!j||!j.signedURL) return;
+      var u=SB+j.signedURL;
       var im=a.querySelector('img'); if(!im) return;
-      a.href=j.url; im.src=j.url; im.style.display='block';
+      a.href=u; im.src=u; im.style.display='block';
     }).catch(function(){});
 }
 
@@ -164,7 +164,7 @@ function loadMsgs(){
         var p=m.status==='answered'?'<span class="pill a">تم الرد</span>':(m.status==='closed'?'<span class="pill r">مقفول</span>':'<span class="pill p">مستنية رد</span>');
         return '<div class="msg"><div class="hd"><span>'+esc(fmt(m.created_at))+(m.match_id?(' · ماتش #'+esc(m.match_id)):'')+'</span>'+p+'</div>'+
           '<div class="bd">'+esc(m.body)+'</div>'+
-          (m.image_url?('<div style="margin-top:8px"><a href="#" data-img="'+m.id+'" target="_blank" rel="noopener"><img alt="صورة" style="max-width:100%;border-radius:10px;display:none"></a></div>'):'')+
+          (m.image_url?('<div style="margin-top:8px"><a href="#" data-img="'+esc(m.image_url)+'" target="_blank" rel="noopener"><img alt="صورة" style="max-width:100%;border-radius:10px;display:none"></a></div>'):'')+
           (m.reply?('<div class="rep">رد الفريق: '+esc(m.reply)+'<div class="hd" style="margin:4px 0 0"><span>'+esc(fmt(m.replied_at))+'</span></div></div>'):'')+
           '</div>';
       }).join('');
