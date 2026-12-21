@@ -45,7 +45,8 @@
     if (document.getElementById('h49')) return true;
     var sec = document.createElement('section');
     sec.id = 'h49';
-    sec.style.cssText = 'margin:10px 0 14px;border-radius:20px;overflow:hidden;background:#04122c;' +
+    /* مفيش margin هنا: الستايل بيتحكم فيه #h49 (نفس عرض محتوى الصفحة ومتوسّط) */
+    sec.style.cssText = 'border-radius:20px;overflow:hidden;background:#04122c;' +
       'border:2px solid #f0c24a;box-shadow:0 8px 26px #00000066';
     var fr = document.createElement('iframe');
     fr.id = 'h49-frame';
