@@ -243,7 +243,7 @@ function pickForm(r){
     var list=eligible(r,i);
     out+='<div class="slot"><div class="hd"><b>'+labels[i]+'</b><small>'+(isFirst?'أي ترتيب':FantasyEngine.tierRange(FantasyEngine.TIERS[i]))+'</small></div>'+
       '<select data-slot="'+(i+1)+'"><option value="">اختار لاعب…</option>'+
-      list.map(function(p){var rk=(RANK[String(p.id)]||{}).rank||'—';return '<option value="'+p.id+'">'+esc(p.name)+' · #'+rk+'</option>';}).join('')+
+      list.map(function(p){var rk=(RANK[String(p.id)]||{}).rank||'—';return '<option value="'+p.id+'">'+esc(p.name)+' · الترتيب '+rk+'</option>';}).join('')+
       '</select>'+
       '<label class="cap"><input type="radio" name="cap" value="'+(i+1)+'"'+(i===0?' checked':'')+'> كابتن الخانة دي (نقطته ×2)</label></div>';
   }
