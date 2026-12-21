@@ -459,6 +459,12 @@ window.sendSub=async function(){
   function label(a,t){var s=a&&a.querySelector('span');if(s&&s.textContent.trim()!==t)s.textContent=t;}
   function fix(){
     var n=document.getElementById('nav'); if(!n) return;
+    var chat=n.querySelector('a[href="49-chat.html"]');
+    if(!chat){
+      chat=document.createElement('a'); chat.setAttribute('href','49-chat.html');
+      chat.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg><span>اسأل</span>';
+      n.appendChild(chat);
+    }
     label(n.querySelector('a[href="#standings"]'),'البطولة');
     label(n.querySelector('a[href="#wall"]'),'الأبطال');
     var h=location.hash||'#home';
