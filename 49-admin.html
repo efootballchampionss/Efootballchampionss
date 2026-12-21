@@ -56,7 +56,13 @@ tr.q td{background:#0f3a2a}
 .rnd h3{margin:0 0 8px;font-size:14.5px;color:#f0c24a}
 .brk{background:#0b2e63;border-radius:14px;padding:12px;margin-top:12px}
 .brk .m{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #1d3f74}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.row img{width:70px;height:70px}}
+.subhead{margin-bottom:8px}
+.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.subc{background:#061a3a;border:1px solid #1d3f74;border-radius:12px;padding:10px}
+.subc .nm{font-size:13.5px}
+.scbig{font-weight:900;font-size:22px;color:#f0c24a;margin:4px 0;letter-spacing:1px}
+.thumb{width:100%;max-height:230px;object-fit:cover;border-radius:10px;margin-top:6px;background:#0b2e63;cursor:zoom-in}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.row img{width:70px;height:70px}.subgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -80,6 +86,7 @@ tr.q td{background:#0f3a2a}
       <button class="tab on" data-t="reg">التسجيل المسبق</button>
       <button class="tab" data-t="players">اللاعبون</button>
       <button class="tab" data-t="tour">البطولة</button>
+      <button class="tab" data-t="subs">النتايج المرفوعة</button>
       <button class="tab" data-t="stand">الترتيب والتأهل</button>
       <button class="tab" data-t="set">الإعدادات</button>
     </div>
@@ -133,6 +140,24 @@ tr.q td{background:#0f3a2a}
       <div id="rounds"></div>
     </div>
 
+    <div class="panel" id="p-subs">
+      <div class="stats">
+        <div class="st"><b id="sb-pend">0</b><span>رفوعات مستنية</span></div>
+        <div class="st"><b id="sb-agree">0</b><span>متفقين</span></div>
+        <div class="st"><b id="sb-conf">0</b><span>متضاربة</span></div>
+        <div class="st"><b id="sb-done">0</b><span>معتمدة</span></div>
+      </div>
+      <div class="bar">
+        <button class="btn gh" data-sf="all">الكل</button>
+        <button class="btn gh" data-sf="pending">مستنية</button>
+        <button class="btn gh" data-sf="agree">متفقين</button>
+        <button class="btn gh" data-sf="conflict">متضاربة</button>
+        <button class="btn gh" data-sf="approved">معتمدة</button>
+        <button class="btn gh" id="reload-subs">تحديث</button>
+      </div>
+      <div id="subslist"></div>
+    </div>
+
     <div class="panel" id="p-stand">
       <div class="bar">
         <button class="btn gh" id="reload-s">تحديث</button>
@@ -156,6 +181,7 @@ tr.q td{background:#0f3a2a}
   </div>
 </section>
 <script src="swiss-engine.js"></script>
+<script src="swiss-subs.js"></script>
 <script>
 /* لوحة المنظم — البطولة 49 (سويسري) */
 (function () {
@@ -165,7 +191,7 @@ tr.q td{background:#0f3a2a}
   var H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   var E = window.SwissEngine;
   var TNAME = (function(){ try { var v=new URLSearchParams(location.search).get('tour'); return v ? v : 'البطولة 49'; } catch(e){ return 'البطولة 49'; } })();
-  var D = { tid: null, players: [], rounds: [], matches: [], regs: [], view: [], cap: 64, open: true, filter: 'all' };
+  var D = { tid: null, players: [], rounds: [], matches: [], regs: [], view: [], cap: 64, open: true, filter: 'all', subs: [], subsReady: false, subsErr: '', sfilter: 'all', org: '' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -196,8 +222,9 @@ tr.q td{background:#0f3a2a}
         var meta = (u && u.user_metadata) || {};
         var isOrg = /@organizers\.example\.com$/i.test(email) || /organizer|admin/i.test(String(meta.role || ''));
         if (!isOrg) { $('gate').hidden = false; return; }
+        D.org = email;
         $('panel').hidden = false;
-        loadAll().then(renderAll).catch(function (e) { msg('مشكلة في التحميل: ' + (e.message || e)); });
+        loadAll().then(function () { return loadSubs(); }).then(renderAll).catch(function (e) { msg('مشكلة في التحميل: ' + (e.message || e)); });
       })
       .catch(function () { $('gate').hidden = false; });
   }
@@ -260,7 +287,7 @@ tr.q td{background:#0f3a2a}
   }
 
   /* ---------- rendering ---------- */
-  function renderAll() { renderReg(); renderPlayers(); renderTour(); renderStand(); renderSet(); }
+  function renderAll() { renderReg(); renderPlayers(); renderTour(); renderSubs(); renderStand(); renderSet(); }
 
   function missing(r) {
     var m = [];
@@ -399,6 +426,91 @@ tr.q td{background:#0f3a2a}
 
   function reload() { return loadAll().then(renderAll); }
 
+  /* ---------- نتايج اللاعبين المرفوعة ---------- */
+  function loadSubs() {
+    return api('swiss_result_submissions?tournament_id=eq.' + D.tid + '&select=id,tournament_id,match_id,player_id,score_a,score_b,screenshot_url,status,submitted_by,reviewed_by,reviewed_at,created_at,note&order=created_at.asc')
+      .then(function (r) { D.subs = r || []; D.subsReady = true; D.subsErr = ''; })
+      .catch(function (e) { D.subs = []; D.subsReady = false; D.subsErr = (e && e.message) || 'error'; });
+  }
+
+  function renderSubs() {
+    var box = $('subslist');
+    if (!D.subsReady) {
+      ['sb-pend', 'sb-agree', 'sb-conf', 'sb-done'].forEach(function (id) { $(id).textContent = '0'; });
+      var gone = /404|42P01/.test(D.subsErr);
+      box.innerHTML = '<div class="empty">' + (gone
+        ? 'جدول الرفوعات لسه مش متفعّل في الداتابيز. أول ما الجدول يتعمل، الشاشة دي هتشتغل لوحدها — من غير أي تعديل تاني.'
+        : 'مش قادر أحمّل الرفوعات دلوقتي — اضغط «تحديث».') + '</div>';
+      return;
+    }
+    var g = SwissSubs.group(D.subs, D.matches, D.players, D.rounds);
+    var s = SwissSubs.stats(g);
+    $('sb-pend').textContent = s.pending;
+    $('sb-agree').textContent = s.agree;
+    $('sb-conf').textContent = s.conflict;
+    $('sb-done').textContent = s.approved;
+    box.innerHTML = SwissSubs.render(g, D.sfilter);
+  }
+
+  function subRows(matchId) {
+    return D.subs.filter(function (r) { return String(r.match_id) === String(matchId); });
+  }
+  function pendRows(matchId) {
+    return subRows(matchId).filter(function (r) { return r.status === 'pending'; });
+  }
+  function markRows(ids, patch) {
+    if (!ids.length) return Promise.resolve();
+    return api('swiss_result_submissions?id=in.(' + ids.join(',') + ')', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+  }
+  function nowIso() { return new Date().toISOString(); }
+  function after() { return loadAll().then(function () { return loadSubs(); }).then(renderAll); }
+
+  function subsApprove(sid) {
+    var row = D.subs.filter(function (r) { return String(r.id) === String(sid); })[0];
+    if (!row) return;
+    var m = D.matches.filter(function (x) { return String(x.id) === String(row.match_id); })[0];
+    if (!m) { msg('الماتش مش موجود — يمكن الجولة اتولّدت من جديد.'); return; }
+    var n = SwissSubs.norm(row, m);
+    var pend = pendRows(row.match_id);
+    var norms = pend.map(function (r) { return SwissSubs.norm(r, m); });
+    var agree = norms.length > 1 && norms.every(function (x) { return x.a === norms[0].a && x.b === norms[0].b; });
+    var others = pend.filter(function (r) { return String(r.id) !== String(row.id); });
+    msg('بنعتمد النتيجة…');
+    api('swiss_matches?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: n.a, score_b: n.b, entered_by: 'player-upload', entered_at: nowIso() }) })
+      .then(function () { return markRows([row.id], { status: 'approved', reviewed_by: D.org, reviewed_at: nowIso(), note: null }); })
+      .then(function () {
+        return markRows(others.map(function (r) { return r.id; }), agree
+          ? { status: 'approved', reviewed_by: D.org, reviewed_at: nowIso() }
+          : { status: 'rejected', reviewed_by: D.org, reviewed_at: nowIso(), note: 'المنظّم اعتمد رفع الخصم' });
+      })
+      .then(function () { msg('اتعتمدت ' + n.a + '-' + n.b + ' — الترتيب اتحدّث.'); return after(); })
+      .catch(function (err) { msg('مش قادر: ' + err.message); });
+  }
+
+  function subsReject(matchId) {
+    var pend = pendRows(matchId);
+    if (!pend.length) { msg('مفيش رفوعات مستنية في الماتش ده.'); return; }
+    if (!confirm('ترفض الرفوعات (' + pend.length + ') من غير ما تسجل نتيجة؟')) return;
+    msg('بنرفض…');
+    markRows(pend.map(function (r) { return r.id; }), { status: 'rejected', reviewed_by: D.org, reviewed_at: nowIso(), note: 'مرفوضة من المنظّم' })
+      .then(function () { msg('اترفضت — الماتش لسه من غير نتيجة.'); return after(); })
+      .catch(function (err) { msg('مش قادر: ' + err.message); });
+  }
+
+  function subsManual(matchId) {
+    var m = D.matches.filter(function (x) { return String(x.id) === String(matchId); })[0];
+    if (!m) return;
+    var a = document.querySelector('[data-msa="' + matchId + '"]'), b = document.querySelector('[data-msb="' + matchId + '"]');
+    var sa = a ? a.value : '', sb = b ? b.value : '';
+    if (sa === '' || sb === '') { msg('اكتب النتيجة الاتنين الأول.'); return; }
+    var pend = pendRows(matchId);
+    msg('بنسجل النتيجة…');
+    api('swiss_matches?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: +sa, score_b: +sb, entered_by: 'organizer', entered_at: nowIso() }) })
+      .then(function () { return markRows(pend.map(function (r) { return r.id; }), { status: 'rejected', reviewed_by: D.org, reviewed_at: nowIso(), note: 'المنظّم سجّل النتيجة يدويًا' }); })
+      .then(function () { msg('اتسجلت ' + sa + '-' + sb + ' يدوي — والرفوعات اتقفلت.'); return after(); })
+      .catch(function (err) { msg('مش قادر: ' + err.message); });
+  }
+
   document.addEventListener('click', function (e) {
     var t = e.target;
 
@@ -411,6 +523,20 @@ tr.q td{background:#0f3a2a}
       if (p) p.classList.add('on');
       return;
     }
+
+    var sf = t.closest && t.closest('[data-sf]');
+    if (sf) { D.sfilter = sf.getAttribute('data-sf'); renderSubs(); return; }
+
+    if (t.id === 'reload-subs') { loadSubs().then(renderSubs); msg('اتحدّث.'); return; }
+
+    var ap = t.closest && t.closest('[data-sub-approve]');
+    if (ap) { subsApprove(ap.getAttribute('data-sub-approve')); return; }
+
+    var rj = t.closest && t.closest('[data-sub-reject]');
+    if (rj) { subsReject(rj.getAttribute('data-sub-reject')); return; }
+
+    var mn = t.closest && t.closest('[data-sub-manual]');
+    if (mn) { subsManual(mn.getAttribute('data-sub-manual')); return; }
 
     var f = t.closest && t.closest('[data-f]');
     if (f) { D.filter = f.getAttribute('data-f'); renderReg(); return; }
