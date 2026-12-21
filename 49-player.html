@@ -45,6 +45,10 @@ input,select{width:100%;font:inherit;background:#0b2e63;border:1px solid #2a5fa8
 label{font-size:.8rem;color:var(--dim)}
 .err{background:#4a1020;border:1px solid var(--bad);color:#ffd7d7;border-radius:12px;padding:9px 11px;font-size:.83rem;margin:8px 0}
 .okmsg{background:#0f3b2c;border:1px solid var(--ok);color:#c8ffe9;border-radius:12px;padding:9px 11px;font-size:.83rem;margin:8px 0}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.68rem;font-weight:800;vertical-align:middle;margin-inline-start:4px}
+.pill.p{background:#8a6a12;color:#ffe9a8}
+.pill.a{background:#0f3b2c;color:#c8ffe9;border:1px solid var(--ok)}
+.pill.r{background:#4a1020;color:#ffd7d7;border:1px solid var(--bad)}
 .lineup{width:100%;border-radius:14px;display:block;margin-top:8px}
 .center{text-align:center}
 .srch{position:relative}
@@ -108,6 +112,11 @@ body{padding-bottom:96px}
       <img class="lineup" id="l-img" alt="تشكيلة اللاعب">
     </div>
 
+    <div class="card" id="mySubsCard" hidden>
+      <h2>نتايجي المرفوعة</h2>
+      <div id="mySubs"></div>
+    </div>
+
     <div class="card" id="submitCard" hidden>
       <h2>ارفع نتيجتك</h2>
       <p class="note">اختار مباراتك، اكتب النتيجة، وارفع سكرين من اللعبة. النتيجة بتروح للمنظم يراجعها قبل ما تتحسب.</p>
@@ -139,7 +148,7 @@ function sess(){try{var s=JSON.parse(localStorage.getItem('as')||sessionStorage.
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(ts){if(!ts)return '—';try{var d=new Date(ts);return d.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return ts}}
 
-var TID=null, PLAYERS={}, ME=null, ALLM=[], ROUNDS={}, STAND=[], P=null, REG=null;
+var TID=null, PLAYERS={}, ME=null, ALLM=[], ROUNDS={}, STAND=[], P=null, REG=null, MYSUBS=[];
 
 function qid(){var m=location.search.match(/[?&]id=(\d+)/);return m?m[1]:null;}
 
@@ -253,6 +262,55 @@ function render(){
   }
 
   setupSubmit(upcoming);
+  loadMySubs();
+}
+
+function loadMySubs(){
+  var card=document.getElementById('mySubsCard'), box=document.getElementById('mySubs');
+  get('swiss_result_submissions?tournament_id=eq.'+TID+'&player_id=eq.'+Number(P.id)+'&select=match_id,score_a,score_b,status,screenshot_url,created_at,note&order=created_at.desc')
+    .then(function(rows){
+      MYSUBS=rows||[];
+      if(!MYSUBS.length){ card.hidden=true; return; }
+      card.hidden=false;
+      box.innerHTML=MYSUBS.map(function(x){
+        var m=(ALLM||[]).filter(function(y){return String(y.id)===String(x.match_id);})[0]||{};
+        var isA=String(m.player_a)===String(P.id);
+        var o=(PLAYERS[isA?m.player_b:m.player_a]||{}).name||'—';
+        var r=(ROUNDS[m.round_id]||{}).number||'';
+        var pill=x.status==='approved'?'<span class="pill a">معتمدة</span>':(x.status==='rejected'?'<span class="pill r">مرفوضة</span>':'<span class="pill p">مستنية المراجعة</span>');
+        return '<div class="mt"><span class="rd">'+(r?('ج'+r):'')+'</span><span class="nm">'+esc(o)+' '+pill+'</span><span class="sc">'+x.score_a+' - '+x.score_b+'</span></div>'+
+          '<div class="row" style="border:0;padding:2px 0 8px"><span>'+esc(fmt(x.created_at))+(x.note?(' · '+esc(x.note)):'')+'</span>'+
+          (x.screenshot_url?'<a class="btn gh" style="padding:4px 10px;font-size:.72rem" href="'+esc(x.screenshot_url)+'" target="_blank" rel="noopener">السكرين</a>':'')+'</div>';
+      }).join('');
+      markSubmitted();
+    })
+    .catch(function(){ card.hidden=true; });
+}
+
+function markSubmitted(){
+  var sel=document.getElementById('sm'); if(!sel) return;
+  var pend={}; MYSUBS.forEach(function(x){ if(x.status!=='rejected') pend[String(x.match_id)]=1; });
+  Array.prototype.forEach.call(sel.options,function(o){
+    if(pend[o.value]&&o.textContent.indexOf('مستنية')<0) o.textContent=o.textContent+' · مستنية المراجعة';
+  });
+}
+
+/* رفع جديد، أو تحديث رفع قديم لنفس الماتش (مرفوض) ويرجع «مستني» */
+function upsert(url,a,b,mid){
+  var base=SB+'/rest/v1/swiss_result_submissions';
+  return get('swiss_result_submissions?tournament_id=eq.'+TID+'&match_id=eq.'+Number(mid)+'&player_id=eq.'+Number(P.id)+'&select=id,status')
+    .then(function(rows){
+      var old=(rows&&rows[0])||null;
+      if(old&&old.status==='approved') throw new Error('approved');
+      if(old){
+        return fetch(base+'?id=eq.'+old.id,{method:'PATCH',headers:H({'Content-Type':'application/json',Prefer:'return=minimal'}),
+          body:JSON.stringify({score_a:a,score_b:b,screenshot_url:url,status:'pending',note:null,submitted_by:P.player_key,reviewed_by:null,reviewed_at:null,created_at:new Date().toISOString()})})
+          .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,200));}); return true; });
+      }
+      return fetch(base,{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),
+        body:JSON.stringify([{tournament_id:TID,match_id:Number(mid),player_id:Number(P.id),score_a:a,score_b:b,screenshot_url:url,status:'pending',submitted_by:P.player_key}])})
+        .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t.slice(0,200));}); return r.json(); });
+    });
 }
 
 function setupSubmit(upcoming){
@@ -291,19 +349,18 @@ function sendResult(){
   var path='t49-results/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+(f.name.split('.').pop()||'jpg');
   fetch(SB+'/storage/v1/object/formations/'+path,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+(s?s.a:KEY),'Content-Type':f.type||'image/jpeg'},body:f})
     .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error('upload '+t.slice(0,120));});
-      var url=SB+'/storage/v1/object/public/formations/'+path;
-      return fetch(SB+'/rest/v1/swiss_result_submissions',{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),
-        body:JSON.stringify([{tournament_id:TID,match_id:Number(mid),player_id:Number(P.id),score_a:a,score_b:b,screenshot_url:url,status:'pending',submitted_by:P.player_key}])})
-        .then(function(r2){ if(!r2.ok) return r2.text().then(function(t){throw new Error(t.slice(0,200));}); return r2.json(); });
-    })
+      return SB+'/storage/v1/object/public/formations/'+path; })
+    .then(function(url){ return upsert(url,a,b,mid); })
     .then(function(){
       msg('وصلت للمنظم ✓ النتيجة هتتحسب بعد الموافقة.',true);
-      btn.textContent='اتبعتت ✓';
+      btn.textContent='اتبعتت ✓'; btn.disabled=false;
+      loadMySubs();
     })
     .catch(function(e){
       btn.disabled=false; btn.textContent='ابعت النتيجة للمنظم';
       var m=(e&&e.message)||'';
-      if(m.indexOf('404')>-1||m.indexOf('42P01')>-1) msg('رفع النتايج لسه مش مفعّل — المنظم لسه بيجهزه.',false);
+      if(m.indexOf('approved')>-1) msg('النتيجة دي معتمدة خلاص — مينفعش تتغير. كلّم المنظّم لو فيها غلط.',false);
+      else if(m.indexOf('404')>-1||m.indexOf('42P01')>-1) msg('رفع النتايج لسه مش مفعّل — المنظم لسه بيجهزه.',false);
       else if(m.indexOf('23505')>-1) msg('انت بعت نتيجة المباراة دي قبل كده — استنى مراجعة المنظم.',false);
       else msg('ماحصلش الإرسال. جرّب تاني.',false);
     });
