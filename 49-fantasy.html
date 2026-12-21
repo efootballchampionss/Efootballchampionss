@@ -273,8 +273,8 @@ function pickForm(r){
   if(mine){ SEL.pick={1:mine.p1,2:mine.p2,3:mine.p3}; }
   var out='<div class="pitch" id="pitch">'+
     '<div class="pslot" data-slot="1"><div class="role">'+(isFirst?'اختيار ١':'النجم')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
-    '<div class="pslot" data-slot="2"><div class="role">'+(isFirst?'اختيار ٢':'الوسط')+'</div><div class="who">—</div></div>'+
-    '<div class="pslot" data-slot="3"><div class="role">'+(isFirst?'اختيار ٣':'المفاجأة')+'</div><div class="who">—</div></div>'+
+    '<div class="pslot" data-slot="2"><div class="role">'+(isFirst?'اختيار ٢':'الوسط')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
+    '<div class="pslot" data-slot="3"><div class="role">'+(isFirst?'اختيار ٣':'المفاجأة')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
     '<div class="capflag" id="capflag">⭐ الكابتن: —</div></div>'+
     '<div class="srch"><input id="q" type="search" placeholder="ابحث باسم اللاعب…"><span id="qn"></span></div>'+
     '<div class="cards" id="cards"></div>'+
@@ -291,7 +291,8 @@ function paintPitch(r){
     el.classList.toggle('filled',!!SEL.pick[i]);
     var p=SEL.pick[i]?PLAYERS.filter(function(x){return String(x.id)===String(SEL.pick[i]);})[0]:null;
     el.querySelector('.who').textContent=p?p.name:'—';
-    el.querySelector('.cap-tag').style.display=(SEL.cap===i&&p)?'block':'none';
+    var ct=el.querySelector('.cap-tag');
+    if(ct) ct.style.display=(SEL.cap===i&&p)?'block':'none';
   });
   var cp=SEL.pick[SEL.cap]?PLAYERS.filter(function(x){return String(x.id)===String(SEL.pick[SEL.cap]);})[0]:null;
   var cf=document.getElementById('capflag');
