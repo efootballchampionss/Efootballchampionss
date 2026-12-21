@@ -17,8 +17,11 @@
  hatTrickFrom: 3,  /* من كام هدف يبدأ بونص الهاتريك */
  hatTrickBonus: 2, /* قيمة بونص الهاتريك */
  cleanSheet: 2,    /* نظافة الشباك (الدفاع والوسط بس · المهاجم لأ) */
- captain: 2        /* مضاعف الكابتن */
+ captain: 2,        /* مضاعف الكابتن */
+ positionSource: 'player' /* منين ناخد مركز اللاعب: 'player' = من بياناته (عمود position) · 'slot' = من الخانة اللي هو فيها */
  };
+ /* الخانة 1 هجوم · 2 وسط · 3 دفاع — بتتحسب بس لما positionSource = 'slot' */
+ var SLOT_POS = ['att', 'mid', 'def'];
   var TIERS = ['star', 'mid', 'dark'];
 
   function idx(list, key) {
@@ -42,7 +45,7 @@
   }
 
   /* نقط لاعب في جولة من النتايج المعتمدة بس */
-  function playerRoundPoints(ctx, playerId, roundId) {
+  function playerRoundPoints(ctx, playerId, roundId, slot) {
     var players = idx(ctx.players);
     var p = players[String(playerId)];
     if (!p) return 0;
@@ -51,6 +54,10 @@
         (String(m.player_a) === String(playerId) || String(m.player_b) === String(playerId));
     });
     var pts = 0;
+    /* المركز: من الخانة لو الفلاج كده، وإلا من بيانات اللاعب، وإلا وسط */
+    var pos = (P.positionSource === 'slot' && slot)
+      ? (SLOT_POS[Number(slot) - 1] || 'mid')
+      : String(p.position || p.pos || '').toLowerCase();
     ms.forEach(function (m) {
       if (m.is_bye) { pts += P.win; return; }
       if (m.score_a == null || m.score_b == null) return;
@@ -58,8 +65,7 @@
       var gf = isA ? m.score_a : m.score_b;
       var ga = isA ? m.score_b : m.score_a;
       pts += gf > ga ? P.win : (gf === ga ? P.draw : P.loss);
-      /* المركز: مهاجم = أهدافه بس · وسط = أهدافه + نظافة الشباك · دفاع = نظافة الشباك بس */
-      var pos = String(p.position || p.pos || '').toLowerCase();
+      /* مهاجم = أهدافه بس · وسط = أهدافه + نظافة الشباك · دفاع = نظافة الشباك بس */
       var isAtt = pos === 'att' || pos === 'fw' || pos === 'st' || pos === 'هجوم' || pos === 'مهاجم';
       var isDef = pos === 'def' || pos === 'df' || pos === 'دفاع';
       if (!isDef) pts += gf * P.goal;                    /* هدف = نقطة (مش للدفاع) */
@@ -77,7 +83,7 @@
     var slots = [pick.p1, pick.p2, pick.p3];
     var total = 0, captain = 0, dark = 0, parts = [];
     slots.forEach(function (pid, i) {
-      var v = playerRoundPoints(ctx, pid, rid);
+      var v = playerRoundPoints(ctx, pid, rid, i + 1);
       var isCap = Number(pick.captain_slot) === i + 1;
       var got = isCap ? v * P.captain : v;
       total += got;
