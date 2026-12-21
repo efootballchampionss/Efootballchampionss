@@ -201,7 +201,7 @@ tr.q td{background:#0f3a2a}
     </div>
   </div>
 </section>
-<script src="swiss-engine.js"></script>
+<script src="swiss-engine.js?v=2"></script>
 <script src="swiss-subs.js"></script>
 <script>
 /* لوحة المنظم — البطولة 49 (سويسري) */
@@ -740,6 +740,11 @@ tr.q td{background:#0f3a2a}
     }
     chain.then(function () {
       if (state.rounds.length >= 5) { msg('خلصت الـ5 جولات.'); renderAll(); return; }
+      var prevRound = state.rounds[state.rounds.length - 1];
+      if (prevRound) {
+        var openM = (prevRound.matches || []).filter(function (m) { return !(m.bye || m.b == null) && (m.sa == null || m.sb == null); });
+        if (openM.length) { msg('مش هينفع تولّد الجولة ' + (prevRound.number + 1) + ': الجولة ' + prevRound.number + ' فيها ' + openM.length + ' ماتش من غير نتيجة. سجّل النتايج الأول.'); renderAll(); return; }
+      }
       var round = E.nextRound(state);
       var dbId = {}; D.players.forEach(function (p) { dbId[keyOf(p)] = p.id; });
       msg('بنولّد الجولة ' + round.number + '…');

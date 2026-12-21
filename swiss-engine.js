@@ -213,7 +213,56 @@
    * Pairing rule: score brackets, no repeat pairings, odd bracket floats one
    * player down to the bracket below.
    */
+  /* يرفض التوليد لو الجولة اللي قبلها فيها أي ماتش من غير نتيجة */
+  function openMatches(round) {
+    if (!round) return [];
+    return (round.matches || []).filter(function (m) {
+      return !(m.bye || m.b == null) && (m.sa == null || m.sb == null);
+    });
+  }
+
+  /* تزاوج كامل من غير أي مواجهة متكررة — بيرجع null لو مفيش حل */
+  function pairPool(pool, st, rankIndex, hasMet) {
+    var pts = {};
+    st.forEach(function (s) { pts[s.id] = s.points; });
+    var remaining = pool.slice().sort(function (a, b) { return rankIndex[a] - rankIndex[b]; });
+    var out = [];
+    var nodes = 0;
+    var LIMIT = 400000;
+    function rec() {
+      if (remaining.length === 0) return true;
+      if (++nodes > LIMIT) return false;
+      var a = remaining.shift();
+      var cands = remaining.slice().sort(function (x, y) {
+        var dx = Math.abs((pts[x] || 0) - (pts[a] || 0));
+        var dy = Math.abs((pts[y] || 0) - (pts[a] || 0));
+        if (dx !== dy) return dx - dy;
+        return Math.abs(rankIndex[x] - rankIndex[a]) - Math.abs(rankIndex[y] - rankIndex[a]);
+      });
+      for (var i = 0; i < cands.length; i++) {
+        var b = cands[i];
+        if (hasMet(a, b)) continue;
+        var idx = remaining.indexOf(b);
+        remaining.splice(idx, 1);
+        out.push([a, b]);
+        if (rec()) return true;
+        out.pop();
+        remaining.splice(idx, 0, b);
+      }
+      remaining.unshift(a);
+      return false;
+    }
+    return rec() ? out : null;
+  }
+
   function nextRound(state) {
+    var prev = state.rounds.length ? state.rounds[state.rounds.length - 1] : null;
+    var open = openMatches(prev);
+    if (open.length) {
+      var gerr = new Error('الجولة ' + prev.number + ' فيها ' + open.length + ' ماتش من غير نتيجة — سجّل النتايج الأول.');
+      gerr.code = 'ROUND_INCOMPLETE';
+      throw gerr;
+    }
     var st = standings(state);
     var hasMet = metChecker(state);
     var rankIndex = {};
@@ -237,40 +286,20 @@
       if (!byeId) byeId = pool.pop();
     }
 
-    // group by points (brackets)
-    var groups = [];
-    pool.forEach(function (id) {
-      var pts = st[rankIndex[id]].points;
-      if (!groups.length || groups[groups.length - 1].points !== pts) groups.push({ points: pts, ids: [] });
-      groups[groups.length - 1].ids.push(id);
-    });
-
-    var pairs = [];
-    var pending = [];
+    var pairs = null;
 
     // الجولة الأولى: مفيش نتايج، فالتزاوج على حسب الترتيب الأولي بس
     if (state.rounds.length === 0 && state.firstRoundPairing === 'fold') {
       var half = Math.floor(pool.length / 2);
+      pairs = [];
       for (var f = 0; f < half; f++) pairs.push([pool[f], pool[f + half]]);
-      groups = [];
-    }
-
-    groups.forEach(function (g0) {
-      var g = pending.concat(g0.ids);      // a floated player joins the top of this bracket
-      pending = [];
-      if (g.length % 2 === 1) pending.push(g.pop());   // lowest of an odd bracket floats down
-      var res = null;
-      while (g.length > 0) {
-        res = matchGroup(g, hasMet);
-        if (res) break;
-        if (g.length <= 2) { pending = pending.concat(g); g = []; res = null; break; }
-        pending = pending.concat([g.pop(), g.pop()]);  // still stuck: float two down
-        res = null;
+    } else {
+      pairs = pairPool(pool, st, rankIndex, hasMet);
+      if (!pairs) {
+        var perr = new Error('مفيش تزاوج ممكن من غير مواجهة متكررة — المحرك رفض توليد الجولة. زوّد التعويم أو راجع الانسحابات.');
+        perr.code = 'NO_PAIRING';
+        throw perr;
       }
-      if (res) pairs = pairs.concat(res);
-    });
-    if (pending.length) {                  // only reachable with an odd field
-      for (var q = 0; q + 1 < pending.length; q += 2) pairs.push([pending[q], pending[q + 1]]);
     }
 
     pairs.sort(function (p, q) {
