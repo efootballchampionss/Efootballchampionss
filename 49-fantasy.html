@@ -105,7 +105,8 @@ body{padding-bottom:96px}
 <div class="w">
   <div class="brand"><img src="brand-logo.png" alt=""><div><b>أبطال إيفوتبول</b><span>فانتاسي البطولة 49</span></div></div>
 
-  <h1>فانتاسي البطولة 49</h1>
+  <h1 id="ftitle">فانتاسي البطولة 49</h1>
+  <div id="demotag" style="display:none;margin:-6px auto 10px;max-width:420px;text-align:center;background:#3a1d00;border:1px solid #f0c24a;color:#f7ce58;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700">وضع التجربة · بطولة وهمية للتدريب — مش البطولة 49</div>
   <p class="sub" id="sub">اختار ٣ لاعبين كل جولة · النقط من النتايج المعتمدة بس</p>
 
   <div class="tabs">
@@ -141,6 +142,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function fmt(ts){if(!ts)return '—';try{var d=new Date(ts);return d.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return ts}}
 
 var TID=null, ROUNDS=[], PLAYERS=[], MATCHES=[], RANK={}, ME={ref:null,name:'',phone:''}, MY=[], PUB=[], CUR=null;
+var DEMO=/[?&]demo=1/.test(location.search);
+var TNAME=DEMO?'تجربة الفانتاسي':'البطولة 49';
 
 function acct(){
   var s=sess(); if(!s) return Promise.resolve(null);
@@ -163,7 +166,8 @@ function rankMap(stand){
 }
 
 function load(){
-  return get('swiss_tournaments?select=*&name=eq.'+encodeURIComponent('البطولة 49')+'&limit=1').then(function(ts){
+ if(DEMO){ try{ document.title='تجربة الفانتاسي · أبطال إيفوتبول'; var ft=document.getElementById('ftitle'); if(ft) ft.textContent='فانتاسي · وضع التجربة'; var dt=document.getElementById('demotag'); if(dt) dt.style.display='block'; }catch(e){} }
+  return get('swiss_tournaments?select=*&name=eq.'+encodeURIComponent(TNAME)+'&limit=1').then(function(ts){
     if(!ts.length) throw new Error('no tournament');
     TID=ts[0].id;
     return Promise.all([
