@@ -14,7 +14,7 @@
     +'#moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}'
     +'#moresheet a{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border-radius:12px;background:#0b2e63;color:#eaf1ff;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:8px;border:1px solid #ffffff14}'
     +'#moresheet .x{position:absolute;top:-40px;left:12px;background:#0b2e63;border:1px solid #f0c24a66;color:#f0c24a;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:700}';
-  function style(){ if(document.getElementById('nav5css'))return; var s=document.createElement('style'); s.id='nav5css'; s.textContent=CSS; document.head.appendChild(s); }
+  function style(){ if(document.getElementById('nav5css'))return; var s=document.createElement('style'); s.id='nav5css'; s.textContent=CSS; (document.body||document.head).appendChild(s); }
   function link(href,text,icon,on){
     var a=document.createElement('a'); a.setAttribute('href',href); if(on) a.className='on';
     a.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+text+'</span>';
