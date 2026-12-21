@@ -503,7 +503,8 @@ window.sendSub=async function(){
     if(home) n.appendChild(home);
     if(stand) n.appendChild(stand);
     n.appendChild(fant); n.appendChild(chat); n.appendChild(more);
-    more.addEventListener('click',function(e){ e.preventDefault(); sheet(); var sh=document.getElementById('moresheet'); if(sh) sh.classList.add('on'); });
+    more.onclick=function(e){ if(e){e.preventDefault(); e.stopPropagation();} var sh=sheet(); if(!sh) sh=document.getElementById('moresheet'); if(sh) sh.classList.add('on'); return false; };
+    if(location.hash==='#more'){ var sh0=sheet(); if(!sh0) sh0=document.getElementById('moresheet'); if(sh0) sh0.classList.add('on'); }
     var h=location.hash||'#home';
     if(h==='#fixtures'||h==='#wall'||h==='#thebest'){
       [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#standings');});
