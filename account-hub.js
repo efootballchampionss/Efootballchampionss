@@ -89,14 +89,23 @@
         var t = (ts || [])[0]; if (!t) return;
         return Promise.all([
           get('swiss_rounds?tournament_id=eq.' + t.id + '&select=id,number,opens_at,closes_at&order=number.asc'),
-          get('swiss_players?tournament_id=eq.' + t.id + '&select=id,name,player_key'),
-          get('swiss_standings?tournament_id=eq.' + t.id + '&select=player_id,points,goal_diff,buchholz').catch(function () { return []; })
+          get('swiss_players?tournament_id=eq.' + t.id + '&select=id,name,player_key')
         ]).then(function (res) {
-          var rounds = res[0] || [], pls = res[1] || [], stand = res[2] || [];
+          var rounds = res[0] || [], pls = res[1] || [];
           var me = ref ? pls.filter(function (p) { return String(p.player_key) === ref; })[0] : null;
-          var sorted = stand.slice().sort(function (a, b) { return (b.points - a.points) || (b.goal_diff - a.goal_diff) || ((b.buchholz || 0) - (a.buchholz || 0)); });
-          var idx = me ? sorted.findIndex(function (x) { return String(x.player_id) === String(me.id); }) : -1;
-          var d = { rank: idx >= 0 ? idx + 1 : null, points: idx >= 0 ? sorted[idx].points : null, round: null, match: null, fan: '' };
+          var rids = rounds.map(function (r) { return r.id; });
+          var mp = rids.length ? get('swiss_matches?round_id=in.(' + rids.join(',') + ')&select=player_a,player_b,score_a,score_b,is_bye').catch(function () { return []; }) : Promise.resolve([]);
+          return mp.then(function (ms) {
+          var pts = {}, gd = {};
+          (ms || []).forEach(function (m) {
+            if (m.score_a == null || m.score_b == null || m.is_bye) return;
+            var add = function (id, p, g) { var k = String(id); pts[k] = (pts[k] || 0) + p; gd[k] = (gd[k] || 0) + g; };
+            add(m.player_a, m.score_a > m.score_b ? 3 : (m.score_a === m.score_b ? 1 : 0), m.score_a - m.score_b);
+            add(m.player_b, m.score_b > m.score_a ? 3 : (m.score_a === m.score_b ? 1 : 0), m.score_b - m.score_a);
+          });
+          var sorted = pls.slice().sort(function (a, b) { var ka = String(a.id), kb = String(b.id); return ((pts[kb] || 0) - (pts[ka] || 0)) || ((gd[kb] || 0) - (gd[ka] || 0)); });
+          var idx = me ? sorted.findIndex(function (x) { return String(x.id) === String(me.id); }) : -1;
+          var d = { rank: idx >= 0 ? idx + 1 : null, points: idx >= 0 ? (pts[String(me.id)] || 0) : null, round: null, match: null, fan: '' };
           var r = openRound(rounds);
           if (r) {
             d.round = r;
@@ -118,6 +127,7 @@
             });
           }
           cache = d;
+          });
         });
       });
     }).catch(function () { }).then(function () { busy = false; render(); });
