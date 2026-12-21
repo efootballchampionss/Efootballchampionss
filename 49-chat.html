@@ -172,7 +172,7 @@ function uploadImage(file){
   if(file.size>MAX_IMG) return Promise.resolve({url:null,err:'الصورة كبيرة — الحد الأقصى 5 ميجا.'});
   var s=sess();
   var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-  var path='t49-support/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  var rb=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(rb);var rnd=Array.prototype.map.call(rb,function(b){return ('0'+b.toString(16)).slice(-2)}).join('');var path='t49-support/'+Date.now()+'-'+rnd+'.'+ext;
   return fetch(SB+'/storage/v1/object/formations/'+path,{method:'POST',
     headers:{apikey:KEY,Authorization:'Bearer '+(s?s.a:KEY),'Content-Type':file.type||'image/jpeg'},body:file})
     .then(function(r){
