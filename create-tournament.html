@@ -112,6 +112,15 @@ a{color:var(--gold)}
     </div>
     <div class="msg" id="m4"></div>
     <div id="roundsview"></div>
+    <div class="card" style="margin-top:12px">
+      <label>انسحاب لاعب</label>
+      <div class="row">
+        <div style="flex:2"><select id="wd-player"></select></div>
+        <div><button class="gh" id="wd-go">انسحاب</button></div>
+      </div>
+      <div class="note">الانسحاب: نتايجه اللي لعبتها بتفضل، وماتشاته اللي لسه ما اتلعبتش بتتحسب ٢-٠ للخصم، ومش بيتزاوج في الجولات الجاية.</div>
+    </div>
+    <div id="standview"></div>
   </div>
 </div>
 
@@ -193,6 +202,12 @@ a{color:var(--gold)}
 
   function create() {
     var c = cfg(), list = names();
+    /* فحص أخير قبل أي كتابة: نفس شروط الخطوة ٢ */
+    var seen = {}, dups = [];
+    list.forEach(function (n) { if (seen[n]) dups.push(n); seen[n] = 1; });
+    if (list.length < 2) { msg('m3', 'محتاج لاعبين ٢ على الأقل — مفيش حاجة اتكتبت.', false); return; }
+    if (dups.length) { msg('m3', 'فيه أسماء مكررة (' + dups.join(' · ') + ') — مفيش حاجة اتكتبت.', false); return; }
+    if (c.cap && list.length > c.cap) { msg('m3', 'اللاعبين (' + list.length + ') أكبر من السعة (' + c.cap + ') — مفيش حاجة اتكتبت.', false); return; }
     $('create').disabled = true;
     msg('m3', 'بنعمل البطولة…', true);
     api('swiss_tournaments?select=id,name&name=eq.' + encodeURIComponent(c.name))
@@ -320,9 +335,59 @@ a{color:var(--gold)}
     html += '<div class="note" style="margin-top:12px"><b>ماتشات الجولة ' + last.number + ':</b><br>' +
       lms.map(function (m) { return '#' + m.board + ' ' + pname(m.player_a) + (m.player_b ? ' × ' + pname(m.player_b) : ' (باي)') + (m.score_a != null && m.score_b != null ? ' · ' + m.score_a + '-' + m.score_b : ''); }).join('<br>') + '</div>';
     $('roundsview').innerHTML = html;
+    renderStandings();
+  }
+
+  function renderStandings() {
+    var sel = $('wd-player');
+    if (sel) {
+      var cur = sel.value;
+      sel.innerHTML = D.players.map(function (p) {
+        return '<option value="' + p.id + '"' + (p.withdrawn ? ' disabled' : '') + '>' + p.name + (p.withdrawn ? ' (منسحب)' : '') + '</option>';
+      }).join('');
+      if (cur) sel.value = cur;
+    }
+    if (!$('standview')) return;
+    var st;
+    try { st = E.standings(toState()); } catch (e) { return; }
+    if (!st.length) { $('standview').innerHTML = ''; return; }
+    var html = '<table class="tbl" style="margin-top:12px"><tr><th>#</th><th>اللاعب</th><th>نقط</th><th>بوكهولز</th><th>لعب</th></tr>';
+    st.forEach(function (r) {
+      html += '<tr><td>' + r.rank + '</td><td>' + r.name + '</td><td><b>' + r.points + '</b></td><td>' + r.buchholz + '</td><td>' + r.played + '</td></tr>';
+    });
+    html += '</table>';
+    $('standview').innerHTML = html;
   }
 
   $('reload').onclick = function () { load().then(function () { msg('m4', 'اتحدّث.', true); }); };
+
+  $('wd-go').onclick = function () {
+    var pid = $('wd-player').value;
+    if (!pid) { msg('m4', 'اختار لاعب الأول.', false); return; }
+    var st = toState();
+    var awarded;
+    try { awarded = E.withdraw(st, String(pid)); }
+    catch (e) { msg('m4', 'مش قادر: ' + (e.message || e), false); return; }
+    var byRound = {};
+    D.rounds.forEach(function (r) { byRound[r.number] = r.id; });
+    var ops = [];
+    st.rounds.forEach(function (r) {
+      r.matches.forEach(function (m) {
+        if (String(m.a) !== String(pid) && String(m.b) !== String(pid)) return;
+        if (m.sa == null || m.sb == null) return;
+        ops.push(api('swiss_matches?round_id=eq.' + byRound[r.number] + '&board=eq.' + m.board, {
+          method: 'PATCH', headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ score_a: m.sa, score_b: m.sb })
+        }));
+      });
+    });
+    $('wd-go').disabled = true;
+    Promise.all(ops)
+      .then(function () { return api('swiss_players?id=eq.' + pid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ withdrawn: true }) }); })
+      .then(function () { msg('m4', 'الانسحاب اتسجل · ' + awarded + ' ماتش لسه ما اتلعبتش اتحسبت ٢-٠ للخصم.', true); return load(); })
+      .catch(function (e) { msg('m4', 'مش قادر: ' + (e.message || e), false); })
+      .then(function () { $('wd-go').disabled = false; });
+  };
   $('gen').onclick = function () {
     if (!D.tid) { msg('m4', 'مفيش بطولة.', false); return; }
     $('gen').disabled = true;
