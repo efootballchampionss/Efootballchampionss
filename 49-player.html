@@ -236,6 +236,10 @@ function render(){
     }).join('');
   }
 
+  if(!upcoming.length){
+    document.getElementById('nextCard').hidden=false;
+    document.getElementById('nextBody').innerHTML='<p class="note">مفيش مباراة جاية دلوقتي — أول ما الجولة الجديدة تفتح، هتلاقي تفاصيل ماتشك هنا.</p>';
+  }
   if(upcoming.length){
     var nx=upcoming[0];
     var iAmA=String(nx.player_a)===String(P.id);
@@ -244,7 +248,7 @@ function render(){
     var rn=(ROUNDS[nx.round_id]||{}).number||'';
     var rd=ROUNDS[nx.round_id]||{};
     document.getElementById('nextCard').hidden=false;
-    document.getElementById('nextBody').innerHTML=nextCard(m,rd,opp,rn);
+    document.getElementById('nextBody').innerHTML=nextCard(nx,rd,opp,rn);
     document.getElementById('upCard').hidden=upcoming.length<2;
     if(upcoming.length>1){
       document.getElementById('upcoming').innerHTML=upcoming.slice(1).map(function(m){
