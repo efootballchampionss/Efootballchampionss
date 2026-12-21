@@ -449,43 +449,55 @@ window.sendSub=async function(){
 })();</script>
 
 <style id="navmerge-css">
-#nav a[href="#fixtures"],#nav a[href="#thebest"]{display:none!important}
-#nav a[href="49-chat.html"]{display:flex!important}
-#tabstrip{display:flex;gap:8px;padding:8px 12px 2px;max-width:720px;margin:0 auto}
-#tabstrip a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#0b2e63;color:#b9cdee;font-weight:700;font-size:.86rem;text-decoration:none;border:1px solid #ffffff1a}
-#tabstrip a.on{background:#f0c24a;color:#08213f;border-color:#f0c24a}
+#nav a[href="#fixtures"],#nav a[href="#thebest"],#nav a[href="#wall"]{display:none!important}
+#nav a[href="49-chat.html"],#nav a[href="49-fantasy.html"]{display:flex!important}
+#tabstrip,#tabstrip2{display:flex;gap:8px;padding:8px 12px 2px;max-width:720px;margin:0 auto}
+#tabstrip2{padding-top:5px}
+#tabstrip a,#tabstrip2 a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#0b2e63;color:#b9cdee;font-weight:700;font-size:.86rem;text-decoration:none;border:1px solid #ffffff1a}
+#tabstrip a.on,#tabstrip2 a.on{background:#f0c24a;color:#08213f;border-color:#f0c24a}
 </style>
 <script id="navmerge">
 (function(){
+  var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
+  var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
   function label(a,t){var s=a&&a.querySelector('span');if(s&&s.textContent.trim()!==t)s.textContent=t;}
+  function addLink(n,href,text,icon){
+    if(n.querySelector('a[href="'+href+'"]')) return;
+    var a=document.createElement('a'); a.setAttribute('href',href);
+    a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+text+'</span>';
+    n.appendChild(a);
+  }
   function fix(){
     var n=document.getElementById('nav'); if(!n) return;
-    var chat=n.querySelector('a[href="49-chat.html"]');
-    if(!chat){
-      chat=document.createElement('a'); chat.setAttribute('href','49-chat.html');
-      chat.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg><span>اسأل</span>';
-      n.appendChild(chat);
-    }
+    addLink(n,'49-chat.html','اسأل',I_CHAT);
+    addLink(n,'49-fantasy.html','فانتاسي',I_FANT);
     label(n.querySelector('a[href="#standings"]'),'البطولة');
-    label(n.querySelector('a[href="#wall"]'),'الأبطال');
     var h=location.hash||'#home';
-    if(h==='#fixtures'||h==='#thebest'){
-      var target=h==='#fixtures'?'#standings':'#wall';
-      [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')===target);});
-      var ind=document.getElementById('ind');
-      if(ind) ind.style.display='none';
+    if(h==='#fixtures'||h==='#wall'||h==='#thebest'){
+      [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#standings');});
+      var ind=document.getElementById('ind'); if(ind) ind.style.display='none';
     }
   }
+  function mk(tabs,active){
+    var d=document.createElement('div');
+    tabs.forEach(function(t){
+      var a=document.createElement('a'); a.setAttribute('href',t[0]); a.textContent=t[1];
+      if(active===t[0]) a.className='on';
+      d.appendChild(a);
+    });
+    return d;
+  }
   function strip(){
-    var old=document.getElementById('tabstrip'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    ['tabstrip','tabstrip2'].forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode) e.parentNode.removeChild(e);});
     var h=location.hash||'#home';
-    var g=(h==='#standings'||h==='#fixtures')?[['#standings','الترتيب'],['#fixtures','المباريات']]
-        :(h==='#wall'||h==='#thebest')?[['#wall','هال أوف فيم'],['#thebest','الأفضل']]:null;
-    if(!g) return;
-    var d=document.createElement('div'); d.id='tabstrip';
-    g.forEach(function(t){var a=document.createElement('a');a.setAttribute('href',t[0]);a.textContent=t[1];if(h===t[0])a.className='on';d.appendChild(a);});
+    if(['#standings','#fixtures','#wall','#thebest'].indexOf(h)<0) return;
+    var d=mk([['#standings','الترتيب'],['#fixtures','المباريات'],['#wall','الأبطال']],h);
+    d.id='tabstrip';
+    var d2=null;
+    if(h==='#wall'||h==='#thebest'){ d2=mk([['#wall','هال أوف فيم'],['#thebest','الأفضل']],h); d2.id='tabstrip2'; }
     var app=document.getElementById('app');
-    if(app&&app.parentNode) app.parentNode.insertBefore(d,app); else document.body.appendChild(d);
+    function ins(el){ if(app&&app.parentNode) app.parentNode.insertBefore(el,app); else document.body.appendChild(el); }
+    ins(d); if(d2) ins(d2);
   }
   function run(){try{fix();strip();}catch(e){}}
   addEventListener('hashchange',function(){setTimeout(run,80);});
