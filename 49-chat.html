@@ -39,6 +39,7 @@
   .typing i{width:6px;height:6px;border-radius:50%;background:#8fa7c9;animation:bl 1.2s infinite}
   .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
   @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .phone{padding-bottom:66px}
   .composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;background:#03132c;border-top:1px solid var(--line);position:sticky;bottom:0}
   .iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0a2550;color:var(--gold);font-size:18px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
   .iconbtn:active{transform:scale(.95)}
@@ -226,5 +227,7 @@ document.getElementById('mtsel').addEventListener('change',function(){
 });
 boot();
 </script>
+<nav id="nav" aria-label="التنقل الرئيسي"></nav>
+<script src="nav5.js?v=1" defer></script>
 </body>
 </html>
