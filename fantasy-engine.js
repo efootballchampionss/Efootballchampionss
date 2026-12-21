@@ -1,11 +1,13 @@
 /* fantasy-engine.js — محرك نقط الفانتاسي · البطولة 49
    دوال حساب خالصة: مفيش شبكة ولا DOM. الصفحة هي اللي بتجيب الداتا وبتنادي هنا.
-   القواعد: فوز 3 / تعادل 1 / خسارة 0 · +1 لكل هدف لحد 3 · كلين شيت +2 ·
-   الكابتن ×2 · مفيش نقط سالبة · المنسحب صفر من الجولة اللي انسحب فيها. */
+   القواعد: مهاجم = أهدافه بس · وسط = أهدافه + نظافة الشباك · دفاع = نظافة الشباك بس ·
+   فوز 3 / تعادل 1 · هدف = 1 · نظافة شباك = +2 · 3 أهداف أو أكتر = بونص +2 ·
+   الكابتن ×2 · مفيش نقط سالبة · المنسحب صفر من الجولة اللي انسحب فيها.
+   المركز بيجي من p.position (أو p.pos) — لو مش معروف بيتعامل كوسط. */
 (function () {
   'use strict';
 
-  var P = { win: 3, draw: 1, loss: 0, goalCap: 3, cleanSheet: 2 };
+  var P = { win: 3, draw: 1, loss: 0, goal: 1, hatTrickFrom: 3, hatTrickBonus: 2, cleanSheet: 2 };
   var TIERS = ['star', 'mid', 'dark'];
 
   function idx(list, key) {
@@ -45,8 +47,13 @@
       var gf = isA ? m.score_a : m.score_b;
       var ga = isA ? m.score_b : m.score_a;
       pts += gf > ga ? P.win : (gf === ga ? P.draw : P.loss);
-      pts += Math.min(gf, P.goalCap);
-      if (ga === 0) pts += P.cleanSheet;
+      /* المركز: مهاجم = أهدافه بس · وسط = أهدافه + نظافة الشباك · دفاع = نظافة الشباك بس */
+      var pos = String(p.position || p.pos || '').toLowerCase();
+      var isAtt = pos === 'att' || pos === 'fw' || pos === 'st' || pos === 'هجوم' || pos === 'مهاجم';
+      var isDef = pos === 'def' || pos === 'df' || pos === 'دفاع';
+      if (!isDef) pts += gf * P.goal;                    /* هدف = نقطة (مش للدفاع) */
+      if (gf >= P.hatTrickFrom) pts += P.hatTrickBonus;  /* 3 أهداف أو أكتر = +2 */
+      if (ga === 0 && !isAtt) pts += P.cleanSheet;       /* نظافة الشباك مش للمهاجم */
     });
     /* منسحب ومش لاعب في الجولة دي = صفر (مش بنحسبله حاجة من ورا الانسحاب) */
     if (p.withdrawn && !ms.length) pts = 0;

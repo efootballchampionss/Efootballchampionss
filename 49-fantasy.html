@@ -69,6 +69,36 @@ border:1px solid transparent}
 #nav a[style*="display: none"]{display:none!important}
 #nav .st-navic{font-size:1.15rem;line-height:1}
 body{padding-bottom:96px}
+
+  .pitch{position:relative;margin:10px 0 12px;height:330px;border-radius:18px;overflow:hidden;border:1px solid #1d4a8c;
+    background:repeating-linear-gradient(180deg,#0c3b23 0 38px,#0a3320 38px 76px)}
+  .pitch:before{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.16);border-radius:12px}
+  .pitch:after{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.16);border-radius:50%}
+  .pslot{position:absolute;width:150px;transform:translateX(-50%);cursor:pointer;z-index:2}
+  .pslot[data-slot="1"]{top:18px;left:50%}
+  .pslot[data-slot="2"]{top:132px;left:26%}
+  .pslot[data-slot="3"]{top:132px;left:74%}
+  .pslot>div{background:rgba(4,18,44,.86);border:2px dashed #3b6ea8;border-radius:14px;padding:8px;text-align:center;color:#dbe8fb}
+  .pslot.on>div{border-style:solid;border-color:#f5c542;background:rgba(18,56,111,.96);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .pslot .role{font-size:10px;color:#f5c542;font-weight:700}
+  .pslot .who{font-size:12.5px;font-weight:700;margin-top:3px;min-height:18px}
+  .pslot .cap-tag{display:none;margin-top:4px;font-size:9px;background:#f5c542;color:#20160a;border-radius:7px;padding:1px 6px;font-weight:800;border:0}
+  .pslot.pop>div{animation:pop .38s cubic-bezier(.2,.9,.2,1)}
+  @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .capflag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(4,18,44,.88);border:1px solid #f5c542;color:#f5c542;border-radius:999px;padding:5px 12px;font-size:10.5px;z-index:2}
+  .srch{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+  .srch input{flex:1;background:#0a2550;border:1px solid #1d4a8c;border-radius:12px;padding:10px 12px;color:#fff;font:inherit;font-size:12.5px}
+  .srch span{font-size:10.5px;color:#8fa7c9}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;max-height:330px;overflow:auto;padding:2px}
+  .pcard{background:linear-gradient(165deg,#123a78,#081f45);border:1px solid #1d4a8c;border-radius:13px;padding:8px;cursor:pointer;transition:.18s}
+  .pcard:active{transform:scale(.96)}
+  .pcard.used{opacity:.4;border-color:#f5c542}
+  .pcard .rt{font-size:17px;font-weight:800;color:#f5c542}
+  .pcard .nm{font-size:11.5px;font-weight:700;margin-top:3px}
+  .pcard .tier{font-size:9.5px;color:#8fa7c9;margin-top:2px}
+  .rules{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:10px;color:#9db6d6}
+  .rules b{width:100%;font-size:11px;color:#f5c542}
+  .rules span{background:#06214a;border:1px solid #24518f;border-radius:999px;padding:3px 9px}
 </style>
 </head>
 <body>
@@ -234,34 +264,83 @@ function eligible(round, slotIdx){
   });
 }
 
+var SEL={slot:1,cap:1,pick:{}};
+
 function pickForm(r){
   var isFirst=Number(r.number)===1;
-  var labels=isFirst?['اختيار حر 1','اختيار حر 2','اختيار حر 3']:
-    ['النجم · توب 10','الوسط · 11 - 32','المفاجأة · 33 - 64'];
-  var out='<p class="note">'+(isFirst?'الجولة الأولى: اختار أي ٣ لاعبين مختلفين، وممنوع تختار نفسك.':'من الجولة التانية كل خانة من شريحة مختلفة حسب الترتيب لحظة فتح الجولة، والتصنيف بيتجمّد مع اختيارك.')+'</p>';
-  for(var i=0;i<3;i++){
-    var list=eligible(r,i);
-    out+='<div class="slot"><div class="hd"><b>'+labels[i]+'</b><small>'+(isFirst?'أي ترتيب':FantasyEngine.tierRange(FantasyEngine.TIERS[i]))+'</small></div>'+
-      '<select data-slot="'+(i+1)+'"><option value="">اختار لاعب…</option>'+
-      list.map(function(p){var rk=(RANK[String(p.id)]||{}).rank||'—';return '<option value="'+p.id+'">'+esc(p.name)+' · الترتيب '+rk+'</option>';}).join('')+
-      '</select>'+
-      '<label class="cap"><input type="radio" name="cap" value="'+(i+1)+'"'+(i===0?' checked':'')+'> كابتن الخانة دي (نقطته ×2)</label></div>';
-  }
-  out+='<div id="pmsg"></div><div class="center" style="margin-top:10px"><button class="btn" id="savePick" type="button">احفظ الاختيار</button></div>';
+  var mine=myPickFor(r.id);
+  SEL={slot:1,cap:mine?Number(mine.captain_slot):1,pick:{}};
+  if(mine){ SEL.pick={1:mine.p1,2:mine.p2,3:mine.p3}; }
+  var out='<div class="pitch" id="pitch">'+
+    '<div class="pslot" data-slot="1"><div class="role">'+(isFirst?'اختيار ١':'النجم')+'</div><div class="who">—</div><div class="cap-tag">كابتن</div></div>'+
+    '<div class="pslot" data-slot="2"><div class="role">'+(isFirst?'اختيار ٢':'الوسط')+'</div><div class="who">—</div></div>'+
+    '<div class="pslot" data-slot="3"><div class="role">'+(isFirst?'اختيار ٣':'المفاجأة')+'</div><div class="who">—</div></div>'+
+    '<div class="capflag" id="capflag">⭐ الكابتن: —</div></div>'+
+    '<div class="srch"><input id="q" type="search" placeholder="ابحث باسم اللاعب…"><span id="qn"></span></div>'+
+    '<div class="cards" id="cards"></div>'+
+    '<div class="rules"><b>قواعد النقط</b><span>مهاجم: أهدافه بس (١ لكل هدف)</span><span>وسط: أهدافه + نظافة الشباك</span><span>دفاع: نظافة الشباك بس</span><span>فوز = ٣ · تعادل = ١</span><span>نظافة شباك = +٢</span><span>٣ أهداف أو أكتر = +٢</span><span>الكابتن ×٢</span><span>مفيش نقاط سالبة</span></div>'+
+    '<div id="pmsg"></div><div class="center" style="margin-top:10px"><button class="btn" id="savePick" type="button">احفظ الاختيار</button></div>';
   return out;
 }
 
+function paintPitch(r){
+  [1,2,3].forEach(function(i){
+    var el=document.querySelector('.pslot[data-slot="'+i+'"]');
+    if(!el) return;
+    el.classList.toggle('on',SEL.slot===i);
+    el.classList.toggle('filled',!!SEL.pick[i]);
+    var p=SEL.pick[i]?PLAYERS.filter(function(x){return String(x.id)===String(SEL.pick[i]);})[0]:null;
+    el.querySelector('.who').textContent=p?p.name:'—';
+    el.querySelector('.cap-tag').style.display=(SEL.cap===i&&p)?'block':'none';
+  });
+  var cp=SEL.pick[SEL.cap]?PLAYERS.filter(function(x){return String(x.id)===String(SEL.pick[SEL.cap]);})[0]:null;
+  var cf=document.getElementById('capflag');
+  if(cf) cf.textContent='⭐ الكابتن: '+(cp?cp.name:'—');
+}
+
+function paintCards(r){
+  var box=document.getElementById('cards'); if(!box) return;
+  var q=(document.getElementById('q').value||'').trim();
+  var list=eligible(r,SEL.slot-1);
+  if(q) list=list.filter(function(p){return p.name.indexOf(q)>-1;});
+  document.getElementById('qn').textContent=list.length+' لاعب';
+  if(!list.length){ box.innerHTML='<p class="note">مفيش لاعبين بالاسم ده في الخانة دي.</p>'; return; }
+  box.innerHTML=list.slice(0,60).map(function(p){
+    var rk=(RANK[String(p.id)]||{}).rank||'—';
+    var used=Object.keys(SEL.pick).some(function(k){return String(SEL.pick[k])===String(p.id);});
+    return '<div class="pcard'+(used?' used':'')+'" data-pid="'+p.id+'">'+
+      '<div class="rt">'+esc(rk)+'</div>'+
+      '<div class="nm">'+esc(p.name)+'</div>'+
+      '<div class="tier">'+FantasyEngine.tierLabel(FantasyEngine.tierOf(rk))+'</div></div>';
+  }).join('');
+}
+
 function bindForm(r){
-  var btn=document.getElementById('savePick');
-  btn.addEventListener('click',function(){
-    var sels=[1,2,3].map(function(n){return document.querySelector('[data-slot="'+n+'"]');});
-    var ids=sels.map(function(s){return s.value?Number(s.value):null;});
-    var msg=document.getElementById('pmsg');
-    if(ids.some(function(x){return !x;})){ msg.className='err'; msg.textContent='اختار ٣ لاعبين.'; return; }
+  var isFirst=Number(r.number)===1;
+  paintPitch(r); paintCards(r);
+  document.querySelectorAll('.pslot').forEach(function(el){
+    el.addEventListener('click',function(){ SEL.slot=Number(el.dataset.slot); paintPitch(r); paintCards(r); });
+    el.addEventListener('dblclick',function(){ SEL.cap=Number(el.dataset.slot); paintPitch(r); });
+  });
+  document.getElementById('q').addEventListener('input',function(){ paintCards(r); });
+  document.getElementById('cards').addEventListener('click',function(e){
+    var c=e.target.closest('.pcard'); if(!c) return;
+    var pid=Number(c.dataset.pid);
+    var already=Object.keys(SEL.pick).filter(function(k){return String(SEL.pick[k])===String(pid);})[0];
+    if(already) delete SEL.pick[already];
+    SEL.pick[SEL.slot]=pid;
+    if(!SEL.pick[SEL.cap]) SEL.cap=SEL.slot;
+    var next=[1,2,3].filter(function(i){return !SEL.pick[i];})[0];
+    SEL.slot=next||SEL.slot;
+    paintPitch(r); paintCards(r);
+    var el=document.querySelector('.pslot[data-slot="'+SEL.slot+'"]');
+    if(el){ el.classList.add('pop'); setTimeout(function(){el.classList.remove('pop');},380); }
+  });
+  document.getElementById('savePick').addEventListener('click',function(){
+    var btn=this, msg=document.getElementById('pmsg');
+    var ids=[1,2,3].map(function(i){return SEL.pick[i]||null;});
+    if(ids.some(function(x){return !x;})){ msg.className='err'; msg.textContent='كمّل التلات خانات الأول.'; return; }
     if(new Set(ids).size!==3){ msg.className='err'; msg.textContent='مينفعش نفس اللاعب في خانتين.'; return; }
-    var capEl=document.querySelector('input[name="cap"]:checked');
-    var cap=capEl?Number(capEl.value):1;
-    var isFirst=Number(r.number)===1;
     var tiers=ids.map(function(id,i){
       if(isFirst) return 'free';
       var rk=(RANK[String(id)]||{}).rank;
@@ -269,7 +348,7 @@ function bindForm(r){
     });
     var ranks=ids.map(function(id){return (RANK[String(id)]||{}).rank||null;});
     var row={tournament_id:TID,account_ref:ME.ref,round_id:r.id,p1:ids[0],p2:ids[1],p3:ids[2],
-      t1:tiers[0],t2:tiers[1],t3:tiers[2],r1:ranks[0],r2:ranks[1],r3:ranks[2],captain_slot:cap};
+      t1:tiers[0],t2:tiers[1],t3:tiers[2],r1:ranks[0],r2:ranks[1],r3:ranks[2],captain_slot:SEL.cap};
     btn.disabled=true; btn.textContent='بنحفظ…';
     fetch(SB+'/rest/v1/fantasy_picks?on_conflict=tournament_id,account_ref,round_id',{method:'POST',
       headers:H({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),
@@ -280,7 +359,7 @@ function bindForm(r){
         btn.textContent='اتحفظ ✓'; btn.disabled=false;
         return get('fantasy_picks?tournament_id=eq.'+TID+'&account_ref=eq.'+encodeURIComponent(ME.ref)+'&select=*').then(function(my){MY=my||[];});
       })
-      .catch(function(e){ btn.disabled=false; btn.textContent='احفظ الاختيار'; msg.className='err'; msg.textContent='ماحصلش الحفظ. جرّب تاني.'; });
+      .catch(function(){ btn.disabled=false; btn.textContent='احفظ الاختيار'; msg.className='err'; msg.textContent='ماحصلش الحفظ. جرّب تاني.'; });
   });
 }
 
