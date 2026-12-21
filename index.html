@@ -449,34 +449,67 @@ window.sendSub=async function(){
 })();</script>
 
 <style id="navmerge-css">
-#nav a[href="#fixtures"],#nav a[href="#thebest"],#nav a[href="#wall"]{display:none!important}
-#nav a[href="49-chat.html"],#nav a[href="49-fantasy.html"]{display:flex!important}
+#nav a[href="#fixtures"],#nav a[href="#thebest"],#nav a[href="#wall"],#nav a[href="#guides"],#nav a[href="#account"],#nav a[href="#mymatches"]{display:none!important}
+#nav a[href="49-chat.html"],#nav a[href="49-fantasy.html"],#nav a[href="#more"]{display:flex!important}
 #tabstrip,#tabstrip2{display:flex;gap:8px;padding:8px 12px 2px;max-width:720px;margin:0 auto}
 #tabstrip2{padding-top:5px}
 #tabstrip a,#tabstrip2 a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;background:#0b2e63;color:#b9cdee;font-weight:700;font-size:.86rem;text-decoration:none;border:1px solid #ffffff1a}
 #tabstrip a.on,#tabstrip2 a.on{background:#f0c24a;color:#08213f;border-color:#f0c24a}
+#moresheet{position:fixed;inset:0;z-index:60;display:none;background:rgba(2,10,25,.72)}
+#moresheet.on{display:block}
+#moresheet .sh{position:absolute;left:0;right:0;bottom:0;background:#08213f;border-top:1px solid #f0c24a66;border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto;box-shadow:0 -12px 30px rgba(0,0,0,.45)}
+#moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}
+#moresheet a{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border-radius:12px;background:#0b2e63;color:#eaf1ff;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:8px;border:1px solid #ffffff14}
+#moresheet a:active{background:#123a78}
+#moresheet .x{position:absolute;top:-40px;left:12px;background:#0b2e63;border:1px solid #f0c24a66;color:#f0c24a;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:700}
 </style>
 <script id="navmerge">
 (function(){
   var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
   var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
+  var I_MORE='<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>';
   function label(a,t){var s=a&&a.querySelector('span');if(s&&s.textContent.trim()!==t)s.textContent=t;}
-  function addLink(n,href,text,icon){
-    if(n.querySelector('a[href="'+href+'"]')) return;
+  function mkLink(href,text,icon){
     var a=document.createElement('a'); a.setAttribute('href',href);
     a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+text+'</span>';
-    n.appendChild(a);
+    return a;
+  }
+  function ensure(n,href,text,icon){
+    var a=n.querySelector('a[href="'+href+'"]');
+    if(!a){ a=mkLink(href,text,icon); n.appendChild(a); }
+    return a;
+  }
+  function sheet(){
+    if(document.getElementById('moresheet')) return;
+    var d=document.createElement('div'); d.id='moresheet';
+    var items=[['#guides','🛍️','المتجر'],['#account','👤','حسابي'],['#thebest','🏅','الأفضل']];
+    var mym=n.querySelector('a[href="#mymatches"]'); if(mym) items.push(['#mymatches','📋','مبارياتي']);
+    var html='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
+    items.forEach(function(it){ html+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
+    html+='</div>';
+    d.innerHTML=html;
+    document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d || e.target.id==='morex') d.classList.remove('on'); });
+    [].forEach.call(d.querySelectorAll('.sh a'),function(a){ a.addEventListener('click',function(){ d.classList.remove('on'); }); });
   }
   function fix(){
     var n=document.getElementById('nav'); if(!n) return;
-    addLink(n,'49-chat.html','اسأل',I_CHAT);
-    addLink(n,'49-fantasy.html','فانتاسي',I_FANT);
-    label(n.querySelector('a[href="#standings"]'),'البطولة');
+    var home=n.querySelector('a[href="#home"]');
+    var stand=n.querySelector('a[href="#standings"]');
+    var fant=ensure(n,'49-fantasy.html','فانتاسي',I_FANT);
+    var chat=ensure(n,'49-chat.html','اسأل',I_CHAT);
+    var more=ensure(n,'#more','المزيد',I_MORE);
+    label(stand,'البطولة');
+    if(home) n.appendChild(home);
+    if(stand) n.appendChild(stand);
+    n.appendChild(fant); n.appendChild(chat); n.appendChild(more);
+    more.addEventListener('click',function(e){ e.preventDefault(); sheet(); var sh=document.getElementById('moresheet'); if(sh) sh.classList.add('on'); });
     var h=location.hash||'#home';
     if(h==='#fixtures'||h==='#wall'||h==='#thebest'){
       [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#standings');});
       var ind=document.getElementById('ind'); if(ind) ind.style.display='none';
     }
+    if(h==='49-chat.html'||/49-chat/.test(location.pathname)){}
   }
   function mk(tabs,active){
     var d=document.createElement('div');
@@ -491,8 +524,7 @@ window.sendSub=async function(){
     ['tabstrip','tabstrip2'].forEach(function(id){var e=document.getElementById(id); if(e&&e.parentNode) e.parentNode.removeChild(e);});
     var h=location.hash||'#home';
     if(['#standings','#fixtures','#wall','#thebest'].indexOf(h)<0) return;
-    var d=mk([['#standings','الترتيب'],['#fixtures','المباريات'],['#wall','الأبطال']],h);
-    d.id='tabstrip';
+    var d=mk([['#standings','الترتيب'],['#fixtures','المباريات'],['#wall','الأبطال']],h); d.id='tabstrip';
     var d2=null;
     if(h==='#wall'||h==='#thebest'){ d2=mk([['#wall','هال أوف فيم'],['#thebest','الأفضل']],h); d2.id='tabstrip2'; }
     var app=document.getElementById('app');
