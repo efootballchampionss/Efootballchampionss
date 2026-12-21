@@ -43,8 +43,8 @@ li{margin:3px 0}
 <div class="w">
   <div class="brand"><img src="brand-logo.png" alt=""><div><b>أبطال إيفوتبول</b><span>البطولة 49 · النظام السويسري</span></div></div>
 
-  <h1>البطولة 49 <span class="badge">تسجيل مسبق</span></h1>
-  <p class="sub">ميعاد البداية هيتعلن قريب — التسجيل المسبق مفتوح دلوقتي.</p>
+  <h1>البطولة 49</h1>
+  <p class="sub">ميعاد البداية هيتعلن قريب.</p>
 
   <div class="card" id="me" hidden>
     <h2>بياناتك</h2>
@@ -55,12 +55,6 @@ li{margin:3px 0}
     <div class="row"><span>وقت التسجيل</span><b id="m-time">—</b></div>
   </div>
 
-  <div class="card" id="gate" hidden>
-    <div class="gate">
-      <p>انت مش مسجل في البطولة 49 لسه.</p>
-      <a class="btn" href="49-register.html">سجّل في البطولة</a>
-    </div>
-  </div>
 
   <div class="card">
     <h2>النظام</h2>
@@ -112,7 +106,7 @@ li{margin:3px 0}
   var H={apikey:KEY,Authorization:'Bearer '+KEY};
   var ST={pending:'قيد المراجعة',accepted:'مقبول',approved:'مقبول',rejected:'مرفوض',withdrawn:'منسحب'};
   function show(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
-  function gate(){document.getElementById('gate').hidden=false;}
+  function gate(){var g=document.getElementById('gate');if(g)g.hidden=false;}
   var raw=null; try{raw=localStorage.getItem('s49_reg');}catch(e){}
   if(!raw){gate();return;}
   var me=JSON.parse(raw);

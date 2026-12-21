@@ -132,7 +132,7 @@ function render(){
     try{var dt=new Date(m.created_at);var k=dt.toDateString();if(k!==lastDay){lastDay=k;d='<div class="day">'+dt.getDate()+'/'+(dt.getMonth()+1)+'</div>'}}catch(e){}
     return d+bubble(m);
   }).join('');
-  var waiting=MSGS.some(function(m){return !m.reply&&m.status==='new'});
+  var waiting=MSGS.some(function(m){return !m.reply&&(m.status==='new'||m.status==='answering')});
   if(waiting) html+='<div class="typing"><i></i><i></i><i></i></div>';
   box.innerHTML=html;
   [].forEach.call(box.querySelectorAll('[data-img]'),function(a){signImg(a.getAttribute('data-img'),a)});
