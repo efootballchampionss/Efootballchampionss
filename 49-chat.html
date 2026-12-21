@@ -194,7 +194,7 @@ function render(){
 
 function load(){
   return fetch(SB+'/rest/v1/support_messages?account_ref=eq.'+encodeURIComponent(ME.ref)+
-    '&select=id,body,status,reply,replied_at,match_id,created_at,image_url&order=created_at.asc&limit=200',{headers:H()})
+    '&select=id,body,status,reply,replied_at,match_id,created_at,image_url,account_ref&order=created_at.asc&limit=200',{headers:H()})
     .then(function(r){return r.ok?r.json():[]})
     .then(function(rows){ MSGS=rows||[]; render(); })
     .catch(function(){});
