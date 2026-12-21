@@ -146,7 +146,7 @@ body{padding-bottom:96px}
 <script>
 var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
 var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
-function H(extra){var h={apikey:KEY,Authorization:'Bearer '+KEY};for(var k in extra)h[k]=extra[k];return h;}
+function H(extra){var ss=sess();var tok=(ss&&ss.a)?ss.a:KEY;var h={apikey:KEY,Authorization:'Bearer '+tok};for(var k in extra)h[k]=extra[k];return h;}
 function get(p){return fetch(SB+'/rest/v1/'+p,{headers:H()}).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json();});}
 function sess(){try{var s=JSON.parse(localStorage.getItem('as')||sessionStorage.getItem('as')||'null');return s&&s.a?s:null}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -159,7 +159,7 @@ function qid(){var m=location.search.match(/[?&]id=(\d+)/);return m?m[1]:null;}
 function load(){
   var id=qid();
   if(!id){document.getElementById('loading').innerHTML='<p class="err">اللينك ناقص رقم اللاعب.</p>';return;}
-  get('swiss_tournaments?select=*&order=created_at.desc&limit=1').then(function(ts){
+  get('swiss_tournaments?select=*&name=eq.'+encodeURIComponent('البطولة 49')+'&limit=1').then(function(ts){
     if(!ts.length) throw new Error('no tournament');
     TID=ts[0].id;
     return Promise.all([

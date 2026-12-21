@@ -84,7 +84,7 @@ body{padding-bottom:96px}
 <script>
 var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
 var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
-function H(x){var h={apikey:KEY,Authorization:'Bearer '+KEY};for(var k in x)h[k]=x[k];return h;}
+function H(x){var ss=sess();var tok=(ss&&ss.a)?ss.a:KEY;var h={apikey:KEY,Authorization:'Bearer '+tok};for(var k in x)h[k]=x[k];return h;}
 function get(p){return fetch(SB+'/rest/v1/'+p,{headers:H()}).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json();});}
 function sess(){try{var s=JSON.parse(localStorage.getItem('as')||sessionStorage.getItem('as')||'null');return s&&s.a?s:null}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
