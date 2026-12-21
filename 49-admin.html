@@ -489,7 +489,7 @@ tr.q td{background:#0f3a2a}
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.signedURL) return;
-        var u = SB + j.signedURL;
+        var u = SB + '/storage/v1' + j.signedURL;
         var im = a.querySelector('img'); if (!im) return;
         a.href = u; im.src = u; im.style.display = 'block';
       }).catch(function () {});

@@ -95,7 +95,7 @@ function signImg(path,a){
   var s=sess(); if(!s||!s.a||!path) return;
   fetch(SB+'/storage/v1/object/sign/support-images/'+path,{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({expiresIn:300})})
     .then(function(r){return r.ok?r.json():null})
-    .then(function(j){ if(!j||!j.signedURL) return; var im=a.querySelector('img'); if(!im) return; var u=SB+j.signedURL; a.href=u; im.src=u; })
+    .then(function(j){ if(!j||!j.signedURL) return; var im=a.querySelector('img'); if(!im) return; var u=SB+'/storage/v1'+j.signedURL; a.href=u; im.src=u; })
     .catch(function(){});
 }
 
