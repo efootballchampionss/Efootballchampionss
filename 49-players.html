@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لاعبين البطولة 49 · أبطال إيفوتبول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--n:#06173a;--n2:#04122c;--card:#16407f;--c2:#0b2a5a;--g:#f0c24a;--t:#e8f0fc;--dim:#b9cdee;--line:#ffffff1a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:var(--t);line-height:1.7;
+background:radial-gradient(120% 70% at 50% 0%,#123a75 0%,#0a2450 38%,var(--n) 66%,var(--n2) 100%);min-height:100vh}
+.w{max-width:620px;margin:0 auto;padding:16px 14px 44px}
+.brand{display:flex;align-items:center;gap:9px;margin:4px 0 14px}
+.brand img{width:38px;height:38px;border-radius:50%}
+.brand b{font-family:Alexandria;color:var(--g);font-size:15px}
+.brand span{display:block;font-size:11px;color:var(--dim)}
+h1{font-family:Alexandria;font-size:1.3rem;margin:6px 0 2px}
+.sub{color:var(--dim);font-size:.85rem;margin:0 0 12px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:12px 0;border:1px solid var(--line)}
+.card h2{font-family:Alexandria;font-size:1rem;color:var(--g);margin:0 0 10px}
+input{width:100%;font:inherit;background:#0b2e63;border:1px solid #2a5fa8;color:var(--t);border-radius:12px;padding:11px 13px}
+.pl{display:flex;align-items:center;gap:10px;background:var(--c2);border-radius:13px;padding:10px 12px;margin:7px 0;text-decoration:none;color:inherit}
+.pl .rk{flex:0 0 30px;height:30px;border-radius:9px;background:#0b2e63;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--g);font-size:.82rem}
+.pl .nm{flex:1;overflow:hidden}
+.pl .nm b{display:block;font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .nm span{display:block;font-size:.72rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .pt{flex:0 0 auto;font-weight:800;color:var(--g);font-size:.9rem}
+.mt{display:flex;align-items:center;gap:8px;background:var(--c2);border-radius:12px;padding:9px 11px;margin:6px 0;font-size:.86rem;border-inline-start:3px solid #4aa3ff}
+.mt .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt .sc{background:#0b2e63;border-radius:8px;padding:1px 9px;font-weight:800;color:var(--g)}
+.mt .rd{color:var(--g);font-size:.7rem;font-weight:800}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.row:last-child{border:0}
+.row span{color:var(--dim)}
+.note{color:var(--dim);font-size:.8rem}
+.btn{display:inline-block;background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700;border:0;border-radius:12px;padding:10px 16px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.err{background:#4a1020;border:1px solid #ff6b6b;color:#ffd7d7;border-radius:12px;padding:9px 11px;font-size:.83rem;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="brand"><img src="brand-logo.png" alt=""><div><b>أبطال إيفوتبول</b><span>البطولة 49 · النظام السويسري</span></div></div>
+
+  <h1>لاعبين البطولة 49</h1>
+  <p class="sub" id="sub">دور على لاعب أو فريق، وشوف ماتشه الجاي وترتيبه.</p>
+
+  <div class="card" id="nextCard" hidden>
+    <h2>ماتشي الجاي بتاعك</h2>
+    <div id="nextBody"></div>
+  </div>
+
+  <div class="card">
+    <h2>بحث</h2>
+    <input id="q" type="search" placeholder="اكتب اسم اللاعب أو الفريق" autocomplete="off">
+    <p class="note" id="cnt" style="margin:8px 0 0">—</p>
+  </div>
+
+  <div class="card">
+    <h2>كل اللاعبين</h2>
+    <div id="list"><p class="note">بنحمّل…</p></div>
+  </div>
+</div>
+
+<script>
+var SB='https://vivlrocmcjbjakbdoubs.supabase.co';
+var KEY='sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
+function H(extra){var h={apikey:KEY,Authorization:'Bearer '+KEY};for(var k in extra)h[k]=extra[k];return h;}
+function get(p){return fetch(SB+'/rest/v1/'+p,{headers:H()}).then(function(r){if(!r.ok)throw new Error(p+' '+r.status);return r.json();});}
+function sess(){try{var s=JSON.parse(localStorage.getItem('as')||sessionStorage.getItem('as')||'null');return s&&s.a?s:null}catch(e){return null}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(ts){if(!ts)return '—';try{return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return ts}}
+
+var TID=null, PL=[], STAND={}, TEAM={}, ROUNDS={}, ALLM=[], Q='';
+
+function rankMap(){
+  var s=PL.slice().sort(function(a,b){
+    var x=STAND[a.id]||{}, y=STAND[b.id]||{};
+    return ((y.points||0)-(x.points||0))||((y.buchholz||0)-(x.buchholz||0))||((y.goal_diff||0)-(x.goal_diff||0))||((y.goals_for||0)-(x.goals_for||0));
+  });
+  var m={}; s.forEach(function(p,i){m[p.id]=i+1;}); return m;
+}
+
+function load(){
+  get('swiss_tournaments?select=*&order=created_at.desc&limit=1').then(function(ts){
+    if(!ts.length) throw new Error('no tournament');
+    TID=ts[0].id;
+    document.getElementById('sub').textContent=ts[0].name+' — '+ts[0].players_count+' لاعب · '+ts[0].rounds_total+' جولات';
+    return Promise.all([
+      get('swiss_players?select=*&tournament_id=eq.'+TID+'&order=seed.asc'),
+      get('swiss_standings?select=*&tournament_id=eq.'+TID),
+      get('swiss_registrations?select=player_key,team_name&tournament_id=eq.'+TID),
+      get('swiss_rounds?select=*&tournament_id=eq.'+TID+'&order=number')
+    ]);
+  }).then(function(a){
+    PL=a[0]||[];
+    (a[1]||[]).forEach(function(s){STAND[s.player_id]=s;});
+    (a[2]||[]).forEach(function(r){TEAM[r.player_key]=r.team_name||'';});
+    (a[3]||[]).forEach(function(r){ROUNDS[r.id]=r;});
+    var rids=(a[3]||[]).map(function(r){return r.id;});
+    if(!rids.length){draw();return null;}
+    return get('swiss_matches?select=*&round_id=in.('+rids.join(',')+')&order=round_id.asc,board.asc').then(function(ms){ALLM=ms||[];draw();});
+  }).catch(function(e){
+    document.getElementById('list').innerHTML='<p class="err">مش قادرين نحمّل اللاعبين دلوقتي.</p>';
+    console.error(e);
+  });
+}
+
+function draw(){
+  var ranks=rankMap();
+  var q=Q.trim().toLowerCase();
+  var rows=PL.filter(function(p){
+    if(!q) return true;
+    var t=(TEAM[p.player_key]||'').toLowerCase();
+    return (p.name||'').toLowerCase().indexOf(q)>-1 || t.indexOf(q)>-1;
+  });
+  document.getElementById('cnt').textContent=rows.length+' من '+PL.length+' لاعب';
+  var list=document.getElementById('list');
+  if(!PL.length){list.innerHTML='<p class="note">لسه مفيش لاعبين متسجلين في البطولة 49.</p>';return;}
+  if(!rows.length){list.innerHTML='<p class="note">مفيش لاعب بالاسم ده.</p>';return;}
+  list.innerHTML=rows.map(function(p){
+    var st=STAND[p.id]||{};
+    var team=TEAM[p.player_key]||'';
+    return '<a class="pl" href="49-player.html?id='+p.id+'">'+
+      '<span class="rk">'+(ranks[p.id]||'—')+'</span>'+
+      '<span class="nm"><b>'+esc(p.name)+(p.withdrawn?' <small style="color:#ff9c9c">منسحب</small>':'')+'</b><span>'+esc(team||'—')+'</span></span>'+
+      '<span class="pt">'+(st.points||0)+'</span></a>';
+  }).join('');
+}
+
+function myNext(){
+  var s=sess(); if(!s) return;
+  fetch(SB+'/auth/v1/user',{headers:H({Authorization:'Bearer '+s.a})}).then(function(r){return r.json();}).then(function(u){
+    var email=(u&&u.email)||'';
+    var phone=(email.split('@')[0]||'').replace(/^p/,'').replace(/\D/g,'');
+    if(!phone) return;
+    var me=PL.filter(function(p){return String(p.player_key)===phone;})[0];
+    if(!me) return;
+    var mine=ALLM.filter(function(m){return !m.is_bye && (String(m.player_a)===String(me.id)||String(m.player_b)===String(me.id)) && (m.score_a==null||m.score_b==null);});
+    if(!mine.length) return;
+    var m=mine[0];
+    var a=String(m.player_a)===String(me.id);
+    var oppId=a?m.player_b:m.player_a;
+    var opp=(PL.filter(function(p){return String(p.id)===String(oppId);})[0]||{}).name||'—';
+    var rd=ROUNDS[m.round_id]||{};
+    document.getElementById('nextCard').hidden=false;
+    document.getElementById('nextBody').innerHTML=
+      '<div class="mt"><span class="rd">ج'+(rd.number||'')+'</span><span class="nm">'+esc(opp)+'</span><span class="sc">—</span></div>'+
+      '<div class="row"><span>يفتح</span><b>'+fmt(rd.opens_at)+'</b></div>'+
+      '<div class="row"><span>يقفل</span><b>'+fmt(rd.closes_at)+'</b></div>'+
+      '<div style="margin-top:10px"><a class="btn" href="49-player.html?id='+me.id+'">صفحتي ورفع النتيجة</a></div>';
+  }).catch(function(){});
+}
+
+document.getElementById('q').addEventListener('input',function(){Q=this.value;draw();});
+load().then(function(){myNext();});
+</script>
+</body>
+</html>
