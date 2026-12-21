@@ -17,9 +17,10 @@
     var st = document.createElement('style');
     st.id = 'h49-css';
     st.textContent =
-      '#h49{margin:10px 0 14px;border-radius:20px;overflow:hidden;border:2px solid #f0c24a;' +
+      '#h49{max-width:692px;margin:10px auto 14px;border-radius:20px;overflow:hidden;border:2px solid #f0c24a;' +
       'background:#0b2e63;box-shadow:0 8px 26px #00000066;overflow-anchor:none}' +
       '#h49-frame,#h49-cta,#app{overflow-anchor:none}' +
+      '#h49-cta{max-width:692px;margin:0 auto}' +
       '#h49 picture,#h49 img{display:block;width:100%;height:auto}' +
       '@media (max-width:600px){#h49{margin:8px 0 12px;border-radius:16px}}' +
       /* إخفاء فوري للحظات اللي قبل الشيل النهائي (منع الوميض) */
@@ -62,7 +63,6 @@
     sec.appendChild(fr);
     /* الإعلان بيتحط برّه #app: app.js بيعيد رسم #app باستمرار، وكل إعادة رسم كانت
        بتشيل الإطار وتعيد إدخاله (reload) فيرجع ارتفاعه 1250px من جديد = رعشة مستمرة. */
-    sec.className = 'w';
     var host = app.parentNode || app;
     host.insertBefore(sec, app);
     window.addEventListener('message', function (e) {
@@ -96,7 +96,6 @@
       '<source media="(max-width:600px)" srcset="49-story.png">' +
       '<img src="49-square.png" alt="البطولة 49 — النظام السويسري · ٦٤ لاعب · ٥ جولات">' +
       '</picture>';
-    sec.className = 'w';
     host.insertBefore(sec, app);
   }
 
@@ -106,7 +105,6 @@
     if (have) { if (have.parentNode !== host) host.insertBefore(have, app); return; }
     var d = document.createElement('div');
     d.id = 'h49-cta';
-    d.className = 'w';
     d.innerHTML = '<a href="49-register.html" style="display:block;text-align:center;margin:12px 0 18px;' +
       'padding:15px 12px;border-radius:16px;background:#f0c24a;color:#08122a;font-weight:900;font-size:17px;' +
       'text-decoration:none;box-shadow:0 6px 18px #00000055">سجّل في البطولة 49</a>';
