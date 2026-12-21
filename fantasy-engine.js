@@ -7,7 +7,18 @@
 (function () {
   'use strict';
 
-  var P = { win: 3, draw: 1, loss: 0, goal: 1, hatTrickFrom: 3, hatTrickBonus: 2, cleanSheet: 2 };
+  /* ===== الكونفيج · كل أرقام النقط هنا وبس =====
+    تعديل أي قاعدة = تعديل رقم واحد في السطر اللي تحته. */
+ var P = {
+ win: 3,           /* فوز */
+ draw: 1,          /* تعادل */
+ loss: 0,          /* خسارة */
+ goal: 1,          /* هدف للاعب (المهاجم والوسط بس · الدفاع ملهوش أهداف) */
+ hatTrickFrom: 3,  /* من كام هدف يبدأ بونص الهاتريك */
+ hatTrickBonus: 2, /* قيمة بونص الهاتريك */
+ cleanSheet: 2,    /* نظافة الشباك (الدفاع والوسط بس · المهاجم لأ) */
+ captain: 2        /* مضاعف الكابتن */
+ };
   var TIERS = ['star', 'mid', 'dark'];
 
   function idx(list, key) {
@@ -68,7 +79,7 @@
     slots.forEach(function (pid, i) {
       var v = playerRoundPoints(ctx, pid, rid);
       var isCap = Number(pick.captain_slot) === i + 1;
-      var got = isCap ? v * 2 : v;
+      var got = isCap ? v * P.captain : v;
       total += got;
       if (isCap) captain = got;
       if (i === 2) dark = got;
