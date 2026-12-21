@@ -449,7 +449,7 @@ window.sendSub=async function(){
 })();</script>
 
 <style id="navmerge-css">
-#nav a[href="#fixtures"],#nav a[href="#thebest"],#nav a[href="#wall"],#nav a[href="#guides"],#nav a[href="#account"],#nav a[href="#mymatches"]{display:none!important}
+#nav a[href="#fixtures"],#nav a[href="#thebest"],#nav a[href="#wall"],#nav a[href="#guides"],#nav a[href="#mymatches"],#nav a[href="#standings"],#nav a[href="49-fantasy.html"]{display:none!important}
 #nav a[href="49-chat.html"],#nav a[href="49-fantasy.html"],#nav a[href="#more"]{display:flex!important}
 #tabstrip,#tabstrip2{display:flex;gap:8px;padding:8px 12px 2px;max-width:720px;margin:0 auto}
 #tabstrip2{padding-top:5px}
@@ -461,6 +461,11 @@ window.sendSub=async function(){
 #moresheet h4{margin:2px 0 12px;font-size:.95rem;color:#f0c24a;text-align:center}
 #moresheet a{display:flex;justify-content:space-between;align-items:center;padding:13px 12px;border-radius:12px;background:#0b2e63;color:#eaf1ff;text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:8px;border:1px solid #ffffff14}
 #moresheet a:active{background:#123a78}
+#navcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:720px;margin:10px auto 4px;padding:0 12px}
+#navcards a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:16px;text-decoration:none;font-weight:800;font-size:.95rem;border:1px solid #ffffff1a}
+#navcards a.c1{background:linear-gradient(150deg,#16407f,#0b2a5a);color:#eaf1ff}
+#navcards a.c2{background:linear-gradient(150deg,#f0c24a,#c99a1e);color:#08213f;border-color:#f0c24a}
+#navcards a span.i{font-size:1.6rem}
 #moresheet .x{position:absolute;top:-40px;left:12px;background:#0b2e63;border:1px solid #f0c24a66;color:#f0c24a;border-radius:10px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:700}
 </style>
 <script id="navmerge">
@@ -500,9 +505,10 @@ window.sendSub=async function(){
     var chat=ensure(n,'49-chat.html','اسأل',I_CHAT);
     var more=ensure(n,'#more','المزيد',I_MORE);
     label(stand,'البطولة');
+    var acct=n.querySelector('a[href="#account"]');
     if(home) n.appendChild(home);
-    if(stand) n.appendChild(stand);
-    n.appendChild(fant); n.appendChild(chat); n.appendChild(more);
+    if(acct) n.appendChild(acct);
+    n.appendChild(chat); n.appendChild(more);
     more.onclick=function(e){ if(e){e.preventDefault(); e.stopPropagation();} var sh=sheet(); if(!sh) sh=document.getElementById('moresheet'); if(sh) sh.classList.add('on'); return false; };
     if(location.hash==='#more'){ var sh0=sheet(); if(!sh0) sh0=document.getElementById('moresheet'); if(sh0) sh0.classList.add('on'); }
     var h=location.hash||'#home';
@@ -532,6 +538,20 @@ window.sendSub=async function(){
     function ins(el){ if(app&&app.parentNode) app.parentNode.insertBefore(el,app); else document.body.appendChild(el); }
     ins(d); if(d2) ins(d2);
   }
+
+  function navCards(){
+    var h=location.hash||'#home';
+    var ex=document.getElementById('navcards');
+    if(h!=='#home'&&h!==''){ if(ex) ex.style.setProperty('display','none','important'); return; }
+    if(!ex){
+      var d=document.createElement('div'); d.id='navcards';
+      d.innerHTML='<a class="c1" href="#standings"><span class="i">🏆</span>البطولة</a><a class="c2" href="49-fantasy.html"><span class="i">⚽</span>الفانتاسي</a>';
+      var app=document.getElementById('app');
+      if(app&&app.parentNode) app.parentNode.insertBefore(d,app); else document.body.appendChild(d);
+      ex=d;
+    }
+    ex.style.setProperty('display','grid','important');
+  }
   function heroToggle(){
     var h=location.hash||'#home';
     var on=(h==='#home'||h==='');
@@ -540,7 +560,7 @@ window.sendSub=async function(){
       if(e) e.style.setProperty('display', on?'':'none','important');
     });
   }
-  function run(){try{fix();strip();heroToggle();}catch(e){}}
+  function run(){try{fix();strip();heroToggle();navCards();}catch(e){}}
   addEventListener('hashchange',function(){setTimeout(run,80);});
   addEventListener('load',function(){setTimeout(run,300);});
   setTimeout(run,700); setTimeout(run,1800); setTimeout(run,3000);

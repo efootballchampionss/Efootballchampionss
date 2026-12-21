@@ -5,6 +5,7 @@
   var I_FANT='<circle cx="12" cy="12" r="9"/><path d="M12 7.4l3.3 2.4-1.3 3.9h-4L8.7 9.8 12 7.4z"/>';
   var I_CHAT='<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.5L3 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>';
   var I_MORE='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
+  var I_ACC='<circle cx="12" cy="9.4" r="3.3"/><path d="M5.6 18.4c1.3-2.7 3.6-4 6.4-4s5.1 1.3 6.4 4"/><circle cx="12" cy="12" r="9.2"/>';
   var I_HOME='<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10v9.5h13V10"/>';
   var I_TOUR='<rect x="3.2" y="12" width="5.2" height="8" rx="1.3"/><rect x="9.4" y="7.5" width="5.2" height="12.5" rx="1.3"/><rect x="15.6" y="14.5" width="5.2" height="5.5" rx="1.3"/>';
   var CSS='#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#031636f2;border-top:1px solid #ffffff1c;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}'+'#nav a{flex:1 1 0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9db6dd;text-decoration:none;font-size:10px;font-weight:600;border-radius:14px;border:1px solid transparent}'+'#nav a.on{color:#f0c24a;background:rgba(240,194,74,.13);border-color:rgba(240,194,74,.4)}'+'#nav a svg{width:23px;height:23px}'+'#moresheet{position:fixed;inset:0;z-index:80;display:none;background:rgba(2,10,25,.72)}'
@@ -23,7 +24,7 @@
     var d=document.getElementById('moresheet');
     if(d) return d;
     d=document.createElement('div'); d.id='moresheet';
-    var items=[['index.html#guides','🛍️','المتجر'],['index.html#account','👤','حسابي'],['index.html#thebest','🏅','الأفضل'],['index.html#mymatches','📋','مبارياتي']];
+    var items=[['index.html#standings','🏆','البطولة'],['49-fantasy.html','⚽','الفانتاسي'],['index.html#guides','🛍️','المتجر'],['index.html#thebest','🏅','الأفضل'],['index.html#mymatches','📋','مبارياتي']];
     var h='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
     items.forEach(function(it){ h+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
     h+='</div>'; d.innerHTML=h; document.body.appendChild(d);
@@ -40,10 +41,10 @@
     var isTour = /index\.html$|^$/.test(here) && ['#standings','#fixtures','#wall','#thebest'].indexOf(hash)>=0;
     var isFant = /49-fantasy/.test(here);
     var isChat = /49-chat/.test(here);
+    var isAcc = /index\.html$|^$/.test(here) && hash==='#account';
     n.innerHTML='';
     n.appendChild(link('index.html#home','الرئيسية',I_HOME,isHome));
-    n.appendChild(link('index.html#standings','البطولة',I_TOUR,isTour));
-    n.appendChild(link('49-fantasy.html','فانتاسي',I_FANT,isFant));
+    n.appendChild(link('index.html#account','حسابي',I_ACC,isAcc));
     n.appendChild(link('49-chat.html','اسأل',I_CHAT,isChat));
     var m=link('#more','المزيد',I_MORE,false);
     m.onclick=function(e){ if(e){e.preventDefault();e.stopPropagation();} sheet().classList.add('on'); return false; };
