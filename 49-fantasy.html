@@ -252,7 +252,7 @@ function pickSummary(p){
 }
 
 function eligible(round, slotIdx){
-  var isFirst=Number(round.number)===1;
+  var isFirst=DEMO||Number(round.number)===1;
   var out=PLAYERS.filter(function(p){return !p.withdrawn;});
   if(!isFirst){
     var want=FantasyEngine.TIERS[slotIdx];
@@ -271,7 +271,7 @@ function eligible(round, slotIdx){
 var SEL={slot:1,cap:1,pick:{}};
 
 function pickForm(r){
-  var isFirst=Number(r.number)===1;
+  var isFirst=DEMO||Number(r.number)===1;
   var mine=myPickFor(r.id);
   SEL={slot:1,cap:mine?Number(mine.captain_slot):1,pick:{}};
   if(mine){ SEL.pick={1:mine.p1,2:mine.p2,3:mine.p3}; }
@@ -321,7 +321,7 @@ function paintCards(r){
 }
 
 function bindForm(r){
-  var isFirst=Number(r.number)===1;
+  var isFirst=DEMO||Number(r.number)===1;
   paintPitch(r); paintCards(r);
   document.querySelectorAll('.pslot').forEach(function(el){
     el.addEventListener('click',function(){ SEL.slot=Number(el.dataset.slot); paintPitch(r); paintCards(r); });
