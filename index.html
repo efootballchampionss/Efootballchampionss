@@ -499,18 +499,9 @@ window.sendSub=async function(){
   }
   function fix(){
     var n=document.getElementById('nav'); if(!n) return;
-    var home=n.querySelector('a[href="#home"]');
+    /* الشريط بقى في nav5.js المشترك */
     var stand=n.querySelector('a[href="#standings"]');
-    var fant=ensure(n,'49-fantasy.html','فانتاسي',I_FANT);
-    var chat=ensure(n,'49-chat.html','اسأل',I_CHAT);
-    var more=ensure(n,'#more','المزيد',I_MORE);
-    label(stand,'البطولة');
-    var acct=n.querySelector('a[href="#account"]');
-    if(home) n.appendChild(home);
-    if(acct) n.appendChild(acct);
-    n.appendChild(chat); n.appendChild(more);
-    more.onclick=function(e){ if(e){e.preventDefault(); e.stopPropagation();} var sh=sheet(); if(!sh) sh=document.getElementById('moresheet'); if(sh) sh.classList.add('on'); return false; };
-    if(location.hash==='#more'){ var sh0=sheet(); if(!sh0) sh0=document.getElementById('moresheet'); if(sh0) sh0.classList.add('on'); }
+    if(stand) label(stand,'البطولة');
     var h=location.hash||'#home';
     if(h==='#fixtures'||h==='#wall'||h==='#thebest'){
       [].forEach.call(n.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#standings');});
@@ -570,4 +561,5 @@ window.sendSub=async function(){
 })();
 </script>
 
+<script src="nav5.js?v=2" defer></script>
 </body></html>
