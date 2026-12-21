@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فانتاسي · الاتجاه أ — كروت اللاعبين</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#04122c;--card:#0a2550;--card2:#0e2f63;--gold:#f5c542;--gold2:#c99a1e;--txt:#eaf1ff;--mut:#8fa7c9}
+  *{box-sizing:border-box}
+  body{margin:0;background:#020b1a;font-family:Alexandria,system-ui,sans-serif;color:var(--txt);display:flex;justify-content:center}
+  .phone{width:720px;max-width:100%;min-height:100vh;background:linear-gradient(180deg,#04122c,#061b3d 60%,#04122c);padding:14px 14px 90px;position:relative}
+  header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0a2550,#123a78);border:1px solid #1d4a8c;border-radius:18px;padding:12px 16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .badge49{width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,var(--gold),var(--gold2));color:#20160a;font-weight:800;display:grid;place-items:center;font-size:19px;box-shadow:0 6px 16px rgba(245,197,66,.28)}
+  h1{font-size:19px;margin:0;font-weight:800}
+  .sub{font-size:12px;color:var(--mut);margin-top:2px}
+  .round-pill{background:#06214a;border:1px solid #1d4a8c;border-radius:999px;padding:8px 14px;font-size:12px;color:var(--gold)}
+  /* الخانات */
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}
+  .slot{background:rgba(10,37,80,.7);border:2px dashed #24518f;border-radius:16px;min-height:104px;display:grid;place-items:center;position:relative;transition:.25s;cursor:pointer}
+  .slot.on{border-style:solid;border-color:var(--gold);background:linear-gradient(160deg,#12386f,#0a2550);box-shadow:0 0 0 3px rgba(245,197,66,.14)}
+  .slot .ph{color:#5f7ba6;font-size:12px;text-align:center;line-height:1.7}
+  .slot .pname{font-size:13px;font-weight:700;margin-top:4px}
+  .slot .pos{font-size:11px;color:var(--gold)}
+  .cap{position:absolute;top:-9px;left:8px;background:var(--gold);color:#20160a;font-size:10px;font-weight:800;border-radius:8px;padding:2px 7px}
+  .slot .x{position:absolute;top:6px;right:8px;color:#8fa7c9;font-size:14px}
+  @keyframes pop{0%{transform:scale(.82);opacity:.4}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .38s cubic-bezier(.2,.9,.2,1)}
+  /* كابتن */
+  .capbar{display:flex;gap:8px;align-items:center;background:#06214a;border:1px solid #1d4a8c;border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mut)}
+  .capbar b{color:var(--gold)}
+  /* كروت اللاعبين */
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
+  .sec h2{font-size:15px;margin:0}
+  .sec span{font-size:11px;color:var(--mut)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .pcard{position:relative;border-radius:16px;padding:10px 10px 12px;background:linear-gradient(165deg,#123a78,#081f45);border:1px solid #1d4a8c;cursor:pointer;transition:.2s;overflow:hidden}
+  .pcard:active{transform:scale(.97)}
+  .pcard.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,197,66,.35) inset}
+  .pcard .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .rate{font-size:24px;font-weight:800;color:var(--gold);line-height:1}
+  .pos-tag{font-size:10px;background:#06214a;border:1px solid #24518f;border-radius:7px;padding:2px 6px;color:#a9c3e6}
+  .tier{font-size:10px;color:#8fa7c9;margin-top:6px}
+  .pname2{font-size:13px;font-weight:700;margin-top:8px}
+  .team{font-size:10px;color:var(--mut);margin-top:2px}
+  .bar{height:4px;border-radius:4px;background:#0a2550;margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+  .star{position:absolute;top:8px;left:8px;color:var(--gold);font-size:13px}
+  footer{position:fixed;bottom:0;width:720px;max-width:100%;background:#03132c;border-top:1px solid #123a78;display:flex;justify-content:space-around;padding:10px 0}
+  footer a{color:#7f96b8;font-size:11px;text-decoration:none;display:grid;justify-items:center;gap:4px}
+  footer a.on{color:var(--gold)}
+  footer .ic{font-size:17px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="brand">
+      <div class="badge49">49</div>
+      <div><h1>فانتاسي البطولة 49</h1><div class="sub">اختار ٣ لاعبين · النقط من النتايج المعتمدة</div></div>
+    </div>
+    <div class="round-pill">الجولة ١ · مفتوحة</div>
+  </header>
+
+  <div class="slots">
+    <div class="slot on" id="s1">
+      <div><div class="pos">حارس</div><div class="pname">اختر لاعب</div></div>
+    </div>
+    <div class="slot" id="s2"><div class="ph">خانة فاضية<br>دوس على كارت</div></div>
+    <div class="slot" id="s3"><div class="ph">خانة فاضية<br>دوس على كارت</div></div>
+  </div>
+
+  <div class="capbar">الكابتن: <b id="capname">— لسه مختارش —</b> · نقط الكابتن ×٢</div>
+
+  <div class="sec"><h2>اختار من اللاعبين</h2><span>مرتّبين حسب التقييم</span></div>
+  <div class="cards" id="cards"></div>
+
+  <footer>
+    <a class="on"><span class="ic">🎯</span>فانتاسي</a>
+    <a><span class="ic">🏅</span>الترتيب</a>
+    <a><span class="ic">📋</span>ماتشاتي</a>
+    <a><span class="ic">👤</span>حسابي</a>
+  </footer>
+</div>
+
+<script>
+const P=[
+ {n:"أحمد سيد",r:91,p:"حارس",t:"النصر",s:88},
+ {n:"محمد عادل",r:94,p:"دفاع",t:"الأهلي",s:92},
+ {n:"كريم فتحي",r:89,p:"دفاع",t:"الزمالك",s:85},
+ {n:"يوسف حمدي",r:96,p:"وسط",t:"بيراميدز",s:94},
+ {n:"عمر شريف",r:92,p:"وسط",t:"النصر",s:90},
+ {n:"زياد مصطفى",r:87,p:"وسط",t:"المصري",s:83},
+ {n:"حسام علي",r:95,p:"هجوم",t:"الأهلي",s:93},
+ {n:"طارق نبيل",r:90,p:"هجوم",t:"الزمالك",s:88},
+ {n:"سيف الدين",r:86,p:"هجوم",t:"سيراميكا",s:82}
+];
+const box=document.getElementById('cards');
+box.innerHTML=P.map((x,i)=>`
+ <div class="pcard" data-i="${i}">
+   <div class="top"><div class="rate">${x.r}</div><div class="pos-tag">${x.p}</div></div>
+   <div class="pname2">${x.n}</div>
+   <div class="team">${x.t}</div>
+   <div class="bar"><i style="width:${x.s}%"></i></div>
+   <div class="tier">تقييم الفورم ${x.s}</div>
+ </div>`).join('');
+
+let slot=0; const picked=[];
+box.addEventListener('click',e=>{
+  const c=e.target.closest('.pcard'); if(!c) return;
+  const p=P[+c.dataset.i];
+  const el=document.getElementById('s'+(slot+1));
+  el.classList.add('on','pop');
+  el.innerHTML=`<div style="text-align:center"><div class="rate" style="font-size:22px">${p.r}</div><div class="pos" style="color:#f5c542">${p.p}</div><div class="pname">${p.n}</div></div>`;
+  if(slot===0){ el.insertAdjacentHTML('beforeend','<div class="cap">كابتن</div>'); document.getElementById('capname').textContent=p.n; }
+  c.classList.add('sel');
+  picked[slot]=p; slot=Math.min(slot+1,2);
+  setTimeout(()=>el.classList.remove('pop'),400);
+});
+</script>
+</body>
+</html>
