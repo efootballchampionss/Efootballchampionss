@@ -51,6 +51,6 @@
     n.appendChild(m);
   }
   if(document.readyState!=='loading') setTimeout(build,30); else document.addEventListener('DOMContentLoaded',function(){setTimeout(build,30);});
-  setTimeout(build,600); setTimeout(build,1600);
+  setTimeout(build,600); setTimeout(build,1600); setTimeout(build,3200); setTimeout(build,5200);
   addEventListener('hashchange',function(){ setTimeout(build,60); });
 })();
