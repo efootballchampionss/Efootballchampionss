@@ -282,8 +282,8 @@ function pickForm(r){
     '<div class="capflag" id="capflag">⭐ الكابتن: —</div></div>'+
     '<div class="srch"><input id="q" type="search" placeholder="ابحث باسم اللاعب…"><span id="qn"></span></div>'+
     '<div class="cards" id="cards"></div>'+
-    '<div class="rules"><b>قواعد النقط</b><span>الخانة هي مركزك: ١ مهاجم · ٢ وسط · ٣ دفاع</span><span>مهاجم: أهدافه بس</span><span>وسط: أهدافه + نظافة الشباك</span><span>دفاع: نظافة الشباك بس</span><span>فوز ٣ · تعادل ١</span><span>هدف = ١ · نظافة شباك = +٢</span><span>٣ أهداف أو أكتر = +٢</span><span>الكابتن ×٢</span><span>مفيش نقاط سالبة</span></div>'+
-    '<div id="pmsg"></div><div class="center" style="margin-top:10px"><button class="btn" id="savePick" type="button">احفظ الاختيار</button></div>';
+    '<div class="rules"><b>قواعد النقط</b><span>تغيير واحد بس كل جولة — ولو ما استعملتوش مبيزيدش للجولة اللي بعدها</span><span>الكابتن يتغير بحرية</span><span>الخانة هي مركزك: ١ مهاجم · ٢ وسط · ٣ دفاع</span><span>مهاجم: أهدافه بس</span><span>وسط: أهدافه + نظافة الشباك</span><span>دفاع: نظافة الشباك بس</span><span>فوز ٣ · تعادل ١</span><span>هدف = ١ · نظافة شباك = +٢</span><span>٣ أهداف أو أكتر = +٢</span><span>الكابتن ×٢</span><span>مفيش نقاط سالبة</span></div>'+
+    '<div id="pmsg"></div><div id="chgcnt" style="margin:8px 0 0;text-align:center;font-size:12px;font-weight:800;color:#f0c24a">التغيير المتاح: ١</div><div class="center" style="margin-top:10px"><button class="btn" id="savePick" type="button">احفظ الاختيار</button></div>';
   return out;
 }
 
@@ -323,6 +323,7 @@ function paintCards(r){
 function bindForm(r){
   var isFirst=DEMO||Number(r.number)===1;
   paintPitch(r); paintCards(r);
+  try{ var cc=document.getElementById('chgcnt'); if(cc) cc.textContent='التغيير المتاح: '+(myPickFor(r.id)?'٠':'١'); }catch(e){}
   document.querySelectorAll('.pslot').forEach(function(el){
     el.addEventListener('click',function(){ SEL.slot=Number(el.dataset.slot); paintPitch(r); paintCards(r); });
     el.addEventListener('dblclick',function(){ SEL.cap=Number(el.dataset.slot); paintPitch(r); });
@@ -343,9 +344,15 @@ function bindForm(r){
   });
   document.getElementById('savePick').addEventListener('click',function(){
     var btn=this, msg=document.getElementById('pmsg');
+    var minePrev=myPickFor(CUR?CUR.id:null);
     var ids=[1,2,3].map(function(i){return SEL.pick[i]||null;});
     if(ids.some(function(x){return !x;})){ msg.className='err'; msg.textContent='كمّل التلات خانات الأول.'; return; }
     if(new Set(ids).size!==3){ msg.className='err'; msg.textContent='مينفعش نفس اللاعب في خانتين.'; return; }
+    if(minePrev){
+      var prev=[minePrev.p1,minePrev.p2,minePrev.p3], diffs=0;
+      for(var z=0;z<3;z++){ if(String(prev[z])!==String(ids[z])) diffs++; }
+      if(diffs>1){ msg.className='err'; msg.textContent='مسموح بتغيير واحد بس في الجولة — الكابتن بس هو اللي بيتغير بحرية.'; return; }
+    }
     var tiers=ids.map(function(id,i){
       if(isFirst) return 'free';
       var rk=(RANK[String(id)]||{}).rank;
@@ -361,6 +368,7 @@ function bindForm(r){
       .then(function(res){ if(!res.ok) return res.text().then(function(t){throw new Error(t.slice(0,180));}); return res.json(); })
       .then(function(){
         msg.className='okmsg'; msg.textContent='اتحفظ ✓ الاختيارات بتظهر للكل بعد ما الجولة تقفل.';
+    try{ var c2=document.getElementById('chgcnt'); if(c2) c2.textContent='التغيير المتاح: ٠'; }catch(e){}
         btn.textContent='اتحفظ ✓'; btn.disabled=false;
         return get('fantasy_picks?tournament_id=eq.'+TID+'&account_ref=eq.'+encodeURIComponent(ME.ref)+'&select=*').then(function(my){MY=my||[];});
       })
