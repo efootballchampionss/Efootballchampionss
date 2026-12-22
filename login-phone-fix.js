@@ -57,6 +57,7 @@
           return orig.apply(this, arguments);
         }
         var full = normEg(raw);
+        try { window.__lpfLast = { raw: String(raw), full: full || String(raw) }; } catch (x) {}
         if (full && p) {
           p.value = full;                                 // الرقم الدولي الكامل
           if (cc && !cc.value) { try { cc.value = 'مصر (+20)'; } catch (e) {} }
