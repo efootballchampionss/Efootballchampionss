@@ -285,6 +285,20 @@
     syncNav();
     if (page.classList.contains('on') && location.hash === '#findopp') status();
   }, POLL);
+
+  /* عدّاد ثانية بثانية: لما وقت القبول يخلص من غير رد، نقولها صريحة */
+  setInterval(function () {
+    if (!page.classList.contains('on') || location.hash !== '#findopp') return;
+    var d = st.data;
+    if (!d || d.state !== 'offer' || !d.card) return;
+    d.card.left = Math.max(0, (d.card.left || 0) - 1);
+    if (d.card.left === 0 && !st.msg) {
+      st.msg = 'الخصم ما ردش في الوقت، رجعناك للطابور. تقدر تبحث تاني.';
+      st.lastOffer = null;
+      st.data = { state: 'idle' };
+    }
+    render();
+  }, 1000);
   window.addEventListener('hashchange', onHash);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { syncNav(); onHash(); });
   else { syncNav(); onHash(); }
