@@ -153,7 +153,6 @@
       if (link) h += '<a class="fob g" style="text-align:center;text-decoration:none" href="' + esc(link) + '" target="_blank" rel="noopener">💬 كلمه على واتساب</a>';
       else h += '<p class="fop2">الخصم مش حاطط رقم واتساب في حسابه — استناه يبعتلك.</p>';
       h += '<div class="fst"><b>2</b> اتفقوا مين يعمل الروم في اللعبة، واللي يعمله يبعت دعوة لصاحبه</div>';
-      h += '<div class="fst"><b>3</b> بعد الماتش ارجع هنا وسجّل النتيجة <span style="color:#ffd86b">(هيتضاف في نسخة بعد كده)</span></div>';
       h += '</div>';
       h += '<div class="foc">';
       if (st.blockConfirm) {
