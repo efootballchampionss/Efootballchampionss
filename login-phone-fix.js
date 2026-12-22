@@ -14,15 +14,14 @@
 
   function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
 
-  /* بيرجع الرقم الدولي المصري لو الرقم مصري، وإلا سلسلة فاضية */
-  function normEg(raw) {
+  /* نفس قواعد الموقع بالظبط (ph0): أرقام بس، بدون +، و8-15 رقم */
+  function norm(raw) {
     var d = digits(raw);
     if (!d) return '';
-    if (d.indexOf('0020') === 0) d = d.slice(2);              // 0020xxxxxxxxxx
-    if (d.length === 12 && d.indexOf('20') === 0) return '+' + d;   // +20 + 1xxxxxxxxx
-    if (d.length === 11 && d.charAt(0) === '0') return '+2' + d;    // 01xxxxxxxxx
-    if (d.length === 10 && d.charAt(0) === '1') return '+20' + d;   // 1xxxxxxxxx
-    return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);                 // 0020... → 20...
+    if (d.length === 11 && d.charAt(0) === '0') d = '2' + d;   // 01xxxxxxxxx → 201xxxxxxxxx
+    if (d.length === 10 && d.charAt(0) === '1') d = '20' + d;  // 1xxxxxxxxx → 201xxxxxxxxx
+    return /^\d{8,15}$/.test(d) ? d : '';
   }
 
   /* المنتقي بيمسح خانة الرقم مع كل ضغطة لما مفيش دولة متختارة،
@@ -65,18 +64,10 @@
           if (p && !p.value) p.value = raw;
           return orig.apply(this, arguments);
         }
-        var full = normEg(raw);
-        if (!full) {                                     // دولة تانية
-          var d = digits(raw);
-          if (d.length >= 11) full = '+' + d;
-        }
+        var full = norm(raw);
         try { window.__lpfLast = { raw: String(raw), full: full || String(raw) }; } catch (x) {}
-        if (full && p) {
-          p.value = full;                                // الرقم الدولي الكامل
-          if (cc && !cc.value) { try { cc.value = 'مصر (+20)'; } catch (e) {} }
-        } else if (p && !p.value && raw) {
-          p.value = raw;
-        }
+        if (full && p) { p.value = full; }               // الموقع بياخد أرقام بس، بدون +
+        else if (p && !p.value && raw) { p.value = raw; }
       } catch (e) {}
       var out = orig.apply(this, arguments);
       buf = '';
