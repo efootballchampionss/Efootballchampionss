@@ -37,7 +37,7 @@ window.addEventListener("hashchange",tr);
   function sheet(){
     if(document.getElementById('moresheet')) return document.getElementById('moresheet');
     var d=document.createElement('div'); d.id='moresheet';
-    var items=[['#guides','🛍️','المتجر'],['#account','👤','حسابي'],['#thebest','🏅','الأفضل']];
+    var items=[['news.html','📰','الأخبار'],['#guides','🛍️','المتجر'],['#account','👤','حسابي'],['#thebest','🏅','الأفضل']];
     if(document.querySelector('#nav a[href="#mymatches"]')) items.push(['#mymatches','📋','مبارياتي']);
     var h='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
     items.forEach(function(it){ h+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
