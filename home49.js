@@ -52,7 +52,7 @@
     fr.id = 'h49-frame';
     fr.setAttribute('title', 'البطولة 49 · النظام السويسري');
     fr.setAttribute('scrolling', 'no');
-    fr.style.cssText = 'display:block;width:100%;border:0;height:1250px;background:#04122c';
+    fr.style.cssText = 'display:block;width:100%;border:0;height:300px;background:#04122c';
     var inner = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '\u003cstyle>html,body{margin:0;padding:0;background:#04122c}.s49{min-height:0!important}\u003c/style>' +
@@ -68,7 +68,7 @@
     host.insertBefore(sec, app);
     window.addEventListener('message', function (e) {
       if (!e.data || typeof e.data.h49 !== 'number') return;
-      var want = Math.max(420, Math.ceil(e.data.h49) + 4);
+      var want = Math.max(200, Math.ceil(e.data.h49) + 4);
       var cur = parseFloat(fr.style.height) || 0;
       if (Math.abs(want - cur) < 3) return;  /* نفس الارتفاع: مفيش أي لمس للـ DOM */
       fr.style.height = want + 'px';
@@ -81,9 +81,7 @@
     if (interactive(app)) {
       var ex = document.getElementById('h49');
       if (ex && ex.parentNode !== host) host.insertBefore(ex, app);
-      var c = document.getElementById('h49-cta');
-      if (c && ex && c.parentNode !== host) host.insertBefore(c, ex.nextSibling);
-      return;
+      return true;
     }
     var existing = document.getElementById('h49');
     if (existing) {
@@ -98,9 +96,16 @@
       '<img src="49-square.png" alt="البطولة 49 — النظام السويسري · ٦٤ لاعب · ٥ جولات">' +
       '</picture>';
     host.insertBefore(sec, app);
+    return false;
   }
 
-  function cta(app) {
+  function cta(app, skip) {
+    if (skip) {
+      /* زرار التسجيل بقى جوه الكارت المضغوط، فمفيش كارت تاني تحته */
+      var oldCta = document.getElementById('h49-cta');
+      if (oldCta && oldCta.parentNode) oldCta.parentNode.removeChild(oldCta);
+      return;
+    }
     var host = app.parentNode || app;
     var have = document.getElementById('h49-cta');
     if (have) { if (have.parentNode !== host) host.insertBefore(have, app); return; }
@@ -224,8 +229,8 @@
     if (route() === 'standings') { standingsClean(app); return; }
     if (!home) return;
 
-    hero(app);
-    cta(app);
+    var inter = hero(app);
+    cta(app, inter);
   }
 
   var t = null;
