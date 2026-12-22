@@ -9,7 +9,7 @@
   'use strict';
   if (window.__lpfDone) return; window.__lpfDone = 1;
 
-  var last = '', lastAt = 0;
+  var buf = '';
 
   function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
 
@@ -24,12 +24,18 @@
     return '';
   }
 
-  /* بنسجّل اللي اتكتب قبل ما المنتقي يمسحه (capture = قبل هاندلرز الموقع) */
-  document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'li_p') { last = e.target.value || ''; lastAt = Date.now(); }
+  /* المنتقي بيمسح خانة الرقم مع كل ضغطة لما مفيش دولة متختارة،
+     فبنسجّل الأرقام من keydown نفسه (capture = قبل هاندلرز الموقع). */
+  document.addEventListener('keydown', function (e) {
+    if (!e.target || e.target.id !== 'li_p') return;
+    var k = e.key;
+    if (k && k.length === 1 && k >= '0' && k <= '9') buf += k;
+    else if (k === 'Backspace') buf = buf.slice(0, -1);
+    else if (k === 'Delete' || k === 'Escape') buf = '';
   }, true);
-  document.addEventListener('keyup', function (e) {
-    if (e.target && e.target.id === 'li_p') { last = e.target.value || ''; lastAt = Date.now(); }
+  document.addEventListener('paste', function (e) {
+    if (!e.target || e.target.id !== 'li_p') return;
+    try { buf = String((e.clipboardData || window.clipboardData).getData('text') || ''); } catch (x) {}
   }, true);
 
   function wrap() {
@@ -41,7 +47,7 @@
         var cc = document.getElementById('li_p_cc');
         var msg = document.getElementById('li_m');
         var shown = p ? (p.value || '') : '';
-        var raw = shown || (Date.now() - lastAt < 120000 ? last : '');
+        var raw = (buf && digits(buf).length >= digits(shown).length) ? buf : shown;
         if (!String(raw).trim()) {
           if (msg) msg.textContent = 'اكتب رقم الموبايل';
           return;
@@ -58,7 +64,9 @@
           p.value = raw;                                  // رقم دولة تانية: زي ما هو
         }
       } catch (e) {}
-      return orig.apply(this, arguments);
+      var out = orig.apply(this, arguments);
+      buf = '';
+      return out;
     };
     patched.__lpf = 1;
     window.alogin = patched;
