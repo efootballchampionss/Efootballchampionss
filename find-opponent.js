@@ -193,6 +193,7 @@
     if (r && r.err === 'auth') { st.data = null; render(); return; }
     if (r && !r.err) {
       if (r.state === 'matched' && st.hideOffer && r.card && r.card.id === st.hideOffer) { st.data = { state: 'idle', qw: r.qw, mw: r.mw }; render(); return; }
+      if (r.state === 'matched' && st.holdMatched) { st.data = { state: 'idle' }; render(); return; }
       var prev = st.data && st.data.state;
       if (r.state === 'offer' && r.card) st.lastOffer = r.card.id;
       if (prev === 'offer' && st.lastOffer && (r.state === 'idle' || r.state === 'waiting') && !st.msg) {
@@ -209,7 +210,7 @@
     login: function () { var f = g('openLogin'); if (typeof f === 'function') f(); else location.hash = '#account'; },
     kind: function (k) { st.kind = k; render(); },
     join: async function () {
-      if (st.busy) return; st.busy = 1; say('بننزلك الطابور…');
+      if (st.busy) return; st.busy = 1; st.holdMatched = 0; say('بننزلك الطابور…');
       st.prof = await prof();
       var p = st.prof;
       var r = await rpc('fo_join', { p_k: st.kind, p_n: p.name, p_t: p.team, p_r: p.rating, p_p: p.phone });
@@ -295,9 +296,13 @@
     if (d.card.left === 0 && !st.msg) {
       st.msg = 'الخصم ما ردش في الوقت، رجعناك للطابور. تقدر تبحث تاني.';
       st.lastOffer = null;
+      st.holdMatched = 1;
       st.data = { state: 'idle' };
+      render();
+      return;
     }
-    render();
+    var el = page.querySelector('.fot');
+    if (el) el.textContent = mmss(d.card.left);
   }, 1000);
   window.addEventListener('hashchange', onHash);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { syncNav(); onHash(); });
