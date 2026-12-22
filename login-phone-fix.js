@@ -34,6 +34,10 @@
     else if (k === 'Backspace') buf = buf.slice(0, -1);
     else if (k === 'Delete' || k === 'Escape') buf = '';
   }, true);
+  /* أي محاولة جديدة بتبدأ من أول الخانة → بنصفّر اللي متسجل */
+  document.addEventListener('focusin', function (e) {
+    if (e.target && e.target.id === 'li_p') buf = '';
+  }, true);
   document.addEventListener('paste', function (e) {
     if (!e.target || e.target.id !== 'li_p') return;
     try { buf = String((e.clipboardData || window.clipboardData).getData('text') || ''); } catch (x) {}
