@@ -195,7 +195,7 @@
       if (r.state === 'matched' && st.hideOffer && r.card && r.card.id === st.hideOffer) { st.data = { state: 'idle', qw: r.qw, mw: r.mw }; render(); return; }
       var prev = st.data && st.data.state;
       if (r.state === 'offer' && r.card) st.lastOffer = r.card.id;
-      if (prev === 'offer' && st.lastOffer && r.state !== 'offer' && !st.msg) {
+      if (prev === 'offer' && st.lastOffer && (r.state === 'idle' || r.state === 'waiting') && !st.msg) {
         st.msg = 'الخصم ما ردش في الوقت، رجعناك للطابور. تقدر تبحث تاني.';
         st.lastOffer = null;
       }
