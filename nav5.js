@@ -25,7 +25,7 @@
     var d=document.getElementById('moresheet');
     if(d) return d;
     d=document.createElement('div'); d.id='moresheet';
-    var items=[['index.html#standings','🏆','البطولة'],['news.html','📰','الأخبار'],['49-fantasy.html','⚽','الفانتاسي'],['index.html#guides','🛍️','المتجر'],['index.html#thebest','🏅','الأفضل'],['index.html#mymatches','📋','مبارياتي']];
+    var items=[['49-tactical.html','🎯','المحرك التكتيكي'],['index.html#standings','🏆','البطولة'],['news.html','📰','الأخبار'],['49-fantasy.html','⚽','الفانتاسي'],['index.html#guides','🛍️','المتجر'],['index.html#thebest','🏅','الأفضل'],['index.html#mymatches','📋','مبارياتي']];
     var h='<div class="sh"><button class="x" id="morex">إغلاق</button><h4>المزيد</h4>';
     items.forEach(function(it){ h+='<a href="'+it[0]+'"><span>'+it[1]+' '+it[2]+'</span><span>‹</span></a>'; });
     h+='</div>'; d.innerHTML=h; document.body.appendChild(d);

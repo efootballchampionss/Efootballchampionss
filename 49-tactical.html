@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحرك التكتيكي · أبطال إيفوتبول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#04162e;color:#eaf1ff}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+h1{color:#f0c24a;font-size:1.5rem;margin:8px 0 4px}.sub{color:#b9cdee;margin:0 0 16px;line-height:1.7}
+.card{background:#08213f;border:1px solid #ffffff1c;border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{font-size:1.05rem;color:#f0c24a;margin:0 0 10px}
+label{display:block;font-size:.85rem;color:#b9cdee;margin:10px 0 5px}
+select,input[type=text],input[type=number]{width:100%;padding:11px;border-radius:10px;border:1px solid #ffffff2a;background:#0b2e63;color:#fff;font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#f0c24a;color:#08213f;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:12px}
+button.sec{background:#0b2e63;color:#f0c24a;border:1px solid #f0c24a66}
+#preview{max-width:100%;border-radius:12px;display:none;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{padding:7px 5px;border-bottom:1px solid #ffffff14;text-align:right}
+td input{padding:7px;font-size:.85rem}.conf{color:#7ee2a8;font-weight:800}.low{color:#ffb86b}
+canvas{width:100%;aspect-ratio:9/12;background:#0a5c2e;border-radius:14px;display:block}
+.plan{background:#0b2e63;border-radius:12px;padding:11px;margin-bottom:9px;line-height:1.8;font-size:.92rem}
+.plan b{color:#f0c24a}.note{font-size:.82rem;color:#9db6dd;line-height:1.7}
+a{color:#f0c24a}
+</style></head><body><div class="wrap">
+<h1>🎯 المحرك التكتيكي</h1>
+<p class="sub">ارفع صورة تشكيلتك، راجع قراءة الكروت، اختار المدرب والخطة، وهنحلل نقاط القوة والضعف ونولد شرح وصورة وفيديو بصوت حسب أسلوب المدرب واللاعبين.</p>
+
+<div class="card"><h2>١) صورة التشكيلة</h2>
+<input type="file" id="img" accept="image/*">
+<img id="preview" alt="تشكيلتك">
+<p class="note" id="ocrStatus">بعد الرفع هنحاول نقرأ الأسماء تلقائيًا، وتقدر تصحح أي اسم في الجدول تحت.</p>
+</div>
+
+<div class="card"><h2>٢) المدرب والخطة</h2>
+<div class="row"><div><label>المدرب</label><select id="manager"></select></div>
+<div><label>الخطة</label><select id="formation"><option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-1-2-3</option></select></div></div>
+<div class="row"><div><label>أسلوب اللعب</label><select id="style"><option value="PossessionGame">استحواذ</option><option value="QuickCounter">مرتدة سريعة</option><option value="LongBallCounter">مرتدة طويلة</option><option value="OutWide">لعب على الأطراف</option><option value="LongBall">كرات طويلة</option><option value="OverLoad">ضغط وتحميل</option></select></div>
+<div><label>مشكلتك الأساسية</label><select id="problem"></select></div></div>
+</div>
+
+<div class="card"><h2>٣) قراءة الكروت</h2>
+<table><thead><tr><th>المركز</th><th>الاسم</th><th>الطاقة</th><th>الثقة</th></tr></thead><tbody id="squad"></tbody></table>
+<button id="analyze">حلّل وولّد الشرح</button>
+<div id="result"></div>
+</div>
+
+<div class="card"><h2>٤) الفيديو التكتيكي بالصوت</h2>
+<canvas id="pitch" width="720" height="960"></canvas>
+<button id="play">▶ شغّل الفيديو بالشرح الصوتي</button>
+<button id="download" class="sec">⬇ نزّل الفيديو</button>
+<p class="note">الصوت بيشتغل مع التشغيل على جهازك. ملف التنزيل فيديو الحركة، والصوت المدمج فيه بيعتمد على دعم متصفحك.</p>
+</div>
+
+<div class="card"><h2>خطط وحلول</h2><div id="plans"></div></div>
+<p class="note">بيانات الكروت والمدربين بموافقة efhub للاستعمال في موقع أبطال إيفوتبول، والمصدر: <a href="https://efhub.com" target="_blank" rel="noopener">efhub.com</a>. التحليل مبني على الكروت المدخلة، وأي اسم ثقته قليلة محتاج تأكيد منك قبل الاعتماد عليه.</p>
+</div>
+<script src="nav5.js?v=7" defer></script>
+<script>
+var MANAGERS=[{"name": "Antonio Conte", "skills": {"PossessionGame": 68, "QuickCounter": 90, "LongBallCounter": 73, "OutWide": 89, "LongBall": 68, "OverLoad": 69}}, {"name": "Arsene Wenger", "skills": {"PossessionGame": 90, "QuickCounter": 89, "LongBallCounter": 66, "OutWide": 63, "LongBall": 57, "OverLoad": 79}}, {"name": "Cristian Chivu", "skills": {"PossessionGame": 51, "QuickCounter": 55, "LongBallCounter": 70, "OutWide": 90, "LongBall": 90, "OverLoad": 56}}, {"name": "Hansi Flick", "skills": {"PossessionGame": 90, "QuickCounter": 90, "LongBallCounter": 65, "OutWide": 60, "LongBall": 51, "OverLoad": 70}}, {"name": "Jose Mourinho", "skills": {"PossessionGame": 62, "QuickCounter": 82, "LongBallCounter": 90, "OutWide": 67, "LongBall": 75, "OverLoad": 59}}, {"name": "Jürgen Klopp", "skills": {"PossessionGame": 63, "QuickCounter": 90, "LongBallCounter": 72, "OutWide": 57, "LongBall": 60, "OverLoad": 83}}, {"name": "Mikel Arteta", "skills": {"PossessionGame": 75, "QuickCounter": 65, "LongBallCounter": 90, "OutWide": 67, "LongBall": 58, "OverLoad": 90}}, {"name": "Niko Kovac", "skills": {"PossessionGame": 90, "QuickCounter": 67, "LongBallCounter": 59, "OutWide": 89, "LongBall": 53, "OverLoad": 57}}, {"name": "Pep Guardiola", "skills": {"PossessionGame": 71, "QuickCounter": 68, "LongBallCounter": 55, "OutWide": 90, "LongBall": 52, "OverLoad": 90}}, {"name": "R. Martinez", "skills": {"PossessionGame": 58, "QuickCounter": 90, "LongBallCounter": 70, "OutWide": 64, "LongBall": 89, "OverLoad": 58}}, {"name": "Thomas Tuchel", "skills": {"PossessionGame": 90, "QuickCounter": 89, "LongBallCounter": 59, "OutWide": 70, "LongBall": 58, "OverLoad": 58}}, {"name": "Cesc Fabregas", "skills": {"PossessionGame": 89, "QuickCounter": 65, "LongBallCounter": 56, "OutWide": 68, "LongBall": 57, "OverLoad": 56}}, {"name": "Cristian Chivu", "skills": {"PossessionGame": 58, "QuickCounter": 89, "LongBallCounter": 62, "OutWide": 89, "LongBall": 55, "OverLoad": 55}}, {"name": "D. Deschamps", "skills": {"PossessionGame": 89, "QuickCounter": 68, "LongBallCounter": 89, "OutWide": 59, "LongBall": 63, "OverLoad": 59}}, {"name": "F. Beckenbauer", "skills": {"PossessionGame": 53, "QuickCounter": 67, "LongBallCounter": 80, "OutWide": 54, "LongBall": 89, "OverLoad": 53}}, {"name": "F. Beckenbauer", "skills": {"PossessionGame": 65, "QuickCounter": 57, "LongBallCounter": 89, "OutWide": 60, "LongBall": 89, "OverLoad": 57}}, {"name": "Fabio Capello", "skills": {"PossessionGame": 46, "QuickCounter": 57, "LongBallCounter": 89, "OutWide": 64, "LongBall": 89, "OverLoad": 46}}, {"name": "Frank Lampard", "skills": {"PossessionGame": 75, "QuickCounter": 60, "LongBallCounter": 58, "OutWide": 69, "LongBall": 89, "OverLoad": 89}}, {"name": "Frank Rijkaard", "skills": {"PossessionGame": 70, "QuickCounter": 89, "LongBallCounter": 48, "OutWide": 89, "LongBall": 46, "OverLoad": 46}}, {"name": "Gennaro Gattuso", "skills": {"PossessionGame": 53, "QuickCounter": 65, "LongBallCounter": 57, "OutWide": 89, "LongBall": 71, "OverLoad": 53}}, {"name": "Guardiola", "skills": {"PossessionGame": 89, "QuickCounter": 63, "LongBallCounter": 54, "OutWide": 89, "LongBall": 51, "OverLoad": 51}}, {"name": "Hansi Flick", "skills": {"PossessionGame": 89, "QuickCounter": 88, "LongBallCounter": 69, "OutWide": 57, "LongBall": 45, "OverLoad": 45}}, {"name": "J. Nagelsmann", "skills": {"PossessionGame": 62, "QuickCounter": 68, "LongBallCounter": 89, "OutWide": 59, "LongBall": 89, "OverLoad": 59}}, {"name": "Johan Cruyff", "skills": {"PossessionGame": 89, "QuickCounter": 67, "LongBallCounter": 54, "OutWide": 81, "LongBall": 43, "OverLoad": 43}}], PLANS=[{"category": "دفاع", "diagnosis": ["قلوب دفاع بطيئة أو خط دفاع عالي", "المحور بيطلع يضغط ويسيب العمق"], "id": "defense-through-balls", "problem": "بتتضرب ببينيات ورا الدفاع", "risk": "هتسيب الاستحواذ وتستقبل تسديدات من بره؛ قرّب المحاور من القلوب", "steps": ["نزّل خط الدفاع درجة وفعّل دفاع متراجع وقت فقدان الكرة", "خلي محور واحد ثابت قدام القلوب وما يطلعش ورا الكرة", "وجّه الضغط للطرف بدل العمق واقفل زاوية التمريرة البينية بجسمك"], "when": "لما الخصم عنده مهاجم سريع وصانع لعب بيمرر بيني", "why": "تقليل المساحة ورا الدفاع بيخلي البينية أصعب وسرعة المهاجم أقل قيمة"}, {"category": "دفاع", "diagnosis": ["أظهرة بتتأخر في قفل الطرف", "قلوب ضعيفة في القفز أو الرأسيات"], "id": "defense-crosses", "problem": "بتستقبل عرضيات ورأسيات", "risk": "الضغط على الطرف بيفتح العمق؛ المحور يغطي قوس المنطقة", "steps": ["اقفل الطرف بالظهير والجناح مع بعض وما تسيبش واحد ضد واحد", "حط أطول قلب على جهة المهاجم الأقوى في الرأسيات", "فعّل مراقبة لصيقة للمهاجم داخل المنطقة وقت العرضية"], "when": "لما الخصم بيلعب على الأطراف وعنده مهاجم طويل", "why": "منع العرضية من مصدرها أسهل من كسب الرأسية"}, {"category": "هجوم", "diagnosis": ["لعب بطيء في العمق", "مفيش عرض ملعب ولا تسديد من بره"], "id": "attack-parked-bus", "problem": "مش عارف تخترق دفاع متكتل", "risk": "فقدان الكرة وانت مندفع يعرضك لمرتدة؛ سيب محورين ورا الكرة", "steps": ["وسّع الملعب بجناحين على الخط وبدّل جهة اللعب بسرعة", "حرّك صانع اللعب بين الخطوط واطلب المهاجم ينزل يسحب قلب", "سدد من بره المنطقة بعد ما الدفاع يتراجع لجوه"], "when": "لما الخصم قافل العمق وكل لاعيبته ورا الكرة", "why": "تحريك الكتلة من جهة لجهة بيخلق مساحة في الجهة العكسية"}, {"category": "هجوم", "diagnosis": ["تمرير عرضي بطيء", "المهاجم معزول ومفيش حد بيهاجم المساحة"], "id": "attack-no-chances", "problem": "استحواذ من غير فرص", "risk": "التمرير العمودي المتسرع بيضيع الكرة؛ اختار لحظة الاستلام الصح", "steps": ["العب تمريرة عمودية أول ما صانع اللعب يستلم وشه للملعب", "اطلب من الجناح العكسي يدخل للعمق كمهاجم تاني", "زوّد سرعة نقل الكرة بلمسة أو لمستين في التلت الأخير"], "when": "لما بتوصل لحد المنطقة وترجع لورا", "why": "الفرص بتيجي من مهاجمة المساحة قبل ما الدفاع يتنظم"}, {"category": "ضغط", "diagnosis": ["ضغط فردي من غير قفل زوايا", "خطوط بعيدة عن بعض"], "id": "pressing", "problem": "ضغطك بيتكسر بسهولة", "risk": "بينيات ورا الدفاع لو الضغط اتكسر؛ لازم قلوب سريعة أو خط أقل ارتفاعًا", "steps": ["اضغط بمهاجم يقفل زاوية الرجوع للمحور والتاني يهاجم حامل الكرة", "قرّب الخطوط وارفع الدفاع مع الضغط ككتلة واحدة", "اضغط بقوة عند تمريرة لورا أو استلام وحش أو على الطرف"], "when": "لما عايز تسترجع الكرة بسرعة في تلت الخصم", "why": "الضغط المنظم بيجبر الخصم على تمريرة طويلة أو غلطة"}, {"category": "مرتدات", "diagnosis": ["أول تمريرة لورا أو عرضية", "المهاجم بينزل يستلم بدل ما يجري في المساحة"], "id": "counter-attack", "problem": "مرتداتك بطيئة وبتقف", "risk": "لو اتقطعت هتبقى مكشوف؛ ما تخاطرش بتمرير في العمق وانت مضغوط", "steps": ["أول تمريرة بعد القطع تكون عمودية للجناح أو المهاجم في المساحة", "خلي مهاجم سريع على آخر خط الدفاع دايمًا", "كمل بثلاثة لاعبين بس وسيب الباقي للتغطية"], "when": "لما الخصم مندفع وأظهرته متقدمة", "why": "المرتدة قيمتها في أول 5 ثواني قبل رجوع الدفاع"}, {"category": "بناء لعب", "diagnosis": ["قلوب ضعيفة في التمرير", "المحور مستخبي ورا المهاجم الضاغط"], "id": "build-up", "problem": "مش عارف تطلع بالكرة تحت ضغط", "risk": "الغلطة قدام مرماك بهدف؛ ما تمررش في العمق وانت محاصَر", "steps": ["نزّل محور بين القلوب وافتح الأظهرة على الخط", "العب على الرجل البعيدة عن الضغط وبدّل الجهة عند الحارس", "لو الضغط خانق، العب طويلة للمهاجم القوي بدنيًا واكسب الكرة التانية"], "when": "لما الخصم بيضغط عالي من أول دقيقة", "why": "زيادة عدد لاعبي البناء بتخلق لاعب حر"}, {"category": "كرات ثابتة", "diagnosis": ["منفذ ضعيف في اللفة أو الكرات الثابتة", "مفيش لاعبين بيهاجموا القائم القريب"], "id": "set-pieces", "problem": "مش بتستغل الركنيات والفاولات", "risk": "الاندفاع في الركنية يعرضك لمرتدة؛ سيب اتنين سريعين ورا", "steps": ["اختار منفذ بأعلى كرات ثابتة ولفة من كروتك", "حط أفضل رأسية عند القائم القريب والتاني عند نقطة الجزاء", "في الفاول القريب، صوّب فوق الحائط بقوة محسوبة أو العبها عرضية لو الزاوية ضيقة"], "when": "لما الماتش مقفول والفرص قليلة", "why": "الكرة الثابتة فرصة جاهزة من غير اختراق"}, {"category": "تبديلات", "diagnosis": ["تبديل متأخر أو نفس الأسلوب", "لاعبين تعبانين في مراكز حساسة"], "id": "substitutions", "problem": "تبديلاتك مش بتغير الماتش", "risk": "تغيير الخطة فجأة يلخبط المراكز؛ بدّل مركز بمركز الأول", "steps": ["بدّل الأجنحة والأظهرة التعبانة حوالين الدقيقة 60-70", "لو خسران، دخّل مهاجم إضافي وحوّل لخطة هجومية واضحة", "لو كسبان، دخّل محور دفاعي وجناح سريع للمرتدة بدل مهاجم تاني"], "when": "حسب النتيجة وحالة اللياقة الظاهرة", "why": "التبديل الصح بيغير إيقاع الماتش مش بس أسماء"}, {"category": "تطوير كروت", "diagnosis": ["توزيع نقاط على طاقات مش مهمة لمركزه", "تجاهل أسلوب اللعب والمهارات"], "id": "card-development", "problem": "مش عارف تطور الكارت إزاي", "risk": "الإفراط في طاقة واحدة يسيب ضعف واضح يستغله الخصم", "steps": ["طوّر الطاقات الأساسية لمركزه الأول: مهاجم إنهاء ووعي، قلب دفاع وعي وقطع، جناح سرعة ومراوغة", "وازن بين السرعة والتحمل عشان الكارت يكمل الماتش", "ضيف مهارات ناقصة لطريقة لعبك بدل مهارات شكلية"], "when": "قبل ما تصرف نقاط تطوير أو تدريب مهارة", "why": "الكارت المتخصص في دوره أقوى من كارت متوسط في كل حاجة"}, {"category": "تشكيلات ومدربين", "diagnosis": ["خطة مش مناسبة لكروتك", "مدرب أسلوبه عكس طريقة لعبك"], "id": "formation-choice", "problem": "مش عارف تختار خطة ومدرب", "risk": "نسخ خطة مشهورة من غير كروتها بيضعفك؛ جرّبها في ماتشات ودية الأول", "steps": ["عدّ كروتك القوية حسب المركز واختار خطة تستعملها كلها", "مرتدة سريعة: مدرب مرتدات وخطة بجناحين ومهاجم سريع", "استحواذ: مدرب استحواذ ومحاور بتمرر كويس وصانع لعب بين الخطوط", "ضغط عالي: مدرب ضغط ولاعبين تحملهم عالي وقلوب سريعة"], "when": "قبل بناء التشكيلة أو بعد ما تجيب كروت جديدة", "why": "الخطة الصح بتطلع قوة كروتك بدل ما تخبيها"}];
+var XI=[["GK","Manuel Neuer",88],["LB","Roberto Carlos",87],["CB","Paolo Maldini",89],["CB","Franz Beckenbauer",87],["RB","Philipp Lahm",87],["DMF","Frank Rijkaard",87],["CMF","Xavi",87],["LWF","Eden Hazard",89],["SS","Lionel Messi",100],["RWF","George Best",89],["CF","Robert Lewandowski",102]];
+var $=function(id){return document.getElementById(id)};
+MANAGERS.forEach(function(m,i){var o=document.createElement('option');o.value=i;o.textContent=m.name;$('manager').appendChild(o)});
+PLANS.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p.problem;$('problem').appendChild(o)});
+XI.forEach(function(p,i){var tr=document.createElement('tr');tr.innerHTML='<td>'+p[0]+'</td><td><input type="text" id="n'+i+'" value="'+p[1]+'"></td><td><input type="number" id="r'+i+'" value="'+p[2]+'" style="width:70px"></td><td class="conf" id="c'+i+'">100%</td>';$('squad').appendChild(tr)});
+$('plans').innerHTML=PLANS.map(function(p){return '<div class="plan"><b>'+p.problem+'</b><br>'+p.steps.map(function(s){return '• '+s}).join('<br>')+'<br><b>إمتى:</b> '+p.when+'<br><b>ليه:</b> '+p.why+'<br><b>الخطر:</b> '+p.risk+'</div>'}).join('');
+function sim(a,b){a=a.toLowerCase();b=b.toLowerCase();if(a===b)return 1;var m=0;for(var i=0;i<a.length;i++)if(b.indexOf(a[i])>=0)m++;return m/Math.max(a.length,b.length)}
+function squad(){return XI.map(function(p,i){var name=$('n'+i).value.trim(),rating=+$('r'+i).value||0;var conf=Math.round(sim(name,p[1])*100);if(name&&rating)conf=Math.max(conf,70);$('c'+i).textContent=conf+'%';$('c'+i).className=conf>=70?'conf':'low';return{pos:p[0],name:name,rating:rating,conf:conf}})}
+var narration='';
+function analyze(){
+ var s=squad(),mgr=MANAGERS[+$('manager').value],style=$('style').value,styleAr=$('style').selectedOptions[0].textContent;
+ var avg=Math.round(s.reduce(function(a,p){return a+p.rating},0)/11);
+ var sorted=s.slice().sort(function(a,b){return b.rating-a.rating});
+ var weak=s.slice().sort(function(a,b){return a.rating-b.rating})[0];
+ var plan=PLANS[+$('problem').value];
+ var mgrFit=mgr.skills[style]||0;
+ narration='تشكيلتك '+$('formation').value+' مع المدرب '+mgr.name+' بأسلوب '+styleAr+'. متوسط طاقة الفريق '+avg+'. أقوى لاعب عندك '+sorted[0].name+' بطاقة '+sorted[0].rating+'، وابنِ اللعب حواليه. أضعف نقطة '+weak.name+' في مركز '+weak.pos+'، فغطي عليه بلاعب قريب وما تسيبوش في مواجهة فردية. مشكلتك: '+plan.problem+'. الحل: '+plan.steps.join('، ')+'. وافتكر الخطر: '+plan.risk;
+ $('result').innerHTML='<div class="plan"><b>متوسط الطاقة:</b> '+avg+' · <b>توافق المدرب مع الأسلوب:</b> '+mgrFit+'/100<br><b>نقطة القوة:</b> '+sorted[0].name+' ('+sorted[0].pos+' '+sorted[0].rating+')<br><b>نقطة الضعف:</b> '+weak.name+' ('+weak.pos+' '+weak.rating+') — غطي عليه وما تسيبوش لوحده.<br><b>الشرح:</b> '+narration+'</div>';
+ draw(0);return narration;
+}
+$('analyze').onclick=analyze;
+$('img').onchange=function(e){var f=e.target.files[0];if(!f)return;var url=URL.createObjectURL(f);$('preview').src=url;$('preview').style.display='block';$('ocrStatus').textContent='بنقرأ الصورة…';
+ var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+ sc.onload=function(){Tesseract.recognize(f,'eng').then(function(r){var text=r.data.text;$('ocrStatus').textContent='القراءة خلصت، راجع الأسماء وصحح أي غلط في الجدول.';XI.forEach(function(p,i){var last=p[1].split(' ').pop();if(text.toLowerCase().indexOf(last.toLowerCase())>=0)$('c'+i).textContent='100%'});}).catch(function(){$('ocrStatus').textContent='القراءة التلقائية ما كملتش، صحح الأسماء يدويًا في الجدول.'})};
+ sc.onerror=function(){$('ocrStatus').textContent='القراءة التلقائية مش متاحة دلوقتي، صحح الأسماء يدويًا في الجدول.'};
+ document.head.appendChild(sc);};
+var POS={GK:[360,880],LB:[90,700],CB:[270,740],RB:[630,700],DMF:[300,560],CMF:[430,520],LWF:[100,300],SS:[360,380],RWF:[620,300],CF:[360,180]};
+function draw(t){
+ var c=$('pitch'),x=c.getContext('2d');x.fillStyle='#0a5c2e';x.fillRect(0,0,720,960);
+ x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.strokeRect(30,30,660,900);
+ x.beginPath();x.moveTo(30,480);x.lineTo(690,480);x.stroke();x.beginPath();x.arc(360,480,90,0,7);x.stroke();
+ x.strokeRect(210,30,300,130);x.strokeRect(210,800,300,130);
+ var s=squad(),phase=Math.min(4,Math.floor(t*5));
+ var titles=['البداية','وسّع الملعب','بين الخطوط','الهجمة الأخيرة','الخلاصة'];
+ x.fillStyle='#f0c24a';x.font='bold 40px Tahoma';x.textAlign='center';x.fillText(titles[phase],360,80);
+ s.forEach(function(p,i){var base=POS[p.pos]||[360,480];if(p.pos==='CB'&&i===3)base=[450,740];
+  var dx=0,dy=0;if(phase>=1&&(p.pos==='LWF'||p.pos==='RWF'))dx=(p.pos==='LWF'?-25:25);
+  if(phase>=2&&p.pos==='SS')dy=-70;if(phase>=3&&p.pos==='CF')dy=-60;if(phase>=3&&(p.pos==='LWF'||p.pos==='RWF'))dy=-50;
+  var px=base[0]+dx*Math.min(1,t*5-phase+1),py=base[1]+dy*Math.min(1,t*5-phase+1);
+  x.fillStyle='#08213f';x.beginPath();x.arc(px,py,34,0,7);x.fill();x.strokeStyle='#f0c24a';x.lineWidth=3;x.stroke();
+  x.fillStyle='#fff';x.font='bold 17px Tahoma';x.fillText(p.pos,px,py+6);
+  x.font='bold 19px Tahoma';x.fillText(p.name.split(' ').pop(),px,py+58);});
+}
+draw(0);
+var playing=false;
+function play(record){
+ if(!narration)analyze();
+ var start=performance.now(),dur=20000;playing=true;
+ try{var u=new SpeechSynthesisUtterance(narration);u.lang='ar-EG';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+ var rec=null,chunks=[];
+ if(record&&window.MediaRecorder){try{rec=new MediaRecorder($('pitch').captureStream(30));rec.ondataavailable=function(e){chunks.push(e.data)};rec.onstop=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='tactical-video.webm';a.click()};rec.start()}catch(e){}}
+ function frame(now){var t=Math.min(1,(now-start)/dur);draw(t);if(t<1&&playing)requestAnimationFrame(frame);else{playing=false;if(rec)rec.stop()}}
+ requestAnimationFrame(frame);
+}
+$('play').onclick=function(){play(false)};
+$('download').onclick=function(){play(true)};
+analyze();
+</script></body></html>
