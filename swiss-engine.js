@@ -61,7 +61,8 @@
       };
     });
     var idx = players.map(function (_, i) { return i; });
-    if (seedMode === 'random') shuffle(idx, rand);
+    if (seedMode === 'random') shuffle(idx, rand);          // قرعة موثقة بـ rngSeed
+    else idx.sort(function (a, b) { return (players[b].rating - players[a].rating) || String(players[a].name).localeCompare(String(players[b].name), 'ar'); });
     idx.forEach(function (playerIndex, pos) { players[playerIndex].seed = pos + 1; });
     return {
       players: players,
@@ -81,7 +82,7 @@
       stats[p.id] = {
         id: p.id, name: p.name, rating: p.rating, seed: p.seed,
         played: 0, wins: 0, draws: 0, losses: 0,
-        gf: 0, ga: 0, gd: 0, points: 0, byes: 0,
+        gf: 0, ga: 0, gd: 0, points: 0, byes: 0, withdrawn: !!p.withdrawn,
         opponents: [], met: {}
       };
     });
@@ -132,7 +133,8 @@
 
   /**
    * standings(state) -> array sorted by the tournament's tie-break order:
-   *   points -> goal difference -> opponent points (Buchholz) -> head-to-head -> seed
+   *   points -> opponent points (Buchholz) -> goal difference -> head-to-head -> seed
+   *   (النقاط ← بوكهولز ← فارق الأهداف ← المواجهة المباشرة) — موحّد في كل الصفحات
    * Each row: {rank,id,name,played,wins,draws,losses,gf,ga,gd,points,buchholz,seed}
    */
   function standings(state) {
@@ -140,8 +142,8 @@
     var arr = Object.keys(stats).map(function (k) { return stats[k]; });
     arr.sort(function (x, y) {
       return (y.points - x.points) ||
-             (y.gd - x.gd) ||
              (y.buchholz - x.buchholz) ||
+             (y.gd - x.gd) ||
              (x.seed - y.seed) ||
              String(x.name).localeCompare(String(y.name), 'ar');
     });
@@ -152,8 +154,8 @@
       var j = i + 1;
       while (j < arr.length &&
              arr[j].points === arr[i].points &&
-             arr[j].gd === arr[i].gd &&
-             arr[j].buchholz === arr[i].buchholz) j++;
+             arr[j].buchholz === arr[i].buchholz &&
+             arr[j].gd === arr[i].gd) j++;
       if (j - i > 1) {
         var run = arr.slice(i, j);
         var ids = {};
@@ -267,6 +269,56 @@
     return rec() ? out : null;
   }
 
+  /* تزاوج مجموعات النقاط بطيّ كل مجموعة (fold) — بيقلل التعويم بين المجموعات.
+     المجموعة الفردية بتعوّم أقل لاعب لتحت، ولو التزاوج اتقفل بمواجهات متكررة
+     بيعوّم لاعبين كمان. بيرجع null لو مفيش حل، وساعتها بنرجع للتزاوج العام. */
+  function matchFold(pool, hasMet) {
+    var nodes = 0;
+    function rec(list) {
+      if (!list.length) return [];
+      if (++nodes > 120000) return null;
+      var a = list[0], rest = list.slice(1), half = Math.floor(list.length / 2);
+      var order = rest.map(function (_, i) { return i; })
+        .sort(function (x, y) { return Math.abs((x + 1) - half) - Math.abs((y + 1) - half); });
+      for (var k = 0; k < order.length; k++) {
+        var b = rest[order[k]];
+        if (hasMet(a, b)) continue;
+        var sub = rec(rest.slice(0, order[k]).concat(rest.slice(order[k] + 1)));
+        if (sub) return [[a, b]].concat(sub);
+      }
+      return null;
+    }
+    return rec(pool.slice());
+  }
+
+  function pairBrackets(pool, st, hasMet) {
+    var pts = {};
+    st.forEach(function (x) { pts[x.id] = x.points; });
+    var groups = {}, keys = [];
+    pool.forEach(function (id) {
+      if (!groups[pts[id]]) { groups[pts[id]] = []; keys.push(pts[id]); }
+      groups[pts[id]].push(id);
+    });
+    keys.sort(function (a, b) { return b - a; });
+    var pairs = [], carry = [];
+    for (var gi = 0; gi < keys.length; gi++) {
+      var grp = carry.concat(groups[keys[gi]]); carry = [];
+      var last = gi === keys.length - 1;
+      while (true) {
+        if (grp.length % 2 === 1) {
+          if (last) return null;
+          carry = [grp.pop()];
+        }
+        var m = matchFold(grp, hasMet);
+        if (m) { pairs = pairs.concat(m); break; }
+        if (last || grp.length <= 2) return null;
+        carry.unshift(grp.pop());
+        if (grp.length % 2 === 1) carry.unshift(grp.pop());
+      }
+    }
+    return carry.length ? null : pairs;
+  }
+
   function nextRound(state) {
     var prev = state.rounds.length ? state.rounds[state.rounds.length - 1] : null;
     var open = openMatches(prev);
@@ -306,7 +358,7 @@
       pairs = [];
       for (var f = 0; f < half; f++) pairs.push([pool[f], pool[f + half]]);
     } else {
-      pairs = pairPool(pool, st, rankIndex, hasMet);
+      pairs = pairBrackets(pool, st, hasMet) || pairPool(pool, st, rankIndex, hasMet);
       if (!pairs) {
         var perr = new Error('مفيش تزاوج ممكن من غير مواجهة متكررة — المحرك رفض توليد الجولة. زوّد التعويم أو راجع الانسحابات.');
         perr.code = 'NO_PAIRING';
@@ -347,7 +399,7 @@
     var m = r.matches.filter(function (x) { return x.board === board; })[0];
     if (!m) throw new Error('no such board');
     if (m.bye || m.b == null) throw new Error('bye has no score');
-    if (!(sa >= 0) || !(sb >= 0)) throw new Error('bad score');
+    if (!Number.isInteger(sa) || !Number.isInteger(sb) || sa < 0 || sb < 0 || sa > 20 || sb > 20) throw new Error('bad score');
     m.sa = sa; m.sb = sb;
     return m;
   }
@@ -423,7 +475,7 @@
   function qualify(state, size) {
     size = size || 16;
     var st = standings(state);
-    var top = st.slice(0, size);
+    var top = st.filter(function (x) { return !x.withdrawn; }).slice(0, size);   // المنسحب برّه التأهل
     var bracket = [];
     for (var i = 0; i < Math.floor(size / 2); i++) {
       bracket.push({ slot: i + 1, a: top[i], b: top[size - 1 - i] });

@@ -159,7 +159,7 @@ function acct(){
 
 function rankMap(stand){
   var arr=stand.slice().sort(function(a,b){
-    return (b.points-a.points)||(b.goal_diff-a.goal_diff)||((b.buchholz||0)-(a.buchholz||0));
+    return (b.points-a.points)||((b.buchholz||0)-(a.buchholz||0))||(b.goal_diff-a.goal_diff);  /* نقاط ← بوكهولز ← فارق */
   });
   var m={}; arr.forEach(function(p,i){ m[String(p.player_id)]={rank:i+1,name:p.name}; });
   return m;

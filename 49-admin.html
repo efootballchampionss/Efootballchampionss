@@ -256,7 +256,7 @@ tr.q td{background:#0f3a2a}
     return api('swiss_tournaments?select=id,players_count&name=eq.' + encodeURIComponent(TNAME))
       .then(function (t) {
         if (t && t.length) return t[0];
-        return api('swiss_tournaments', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: TNAME, season: '49', players_count: 64, rounds_total: 5, qualify_count: 16, seed_mode: 'rating', first_round: 'fold', status: 'draft' }) }).then(function (r) { return r[0]; });
+        return api('swiss_tournaments', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: TNAME, season: '49', players_count: 64, rounds_total: 5, qualify_count: 16, seed_mode: 'random', first_round: 'fold', status: 'draft' }) }).then(function (r) { return r[0]; });
       })
       .then(function (t) {
         D.tid = t.id; D.cap = t.players_count || 64;
@@ -286,7 +286,7 @@ tr.q td{background:#0f3a2a}
 
   function toState() {
     var byId = dbById();
-    var state = { players: [], rounds: [], firstRoundPairing: 'fold', seedMode: 'rating' };
+    var state = { players: [], rounds: [], firstRoundPairing: 'fold', seedMode: 'random' };  /* الجولة الأولى قرعة: seed عشوائي موثق وقت الترحيل */
     D.players.forEach(function (p) {
       state.players.push({ id: keyOf(p), name: p.name, rating: p.rating, seed: p.seed || 999, withdrawn: !!p.withdrawn });
     });
@@ -402,7 +402,8 @@ tr.q td{background:#0f3a2a}
             '<span>—</span>' +
             '<input type="number" min="0" max="20" data-sb="' + m.id + '" value="' + (m.score_b == null ? '' : m.score_b) + '">' +
             '<button class="btn ok sm" data-save="' + m.id + '">حفظ</button>' +
-            '<button class="btn gh sm" data-abs="' + m.id + '" title="الغياب = 2-0 للخصم">غياب 2-0</button>') +
+            '<button class="btn gh sm" data-abs-a="' + m.id + '" title="غياب ' + esc(A) + ' = 2-0 لـ' + esc(B) + '">غياب الأول</button>' +
+            '<button class="btn gh sm" data-abs-b="' + m.id + '" title="غياب ' + esc(B) + ' = 2-0 لـ' + esc(A) + '">غياب التاني</button>') +
           '</div>';
       });
       out += '</div>';
@@ -416,13 +417,16 @@ tr.q td{background:#0f3a2a}
     var st; try { st = E.standings(state); } catch (e) { st = []; }
     var out = '<table><thead><tr><th>#</th><th>اللاعب</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>فارق</th><th>نقاط</th><th>بوخهولز</th></tr></thead><tbody>';
     st.forEach(function (p) {
-      out += '<tr class="' + (p.rank <= 16 ? 'q' : '') + '"><td>' + p.rank + '</td><td>' + esc(p.name) + '</td><td dir="ltr">' + p.played + '</td><td dir="ltr">' + p.wins + '</td><td dir="ltr">' + p.draws + '</td><td dir="ltr">' + p.losses + '</td><td dir="ltr">' + p.gf + '</td><td dir="ltr">' + p.ga + '</td><td dir="ltr">' + (p.gd > 0 ? '+' + p.gd : String(p.gd)) + '</td><td dir="ltr"><b>' + p.points + '</b></td><td dir="ltr">' + p.buchholz + '</td></tr>';
+      out += '<tr class="' + (!p.withdrawn && p.rank <= 16 ? 'q' : '') + '"><td>' + p.rank + '</td><td>' + esc(p.name) + '</td><td dir="ltr">' + p.played + '</td><td dir="ltr">' + p.wins + '</td><td dir="ltr">' + p.draws + '</td><td dir="ltr">' + p.losses + '</td><td dir="ltr">' + p.gf + '</td><td dir="ltr">' + p.ga + '</td><td dir="ltr">' + (p.gd > 0 ? '+' + p.gd : String(p.gd)) + '</td><td dir="ltr"><b>' + p.points + '</b></td><td dir="ltr">' + p.buchholz + '</td></tr>';
     });
     out += '</tbody></table>';
     $('standings').innerHTML = out;
 
     var roundsDone = D.rounds.length;
-    if (roundsDone >= 5) {
+    var fifth = D.rounds.filter(function (r) { return r.number >= 5; })[0];
+    var fifthDone = !!fifth && D.matches.filter(function (m) { return m.round_id === fifth.id; })
+      .every(function (m) { return m.is_bye || (m.score_a != null && m.score_b != null); });
+    if (roundsDone >= 5 && fifthDone) {
       var q = E.qualify(state, 16);
       var b = '<div class="brk"><h3 style="margin:0 0 8px;color:#f0c24a;font-size:14.5px">براكيت دور الـ16 (أفضل 16)</h3>';
       q.bracket.forEach(function (m, i) {
@@ -431,7 +435,7 @@ tr.q td{background:#0f3a2a}
       b += '</div>';
       $('bracket').innerHTML = b;
     } else {
-      $('bracket').innerHTML = '<div class="empty">البراكيت بيظهر بعد الجولة الخامسة (دلوقتي ' + roundsDone + '/5).</div>';
+      $('bracket').innerHTML = '<div class="empty">البراكيت بيظهر بعد اكتمال نتائج الجولة الخامسة (دلوقتي ' + roundsDone + '/5).</div>';
     }
   }
 
@@ -661,9 +665,15 @@ tr.q td{background:#0f3a2a}
       var have = {}; D.players.forEach(function (p) { if (p.player_key) have[p.player_key] = 1; });
       var todo = acc.filter(function (r) { return !have[r.whatsapp]; });
       if (!todo.length) { msg('مفيش مقبولين جدد يترحّلوا.'); return; }
-      msg('بنرحّل ' + todo.length + ' لاعب…');
+      var room = Math.max(0, (D.cap || 64) - D.players.length);
+      if (!room) { msg('البطولة كاملة (' + D.cap + ') — مفيش مكان لترحيل جديد.'); return; }
+      var excess = todo.length - room;
+      if (excess > 0) todo = todo.slice(0, room);
+      msg('بنرحّل ' + todo.length + ' لاعب بقرعة…' + (excess > 0 ? (' و' + excess + ' فوق السعة هيفضلوا مقبولين برّه.') : ''));
       var seed0 = D.players.length;
-      var rows = todo.map(function (r, i) { return { tournament_id: D.tid, player_key: r.whatsapp, name: r.player_name, rating: 1000, seed: seed0 + i + 1 }; });
+      var draw = todo.slice();   /* قرعة عادلة: seed عشوائي، مش ترتيب قبول */
+      for (var di = draw.length - 1; di > 0; di--) { var dj = Math.floor(Math.random() * (di + 1)); var dt = draw[di]; draw[di] = draw[dj]; draw[dj] = dt; }
+      var rows = draw.map(function (r, i) { return { tournament_id: D.tid, player_key: r.whatsapp, name: r.player_name, rating: 1000, seed: seed0 + i + 1 }; });
       api('swiss_players', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows) })
         .then(function () { msg('اترحّل ' + rows.length + ' لاعب.'); return reload(); })
         .catch(function (err) { msg('مش قادر: ' + err.message); });
@@ -684,8 +694,17 @@ tr.q td{background:#0f3a2a}
           .catch(function (err) { msg('مش قادر: ' + err.message); });
         return;
       }
+      if (act === 'withdraw' && !confirm('استبعاد اللاعب؟ ماتشه المفتوح هيتحسب 2-0 لخصمه، وهيخرج من التأهل.')) return;
       api('swiss_players?id=eq.' + pid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ withdrawn: act === 'withdraw' }) })
-        .then(function () { msg(act === 'withdraw' ? 'اتستبعد — مش هيتعمله ماتشات جديدة.' : 'رجع للبطولة.'); return reload(); })
+        .then(function () {
+          if (act !== 'withdraw') return null;
+          var open = D.matches.filter(function (m) { return !m.is_bye && m.score_a == null && (String(m.player_a) === String(pid) || String(m.player_b) === String(pid)); });
+          return Promise.all(open.map(function (m) {
+            var aOut = String(m.player_a) === String(pid);
+            return api('swiss_matches?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: aOut ? 0 : 2, score_b: aOut ? 2 : 0, entered_by: 'organizer-withdrawal', entered_at: new Date().toISOString() }) });
+          }));
+        })
+        .then(function () { msg(act === 'withdraw' ? 'اتستبعد — الماتش المفتوح 2-0 للخصم وبرّه التأهل.' : 'رجع للبطولة.'); return reload(); })
         .catch(function (err) { msg('مش قادر: ' + err.message); });
       return;
     }
@@ -699,19 +718,36 @@ tr.q td{background:#0f3a2a}
       var sa = document.querySelector('[data-sa="' + mid + '"]').value;
       var sb = document.querySelector('[data-sb="' + mid + '"]').value;
       if (sa === '' || sb === '') { msg('اكتب النتيجة الأول.'); return; }
-      api('swiss_matches?id=eq.' + mid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: +sa, score_b: +sb, entered_by: 'organizer', entered_at: new Date().toISOString() }) })
+      if (!/^\d+$/.test(sa) || !/^\d+$/.test(sb) || +sa > 20 || +sb > 20) { msg('النتيجة أرقام صحيحة من 0 لـ20.'); return; }
+      var mm = D.matches.filter(function (x) { return String(x.id) === String(mid); })[0];
+      var mRound = mm ? (D.rounds.filter(function (r) { return r.id === mm.round_id; })[0] || {}).number : 0;
+      var maxRound = D.rounds.reduce(function (a, r) { return Math.max(a, r.number); }, 0);
+      var by = 'organizer';
+      if (mm && mm.score_a != null && (+sa !== mm.score_a || +sb !== mm.score_b)) {
+        if (mRound < maxRound) {
+          var why = prompt('تصحيح نتيجة جولة ' + mRound + ' بعد توليد جولة بعدها — اكتب سبب التصحيح (هيتسجل):', '');
+          if (!why || !why.trim()) { msg('التصحيح اتلغى — لازم سبب متسجل.'); return; }
+          by = 'organizer-correction: ' + why.trim();
+        } else if (!confirm('في نتيجة مسجلة أصلًا — تكتب فوقها؟')) return;
+      }
+      api('swiss_matches?id=eq.' + mid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: +sa, score_b: +sb, entered_by: by, entered_at: new Date().toISOString() }) })
         .then(function () { msg('اتحفظت النتيجة — الترتيب اتحدّث.'); return reload(); })
         .catch(function (err) { msg('مش قادر: ' + err.message); });
       return;
     }
 
-    var ab = t.closest && t.closest('[data-abs]');
+    var ab = t.closest && t.closest('[data-abs-a],[data-abs-b]');
     if (ab) {
-      var aid = ab.getAttribute('data-abs');
+      var aSide = ab.hasAttribute('data-abs-a');
+      var aid = ab.getAttribute(aSide ? 'data-abs-a' : 'data-abs-b');
       var m = D.matches.filter(function (x) { return String(x.id) === String(aid); })[0];
       if (!m) return;
-      api('swiss_matches?id=eq.' + aid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: 2, score_b: 0, entered_by: 'organizer-absence', entered_at: new Date().toISOString() }) })
-        .then(function () { msg('اتسجل غياب 2-0.'); return reload(); })
+      var byId2 = dbById();
+      var absent = byId2[aSide ? m.player_a : m.player_b], present = byId2[aSide ? m.player_b : m.player_a];
+      if (!confirm('غياب ' + (absent ? absent.name : '') + '؟ النتيجة 2-0 لـ' + (present ? present.name : '') + '.')) return;
+      if (m.score_a != null && !confirm('في نتيجة مسجلة أصلًا — تكتب فوقها بالغياب؟')) return;
+      api('swiss_matches?id=eq.' + aid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ score_a: aSide ? 0 : 2, score_b: aSide ? 2 : 0, entered_by: 'organizer-absence', entered_at: new Date().toISOString() }) })
+        .then(function () { msg('اتسجل غياب 2-0 للحاضر.'); return reload(); })
         .catch(function (err) { msg('مش قادر: ' + err.message); });
       return;
     }
@@ -726,8 +762,13 @@ tr.q td{background:#0f3a2a}
     }
   });
 
+  var generating = false;
   function generateRound(regenerate) {
+    if (generating) { msg('التوليد شغال أصلًا — استنى.'); return; }
     if (!D.players.filter(function (p) { return !p.withdrawn; }).length) { msg('مفيش لاعبين نشطين.'); return; }
+    generating = true;
+    var genBtn = $('gen'), regenBtn = $('regen');
+    if (genBtn) genBtn.disabled = true; if (regenBtn) regenBtn.disabled = true;
     var state = toState();
     var chain = Promise.resolve();
     if (regenerate) {
@@ -748,14 +789,22 @@ tr.q td{background:#0f3a2a}
       var round = E.nextRound(state);
       var dbId = {}; D.players.forEach(function (p) { dbId[keyOf(p)] = p.id; });
       msg('بنولّد الجولة ' + round.number + '…');
-      return api('swiss_rounds', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ tournament_id: D.tid, number: round.number, floats: round.floats }) })
+      return api('swiss_rounds?tournament_id=eq.' + D.tid + '&number=eq.' + round.number + '&select=id')
+        .then(function (ex) {
+          if (ex && ex.length) throw new Error('الجولة ' + round.number + ' موجودة أصلًا — حدّث الصفحة.');
+          return api('swiss_rounds', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ tournament_id: D.tid, number: round.number, floats: round.floats }) });
+        })
         .then(function (rows) {
           var rid = rows[0].id;
           var ins = round.matches.map(function (m) { return { round_id: rid, board: m.board, player_a: dbId[m.a], player_b: m.b ? dbId[m.b] : null, is_bye: !!m.bye }; });
           return api('swiss_matches', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(ins) })
-            .then(function () { msg('اتولدت الجولة ' + round.number + ' · ' + ins.length + ' ماتش · تعويم ' + round.floats); return reload(); });
+            .then(function () { msg('اتولدت الجولة ' + round.number + ' · ' + ins.length + ' ماتش · تعويم ' + round.floats); return reload(); })
+            .catch(function (err) {   /* rollback: مفيش جولة يتيمة */
+              return api('swiss_rounds?id=eq.' + rid, { method: 'DELETE' }).then(function () { throw err; });
+            });
         });
-    }).catch(function (err) { msg('مش قادر: ' + (err.message || err)); });
+    }).catch(function (err) { msg('مش قادر: ' + (err.message || err)); })
+      .then(function () { generating = false; if (genBtn) genBtn.disabled = false; if (regenBtn) regenBtn.disabled = false; });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
